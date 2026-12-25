@@ -788,7 +788,8 @@ export const de: Messages = {
     },
     about: "Über",
     version: "Version",
-    credit: "3D-Anatomiemodell: fitmitwith-anatomy-atlas, basierend auf Z-Anatomy und BodyParts3D, CC BY-SA 4.0.",
+    credit:
+      "Figur: MakeHuman-Körper (CC0) mit Muskelformen aus fitmitwith-anatomy-atlas, basierend auf Z-Anatomy und BodyParts3D, CC BY-SA 4.0.",
   },
   welcome: {
     title: (name: string) => `Willkommen bei ${name}`,

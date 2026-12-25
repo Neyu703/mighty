@@ -79,7 +79,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
           <Instructions exerciseId={exercise.id} />
           {exercise.primary.length + exercise.secondary.length > 0 ? (
             <section className="card">
-              <MuscleModel usage={exercise} />
+              <MuscleModel usage={exercise} exerciseId={exercise.id} />
             </section>
           ) : (
             <p className="empty">{m.exercises.noMuscles}</p>

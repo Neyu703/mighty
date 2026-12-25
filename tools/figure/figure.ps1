@@ -41,4 +41,5 @@ foreach ($sex in 'M', 'F') {
   Invoke-Step node @("$Here\shot5.cjs", "frames_$sex.json", $sex)
 }
 Invoke-Step $Python @("$Here\out5.py")
+Invoke-Step node @("$Here\export.mjs")
 Write-Host "Done: $Work\v3\bewegungen.gif"
