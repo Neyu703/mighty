@@ -1,20 +1,21 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { MEASUREMENTS, REST_CHOICES, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
-import { isLoggable, restsAfter } from "../../core/workout";
 import { suggest } from "../../core/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
-import { formatClock, fromKg, toKg } from "../../core/units";
-import { WEIGHT_STEPS } from "../../data/progression";
+import { formatClock, fromKg } from "../../core/units";
 import { useMessages } from "../../i18n";
-import { unlockSound } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
-import { fieldText, parseField, setSummary } from "../setValues";
+import { filled, toggleSet } from "../actions";
+import { fieldText, setSummary } from "../setValues";
 import { Icon } from "./Icon";
 import { Prompt } from "./Prompt";
-import { ValueInput } from "./ValueInput";
+import { RestLine } from "./RestLine";
+
+const LEAVE_MS = 180;
 
 interface ExerciseCardProps {
   target: Target;
@@ -34,6 +35,8 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const [noting, setNoting] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
   const [shaken, setShaken] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const active = useAppSelector((state) => state.ui.field);
 
   if (!exercise || !entries) {
     return null;
@@ -61,24 +64,10 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const change = (set: SetEntry, changes: Partial<SetEntry>) =>
     dispatch(editorSlice.actions.setChanged({ ...ref, setId: set.id, changes }));
 
-  /** Fills empty fields from last time, so a repeated set is logged with a single tap. */
-  const filled = (set: SetEntry, from: SetEntry | null | undefined): Partial<SetEntry> =>
-    Object.fromEntries(fields.map((field) => [field, set[field] ?? from?.[field] ?? null]));
-
-  const tick = (set: SetEntry, from: SetEntry | null | undefined) => {
-    if (set.done) {
-      change(set, { done: false });
-      return;
-    }
-    const values = filled(set, from);
-    if (!isLoggable({ ...set, ...values }, exercise.measurement)) {
+  const tick = (set: SetEntry) => {
+    dispatch(uiSlice.actions.uiChanged({ field: null }));
+    if (!dispatch(toggleSet(target, entry.id, set.id))) {
       setShaken(set.id);
-      return;
-    }
-    change(set, { ...values, done: true });
-    unlockSound();
-    if (restsAfter(entries, index)) {
-      dispatch(editorSlice.actions.restStarted({ seconds: rest, now: Date.now() }));
     }
   };
 
@@ -111,28 +100,44 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const useSuggestion = () =>
     openSets.map((set) => [set, targetFor(set)] as const).forEach(([set, to]) => change(set, to));
 
-  /** The set that is up next gets one-tap weight steps. */
-  const nextSet = target === "workout" ? entry.sets.find((set) => !set.done) : undefined;
-  const step = WEIGHT_STEPS[exercise.equipment][unit];
-  const nudge = (set: SetEntry, from: SetEntry | null | undefined, direction: -1 | 1) => {
-    const current = set.weight ?? from?.weight ?? 0;
-    change(set, { weight: toKg(Math.max(0, fromKg(current, unit) + direction * step), unit) });
+  /** Lets a row or block collapse before it is taken out. */
+  const leaveThen = (id: string, remove: () => void) => {
+    setLeaving(id);
+    setTimeout(() => {
+      setLeaving(null);
+      remove();
+    }, LEAVE_MS);
   };
 
   const removeEntry = () => {
     dispatch(uiSlice.actions.uiChanged({ toast: { kind: "entryChanged", target, entry, index, change: "removed" } }));
-    dispatch(editorSlice.actions.entryRemoved(ref));
+    setMenu(false);
+    leaveThen(entry.id, () => dispatch(editorSlice.actions.entryRemoved(ref)));
+  };
+
+  /** Slides the blocks to their new places where the browser can. */
+  const move = (by: -1 | 1) => {
+    const apply = () => dispatch(editorSlice.actions.entryMoved({ ...ref, by }));
+    if (document.startViewTransition) {
+      setMenu(false);
+      document.startViewTransition(() => flushSync(apply));
+    } else {
+      apply();
+    }
   };
 
   const removeSet = (set: SetEntry) => {
     const position = entry.sets.indexOf(set);
-    dispatch(editorSlice.actions.setRemoved({ ...ref, setId: set.id }));
+    leaveThen(set.id, () => dispatch(editorSlice.actions.setRemoved({ ...ref, setId: set.id })));
     dispatch(uiSlice.actions.uiChanged({ toast: { kind: "setRemoved", ...ref, set, index: position } }));
     setSetMenuId(null);
   };
 
   return (
-    <section className={`card exercise${inSuperset ? " exercise--superset" : ""}`}>
+    <section
+      className={`exercise${inSuperset ? " exercise--superset" : ""}${leaving === entry.id ? " leaving" : ""}`}
+      style={{ viewTransitionName: `entry-${entry.id}` }}
+    >
       <header className="exercise__head">
         <button
           type="button"
@@ -143,23 +148,22 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
         </button>
         <button
           type="button"
-          className="iconButton"
+          className="exercise__more"
           aria-label={m.editor.exerciseOptions}
           onClick={() => setMenu(true)}
         >
           <Icon name="more" />
         </button>
       </header>
-      <p className="exercise__meta">
-        {inSuperset && <span className="tag">{m.editor.supersetLabel}</span>}
-        <span>
-          {m.editor.rest}: {rest > 0 ? formatClock(rest) : m.editor.restOff}
-        </span>
-      </p>
+      {inSuperset && (
+        <p className="exercise__meta">
+          <span className="tag">{m.editor.supersetLabel}</span>
+        </p>
+      )}
       {(noting || entry.notes) && (
         <input
           autoFocus={noting}
-          className="textInput textInput--quiet"
+          className="textInput"
           aria-label={m.editor.exerciseNotes}
           placeholder={m.editor.exerciseNotes}
           value={entry.notes}
@@ -195,7 +199,11 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           {fields.map((field) => (
             <span key={field}>{fieldLabel(field)}</span>
           ))}
-          {target === "workout" && <span />}
+          {target === "workout" && (
+            <span>
+              <Icon name="check" />
+            </span>
+          )}
         </div>
         {entry.sets.map((set, position) => {
           const last = previous[position];
@@ -204,9 +212,9 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           }
           const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
           return (
-            <div key={set.id}>
+            <div key={set.id} className={`set${set.done ? " set--done" : ""}${leaving === set.id ? " leaving" : ""}`}>
               <div
-                className={`sets__row${set.done ? " sets__row--done" : ""}${shaken === set.id ? " sets__row--missing" : ""}`}
+                className={`sets__row${shaken === set.id ? " sets__row--missing" : ""}`}
                 onAnimationEnd={() => setShaken(null)}
               >
                 <button
@@ -225,53 +233,45 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                   disabled={!last}
                   onClick={() =>
                     last &&
-                    change(set, filled({ ...set, weight: null, reps: null, distance: null, seconds: null }, last))
+                    change(set, filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last))
                   }
                 >
                   {last ? setSummary(last, unit) : "–"}
                 </button>
-                {fields.map((field) => (
-                  <ValueInput
-                    key={field}
-                    label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
-                    inputMode={field === "reps" || field === "seconds" ? "numeric" : "decimal"}
-                    value={fieldText(set, field, unit)}
-                    placeholder={last ? fieldText(last, field, unit) : ""}
-                    onCommit={(text) => change(set, { [field]: parseField(text, field, unit) })}
-                  />
-                ))}
+                {fields.map((field) => {
+                  const editing = active?.setId === set.id && active.field === field;
+                  const text = fieldText(set, field, unit);
+                  return (
+                    <button
+                      key={field}
+                      type="button"
+                      className={`cell${editing ? " cell--active" : ""}${text ? "" : " cell--empty"}`}
+                      aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
+                      aria-pressed={editing}
+                      onClick={(event) => {
+                        dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));
+                        const cell = event.currentTarget;
+                        // The pad covers the lower part of the screen
+                        setTimeout(() => cell.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+                      }}
+                    >
+                      {text || (last ? fieldText(last, field, unit) : "")}
+                    </button>
+                  );
+                })}
                 {target === "workout" && (
                   <button
                     type="button"
                     className="sets__tick"
                     aria-pressed={set.done}
                     aria-label={set.done ? m.editor.untick : m.editor.tick}
-                    onClick={() => tick(set, last)}
+                    onClick={() => tick(set)}
                   >
                     <Icon name="check" />
                   </button>
                 )}
               </div>
-              {set.id === nextSet?.id && fields.includes("weight") && (
-                <div className="nudge">
-                  <button
-                    type="button"
-                    className="chip"
-                    aria-label={m.editor.lighter(`${step} ${unit}`)}
-                    onClick={() => nudge(set, last, -1)}
-                  >
-                    −{step}
-                  </button>
-                  <button
-                    type="button"
-                    className="chip"
-                    aria-label={m.editor.heavier(`${step} ${unit}`)}
-                    onClick={() => nudge(set, last, 1)}
-                  >
-                    +{step}
-                  </button>
-                </div>
-              )}
+              {target === "workout" && rest > 0 && <RestLine setId={set.id} seconds={rest} done={set.done} />}
             </div>
           );
         })}
@@ -281,12 +281,9 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           {m.editor.missing}
         </p>
       )}
-      <button
-        type="button"
-        className="button button--quiet"
-        onClick={() => dispatch(editorSlice.actions.setAdded(ref))}
-      >
+      <button type="button" className="button button--add" onClick={() => dispatch(editorSlice.actions.setAdded(ref))}>
         <Icon name="plus" /> {m.editor.addSet}
+        {rest > 0 && ` (${formatClock(rest)})`}
       </button>
 
       {menu && (
@@ -349,20 +346,10 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
             {m.editor.replace}
           </button>
           <div className="prompt__pair">
-            <button
-              type="button"
-              className="button"
-              disabled={index === 0}
-              onClick={() => dispatch(editorSlice.actions.entryMoved({ ...ref, by: -1 }))}
-            >
+            <button type="button" className="button" disabled={index === 0} onClick={() => move(-1)}>
               {m.editor.moveUp}
             </button>
-            <button
-              type="button"
-              className="button"
-              disabled={index === entries.length - 1}
-              onClick={() => dispatch(editorSlice.actions.entryMoved({ ...ref, by: 1 }))}
-            >
+            <button type="button" className="button" disabled={index === entries.length - 1} onClick={() => move(1)}>
               {m.editor.moveDown}
             </button>
           </div>

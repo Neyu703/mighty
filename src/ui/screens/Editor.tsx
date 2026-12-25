@@ -5,6 +5,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, historySlice, templatesSlice, uiSlice, type Target } from "../../store/slices";
 import { ExerciseCard } from "../components/ExerciseCard";
+import { Keypad } from "../components/Keypad";
 import { Icon } from "../components/Icon";
 import { Prompt } from "../components/Prompt";
 import { RestBar, useNow } from "../components/RestBar";
@@ -23,11 +24,12 @@ export function Editor({ target }: { target: Target }) {
   const [unnamed, setUnnamed] = useState(false);
   const [noting, setNoting] = useState(false);
   const running = target === "workout";
+  const keypad = useAppSelector((state) => state.ui.field !== null);
   const now = useNow(running);
   if (!document) {
     return null;
   }
-  const close = () => dispatch(uiSlice.actions.uiChanged({ editor: null }));
+  const close = () => dispatch(uiSlice.actions.uiChanged({ editor: null, field: null }));
   const open = document.exercises.flatMap((entry) => entry.sets).filter((set) => !set.done).length;
 
   const finish = () => {
@@ -71,16 +73,17 @@ export function Editor({ target }: { target: Target }) {
       action={
         <button
           type="button"
-          className="button button--primary button--small"
+          className="button button--finish button--small"
           onClick={running ? () => (open > 0 ? setAsk("finish") : finish()) : saveTemplate}
         >
           {running ? m.editor.finish : m.editor.saveTemplate}
         </button>
       }
+      draggable
       footer={
         <>
           <Toast />
-          {running && <RestBar />}
+          {keypad ? <Keypad /> : running && <RestBar />}
         </>
       }
     >

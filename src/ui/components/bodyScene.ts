@@ -48,7 +48,7 @@ export async function createBodyScene(host: HTMLElement, usage: MuscleUsage, sig
   backLight.position.set(-2, 2, -4);
   scene.add(keyLight, backLight, gltf.scene);
 
-  const palette = window.matchMedia("(prefers-color-scheme: dark)").matches ? COLOURS.dark : COLOURS.light;
+  const palette = document.documentElement.dataset.theme !== "light" ? COLOURS.dark : COLOURS.light;
   const materials = {
     idle: new MeshStandardMaterial({ color: palette.idle, roughness: 0.7 }),
     primary: new MeshStandardMaterial({ color: palette.primary, roughness: 0.6 }),

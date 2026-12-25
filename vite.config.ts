@@ -16,8 +16,8 @@ function installable(): Plugin {
     start_url: "./",
     scope: "./",
     display: "standalone",
-    background_color: "#f2f2f7",
-    theme_color: "#f2f2f7",
+    background_color: "#22272d",
+    theme_color: "#22272d",
     icons: [192, 512].map((size) => ({ src: `icons/icon-${size}.png`, sizes: `${size}x${size}`, type: "image/png" })),
   });
   return {

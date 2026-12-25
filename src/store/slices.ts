@@ -11,10 +11,12 @@ import type {
 } from "../core/types";
 import { createSet, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
+import type { SetField } from "../data/measurements";
 
 export const DEFAULT_SETTINGS: Settings = {
   unit: "kg",
   language: "en",
+  theme: "dark",
   restSeconds: 120,
   sound: true,
   lastBackupAt: null,
@@ -194,9 +196,9 @@ export const editorSlice = createSlice({
     setRestored: (state, action: PayloadAction<EntryRef & { set: SetEntry; index: number }>) => {
       entryOf(state, action.payload)?.sets.splice(action.payload.index, 0, action.payload.set);
     },
-    restStarted: (state, action: PayloadAction<{ seconds: number; now: number }>) => {
-      const { seconds, now } = action.payload;
-      state.rest = seconds > 0 ? { endsAt: now + seconds * 1000, totalSeconds: seconds } : null;
+    restStarted: (state, action: PayloadAction<{ seconds: number; now: number; setId?: string }>) => {
+      const { seconds, now, setId } = action.payload;
+      state.rest = seconds > 0 ? { endsAt: now + seconds * 1000, totalSeconds: seconds, setId } : null;
     },
     restAdjusted: (state, action: PayloadAction<number>) => {
       if (state.rest) {
@@ -224,6 +226,15 @@ export interface UiState {
   /** Exercise form: an id to edit, or a proposed name for a new one. */
   form: { id: string | null; name: string } | null;
   toast: Toast | null;
+  /** Value the keypad is editing. */
+  field: ActiveField | null;
+}
+
+export interface ActiveField {
+  target: Target;
+  entryId: string;
+  setId: string;
+  field: SetField;
 }
 
 export type Toast =
@@ -240,6 +251,7 @@ const INITIAL_UI: UiState = {
   historyId: null,
   form: null,
   toast: null,
+  field: null,
 };
 
 export const uiSlice = createSlice({

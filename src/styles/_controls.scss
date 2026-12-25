@@ -10,12 +10,18 @@
   background: var(--fill);
   font-weight: 600;
   transition:
-    transform 0.12s ease,
-    filter 0.12s ease;
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease),
+    background-color var(--dur) var(--ease);
 
   &:active:not(:disabled) {
     transform: scale(0.98);
     filter: brightness(0.9);
+  }
+
+  &--finish {
+    background: var(--green);
+    color: var(--on-green);
   }
 
   &--primary {
@@ -192,5 +198,18 @@ textarea.textInput {
     &::after {
       transform: translateX(20px);
     }
+  }
+}
+
+.iconButton,
+.chip,
+.button--add {
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
   }
 }

@@ -1,44 +1,67 @@
-:root {
+@mixin light {
   --bg: #f2f2f7;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --bar: rgba(249, 249, 249, 0.86);
-  --label: #000000;
-  --label-secondary: rgba(60, 60, 67, 0.72);
-  --label-tertiary: rgba(60, 60, 67, 0.34);
-  --separator: rgba(60, 60, 67, 0.2);
-  --fill: rgba(120, 120, 128, 0.12);
-  --fill-strong: rgba(120, 120, 128, 0.28);
+  --field: rgba(120, 120, 128, 0.14);
+  --bar: rgba(249, 249, 249, 0.88);
+  --label: #10131a;
+  --label-secondary: rgba(30, 36, 48, 0.68);
+  --label-tertiary: rgba(30, 36, 48, 0.36);
+  --separator: rgba(30, 36, 48, 0.16);
+  --fill: rgba(120, 120, 128, 0.14);
+  --fill-strong: rgba(120, 120, 128, 0.3);
   --tint: #0066d6;
+  --tint-wash: rgba(0, 102, 214, 0.12);
   --on-tint: #ffffff;
-  --green: #248a3d;
+  --green: #238a42;
+  --on-green: #ffffff;
   --green-wash: rgba(52, 199, 89, 0.18);
   --red: #d70015;
-  --orange: #c45f00;
-  --radius-card: 12px;
-  --radius-control: 10px;
-  --tab-bar: 56px;
-  color-scheme: light dark;
+  --orange: #b35600;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --surface-raised: #2c2c2e;
-    --bar: rgba(28, 28, 30, 0.86);
-    --label: #ffffff;
-    --label-secondary: rgba(235, 235, 245, 0.68);
-    --label-tertiary: rgba(235, 235, 245, 0.32);
-    --separator: rgba(84, 84, 88, 0.65);
-    --fill: rgba(120, 120, 128, 0.24);
-    --fill-strong: rgba(120, 120, 128, 0.44);
-    --tint: #409cff;
-    --on-tint: #00142b;
-    --green: #30d158;
-    --green-wash: rgba(48, 209, 88, 0.22);
-    --red: #ff6961;
-    --orange: #ff9f0a;
+/* Blue-tinted slate: easier on the eyes under gym lighting than pure black */
+:root {
+  --bg: #22272d;
+  --surface: #2b3138;
+  --surface-raised: #323942;
+  --field: #1a1e23;
+  --bar: rgba(30, 34, 40, 0.9);
+  --label: #f5f7fa;
+  --label-secondary: rgba(226, 232, 242, 0.66);
+  --label-tertiary: rgba(226, 232, 242, 0.34);
+  --separator: rgba(226, 232, 242, 0.12);
+  --fill: rgba(150, 165, 190, 0.16);
+  --fill-strong: rgba(150, 165, 190, 0.32);
+  --tint: #5aaaf7;
+  --tint-wash: rgba(90, 170, 247, 0.18);
+  --on-tint: #07182b;
+  --green: #5fca78;
+  --on-green: #08210f;
+  --green-wash: rgba(95, 202, 120, 0.17);
+  --red: #ff7a72;
+  --orange: #ffab3d;
+  color-scheme: dark;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --tab-bar: 56px;
+
+  /* Motion: change here to retime the whole app */
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="light"] {
+  @include light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    @include light;
   }
 }
 
