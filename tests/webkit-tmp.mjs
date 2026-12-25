@@ -2,7 +2,7 @@
 import { devices, webkit } from "playwright";
 import { preview } from "vite";
 
-const server = await preview({ preview: { port: 4190, host: "127.0.0.1" } });
+const server = await preview({ preview: { port: 4175, host: "127.0.0.1" } });
 const browser = await webkit.launch();
 const context = await browser.newContext({ ...devices["iPhone 14 Plus"], serviceWorkers: "block" });
 const page = await context.newPage();
@@ -10,7 +10,7 @@ page.setDefaultTimeout(8000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-await page.goto("http://127.0.0.1:4190/", { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.goto("http://127.0.0.1:4175/", { waitUntil: "domcontentloaded", timeout: 60000 });
 await page.getByRole("button", { name: "Start empty workout" }).waitFor({ timeout: 60000 });
 const button = (name) => page.getByRole("button", { name, exact: true }).last();
 let failed = 0;
