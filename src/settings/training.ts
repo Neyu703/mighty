@@ -27,6 +27,7 @@ export const training = defineSection(
     }),
     restCountdown: toggle({ en: "Beep the last 3 seconds", de: "Letzte 3 Sekunden piepen" }, false),
     restFlash: toggle({ en: "Flash the screen", de: "Bildschirm aufblinken" }, false),
+    restPerSide: toggle({ en: "Rest between left and right", de: "Pause zwischen links und rechts" }, false),
     showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
     idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Workout beenden anbieten" }, "20", {
       "0": { en: "Never", de: "Nie" },

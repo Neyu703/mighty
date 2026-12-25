@@ -19,6 +19,7 @@ import type { Photo } from "../core/photos";
 import type { ExercisePicture } from "../core/exercisePictures";
 import { createSet, movedBlock, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
+import { withPair } from "../core/sides";
 import { DEFAULT_SETTINGS } from "../core/settings";
 import type { SetField } from "../data/measurements";
 
@@ -185,9 +186,12 @@ export const editorSlice = createSlice({
         document.exercises = toggleSuperset(document.exercises, index);
       }
     },
-    setAdded: (state, action: PayloadAction<EntryRef>) => {
+    /** `paired` adds both sides at once. */
+    setAdded: (state, action: PayloadAction<EntryRef & { paired?: boolean }>) => {
       const entry = entryOf(state, action.payload);
-      if (entry) {
+      if (entry && action.payload.paired) {
+        entry.sets = withPair(entry.sets);
+      } else if (entry) {
         const last = entry.sets.at(-1);
         entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
       }

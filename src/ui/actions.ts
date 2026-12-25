@@ -1,6 +1,7 @@
 import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
+import { partnerOf } from "../core/sides";
 import { measured } from "../core/stopwatch";
 import { type SetField } from "../data/measurements";
 import { previousSets, sessionsOf } from "../core/stats";
@@ -88,7 +89,10 @@ export const toggleSet =
     if (target === "workout" && state.settings.supersetJump && next) {
       dispatch(uiSlice.actions.uiChanged({ jump: { entryId: next.id, at: Date.now() } }));
     }
-    if (target === "workout" && state.settings.autoRest && restsAfter(entries, index)) {
+    // With one rest per pair, the other side follows at once
+    const partner = partnerOf(entry.sets, position);
+    const between = !state.settings.restPerSide && partner !== null && !partner.done;
+    if (target === "workout" && state.settings.autoRest && !between && restsAfter(entries, index)) {
       const seconds = restOf(state.settings, entry.restSeconds, set);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
     }
