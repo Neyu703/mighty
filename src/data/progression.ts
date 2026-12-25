@@ -30,3 +30,15 @@ export const MAX_RPE_TO_PROGRESS = 9.5;
 
 /** After a longer break the last session is repeated before anything is added. */
 export const BREAK_DAYS = 21;
+
+/** After a really long break the load is lowered instead of only repeated. */
+export const COMEBACK_DAYS = 56;
+
+/** Share of the last load that a comeback or a lighter week works with. */
+export const DELOAD_FACTOR = 0.9;
+
+/** This many sessions at the same load without a single extra rep count as a plateau. */
+export const PLATEAU_SESSIONS = 3;
+
+/** Seconds added to a timed set. */
+export const SECONDS_STEP = 5;
