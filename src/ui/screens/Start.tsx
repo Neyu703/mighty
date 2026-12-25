@@ -37,10 +37,10 @@ export function Start() {
       <LogPastWorkout />
       {!hasHistory && <ImportButton className="button" />}
       <BackupReminder />
-      <WeekGlance />
       <Programmes />
       <ImportTemplate />
       <TemplateList />
+      <WeekGlance />
     </>
   );
 }

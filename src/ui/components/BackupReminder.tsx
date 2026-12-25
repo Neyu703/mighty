@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { saveBackup } from "../dataTransfer";
+import { Icon } from "./Icon";
 
 /** Card on the start screen while enough has happened since the last backup. */
 export function BackupReminder() {
@@ -16,21 +17,20 @@ export function BackupReminder() {
     return null;
   }
   return (
-    <section className="card" aria-label={m.backupReminder.title}>
-      <h2 className="card__title">{m.backupReminder.title}</h2>
+    <section className="backupNotice" aria-label={m.backupReminder.title}>
       <p className="hint">{m.backupReminder.body(due)}</p>
-      <div className="card__actions">
-        <button type="button" className="button button--primary" onClick={() => void dispatch(saveBackup())}>
-          {m.backupReminder.save}
-        </button>
-        <button
-          type="button"
-          className="button button--quiet"
-          onClick={() => dispatch(settingsSlice.actions.settingsChanged({ backupPostponedAt: Date.now() }))}
-        >
-          {m.backupReminder.later}
-        </button>
-      </div>
+      <button type="button" className="button button--small" onClick={() => void dispatch(saveBackup())}>
+        {m.backupReminder.save}
+      </button>
+      <button
+        type="button"
+        className="iconButton"
+        aria-label={m.backupReminder.later}
+        title={m.backupReminder.later}
+        onClick={() => dispatch(settingsSlice.actions.settingsChanged({ backupPostponedAt: Date.now() }))}
+      >
+        <Icon name="close" />
+      </button>
     </section>
   );
 }

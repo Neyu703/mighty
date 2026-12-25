@@ -748,3 +748,25 @@ button.row:active {
     transform: translateX(24px);
   }
 }
+
+// A sentence and two controls; on narrow phones the sentence takes its own line
+.backupNotice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  p {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+
+  .button {
+    justify-self: start;
+    width: auto;
+    white-space: nowrap;
+  }
+}
