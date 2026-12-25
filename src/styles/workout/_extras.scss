@@ -70,6 +70,9 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
+  // Up into the padding of the row, clear of the pause line below
+  position: relative;
+  margin-block: -2px 2px;
 
   &--start {
     width: 100%;

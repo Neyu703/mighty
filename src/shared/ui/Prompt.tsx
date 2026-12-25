@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { leavesAsCard } from "./leave";
+import { useReturnFocus } from "./useReturnFocus";
 
 interface PromptProps {
   title: string;
@@ -40,6 +41,7 @@ export function Prompt({ title, body, onClose, children, anchor }: PromptProps) 
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  useReturnFocus(anchor);
   // After the dialog is shown, so that its size is known; again when the content changes its height
   useEffect(() => {
     const dialog = ref.current;

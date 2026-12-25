@@ -9,6 +9,8 @@
   // 44 px for the finger, 40 px in the list: it overlaps its neighbours instead of pushing them apart
   height: 44px;
   margin-block: -2px;
+  // Over the padding of the row that follows, which would take 2 px of it
+  z-index: 1;
   border-radius: var(--radius-control);
   font-size: 0.875rem;
   font-weight: 700;

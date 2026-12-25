@@ -123,6 +123,7 @@ export function SetRow({
             <button
               type="button"
               className="sets__previous"
+              aria-label={`${m.editor.previous}, ${m.editor.set} ${position + 1}: ${last ? format.decimals(setSummary(last, unit)) : "–"}`}
               disabled={!last}
               onClick={() =>
                 last &&
@@ -142,7 +143,7 @@ export function SetRow({
               type="button"
               className="sets__tick"
               aria-pressed={set.done}
-              aria-label={set.done ? m.editor.untick : m.editor.tick}
+              aria-label={`${set.done ? m.editor.untick : m.editor.tick}, ${m.editor.set} ${position + 1}`}
               title={set.done ? m.editor.untick : m.editor.tick}
               onClick={tick}
             >

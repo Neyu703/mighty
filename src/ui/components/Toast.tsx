@@ -51,7 +51,10 @@ export function Toast() {
     <>
       {/* Always in the page: a region that arrives together with its text is often not read out */}
       <p className="visuallyHidden" role="status">
-        {text || announcement}
+        {text}
+      </p>
+      <p className="visuallyHidden" role="status">
+        {announcement}
       </p>
       {toast && (
         <div ref={leavesAsToast} className="toast">
