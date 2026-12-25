@@ -1,0 +1,28 @@
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    text-align: start;
+  }
+
+  &__muscle {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    & + & {
+      border-top: 1px solid var(--fill);
+    }
+  }
+
+  &__question {
+    flex-basis: 100%;
+  }
+}

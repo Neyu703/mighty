@@ -1,5 +1,6 @@
 import type { Settings } from "./settings";
 import type { BodyKind } from "../data/body";
+import type { Feedback } from "../data/feedback";
 import type { Measurement, SetType } from "../data/measurements";
 import type { Equipment, Muscle } from "../data/muscles";
 
@@ -77,6 +78,8 @@ export interface Workout {
   id: string;
   /** The template it was started from. */
   templateId?: string;
+  /** How the muscles felt, asked after finishing. */
+  feedback?: Partial<Record<Muscle, Feedback>>;
   /** Started as a shortened version of its template. */
   shortened?: boolean;
   /** The programme session it counts as. */

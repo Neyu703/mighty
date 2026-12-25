@@ -34,6 +34,7 @@ export const suggestions = defineSection(
     suggestions: toggle({ en: "Suggest weight and reps", de: "Gewicht und Wdh vorschlagen" }, true),
     scheme: choice({ en: "Progression", de: "Progression" }, "double", SCHEME_LABELS),
     schemes: hidden<Schemes>({}, parseSchemes),
+    volumeFeedback: toggle({ en: "Ask how muscles felt", de: "Nach Muskelgefühl fragen" }, true),
     deloadEvery: count({ en: "Deload after weeks", de: "Deload nach Wochen" }, { en: "Off", de: "Aus" }),
     /** Fixed target range; 0 lets the app pick one from the last sets. */
     repMin: count({ en: "Reps from", de: "Wdh von" }, AUTO, { advanced: true }),

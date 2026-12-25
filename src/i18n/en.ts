@@ -153,6 +153,21 @@ export const en = {
     shortest: (minutes: number) => `The shortest version still takes about ${minutes} min.`,
     start: (minutes: number) => `Start shorter, about ${minutes} min`,
   },
+  feedback: {
+    title: "How did it feel?",
+    why: "Optional. Your answers suggest a set more or less next time.",
+    soreness: { question: "Still sore from last time?", answers: ["No", "A little", "Yes"] },
+    joints: { question: "Joints?", answers: ["Fine", "Uneasy", "Hurt"] },
+    workload: { question: "Amount of work?", answers: ["Easy", "Right", "Too much"] },
+    more: "One set more?",
+    fewer: "One set less?",
+    reasons: {
+      joints: (muscle: string) => `Joints hurt last time you trained ${muscle}.`,
+      sore: (muscle: string) => `${muscle} was still sore last time.`,
+      tooMuch: (muscle: string) => `${muscle} got too much work last time.`,
+      easy: (muscle: string) => `${muscle} had recovered and found it easy.`,
+    },
+  },
   programmes: {
     title: "Programmes",
     add: "New programme",

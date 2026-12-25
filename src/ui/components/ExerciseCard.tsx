@@ -39,6 +39,7 @@ import { InstructionsButton } from "../../features/instructions/InstructionsButt
 import { TrainingMaxField } from "../../features/trainingMax/TrainingMaxField";
 import { SchemeField } from "../../features/suggest/SchemeField";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
+import { VolumeHint } from "../../features/volume/VolumeHint";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
 
 const LEAVE_MS = 180;
@@ -271,6 +272,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         />
       )}
       {target === "workout" && <SuggestionBox exercise={exercise} sets={entry.sets} targets={entry} onApply={change} />}
+      {target === "workout" && !limit && <VolumeHint entry={entry} />}
       <div
         className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}${settings.showPrevious ? "" : " sets--noPrevious"}`}
       >

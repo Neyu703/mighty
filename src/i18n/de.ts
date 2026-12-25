@@ -154,6 +154,21 @@ export const de: Messages = {
     shortest: (minutes: number) => `Die kürzeste Version dauert noch etwa ${minutes} min.`,
     start: (minutes: number) => `Kürzer starten, etwa ${minutes} min`,
   },
+  feedback: {
+    title: "Wie hat es sich angefühlt?",
+    why: "Freiwillig. Aus den Antworten kommt nächstes Mal ein Satz mehr oder weniger.",
+    soreness: { question: "Noch Muskelkater vom letzten Mal?", answers: ["Nein", "Etwas", "Ja"] },
+    joints: { question: "Gelenke?", answers: ["Gut", "Unruhig", "Schmerzen"] },
+    workload: { question: "Menge?", answers: ["Locker", "Passt", "Zu viel"] },
+    more: "Ein Satz mehr?",
+    fewer: "Ein Satz weniger?",
+    reasons: {
+      joints: (muscle: string) => `Beim letzten Mal haben bei ${muscle} die Gelenke wehgetan.`,
+      sore: (muscle: string) => `${muscle} hatte beim letzten Mal noch Muskelkater.`,
+      tooMuch: (muscle: string) => `${muscle} war beim letzten Mal zu viel.`,
+      easy: (muscle: string) => `${muscle} war erholt und hat sich gelangweilt.`,
+    },
+  },
   programmes: {
     title: "Programme",
     add: "Neues Programm",
