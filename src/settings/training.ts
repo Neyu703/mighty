@@ -15,6 +15,18 @@ export const training = defineSection(
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
     strengthLevel: toggle({ en: "Show strength level", de: "Kraftniveau anzeigen" }, true),
+    restSound: choice({ en: "Signal", de: "Signalton" }, "beeps", {
+      beeps: { en: "Two beeps", de: "Doppelpiep" },
+      bell: { en: "Bell", de: "Glocke" },
+      rise: { en: "Rising", de: "Aufsteigend" },
+    }),
+    restVolume: choice({ en: "Volume", de: "Lautstärke" }, "normal", {
+      low: { en: "Low", de: "Leise" },
+      normal: { en: "Normal", de: "Normal" },
+      loud: { en: "Loud", de: "Laut" },
+    }),
+    restCountdown: toggle({ en: "Beep the last 3 seconds", de: "Letzte 3 Sekunden piepen" }, false),
+    restFlash: toggle({ en: "Flash the screen", de: "Bildschirm aufblinken" }, false),
     showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
     idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Workout beenden anbieten" }, "20", {
       "0": { en: "Never", de: "Nie" },

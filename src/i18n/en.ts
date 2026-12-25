@@ -589,6 +589,7 @@ export const en = {
   settings: {
     title: "Settings",
     data: "Your data",
+    testSignal: "Test the end of rest signal",
     dataNote: "Everything stays on this device. Save a backup now and then, for example to iCloud Drive.",
     backup: "Save backup",
     lastBackup: (date: string) => `Last backup: ${date}`,

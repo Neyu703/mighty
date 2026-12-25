@@ -3,6 +3,8 @@ import { FORMATS, lossesOf } from "../../core/formats";
 import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
 import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
+import { signalEnd } from "../../platform/signal";
+import { unlockSound } from "../../platform/sound";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
@@ -81,6 +83,19 @@ export function Settings() {
               {shown.map(({ name, row }) => (
                 <SettingRow key={`${name}-${row.id}`} name={name} row={row} />
               ))}
+              {id === "training" && !needle && (
+                <button
+                  type="button"
+                  className="row row--action"
+                  disabled={!settings.sound && !settings.restFlash}
+                  onClick={() => {
+                    unlockSound();
+                    signalEnd(settings);
+                  }}
+                >
+                  {m.settings.testSignal}
+                </button>
+              )}
             </div>
             {!needle && (
               <div className="group__actions">

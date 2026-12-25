@@ -590,6 +590,7 @@ export const de: Messages = {
   settings: {
     title: "Mehr",
     data: "Deine Daten",
+    testSignal: "Pausensignal testen",
     dataNote: "Alles bleibt auf diesem Gerät. Sichere ab und zu ein Backup, zum Beispiel in iCloud Drive.",
     backup: "Backup speichern",
     lastBackup: (date) => `Letztes Backup: ${date}`,

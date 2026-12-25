@@ -281,3 +281,13 @@ label.button:focus-within {
   outline: 2px solid var(--tint);
   outline-offset: 2px;
 }
+
+/* Over everything, but never in the way of a tap */
+.signalFlash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--tint);
+  opacity: 0;
+  pointer-events: none;
+}

@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
-import { beep } from "../../platform/sound";
+import { COUNTDOWN_SECONDS } from "../../data/sounds";
+import { signalEnd } from "../../platform/signal";
+import { playCountdown } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
 
@@ -23,26 +25,35 @@ export function useNow(active: boolean): number {
   return now;
 }
 
-/** Ends the running rest timer and beeps; mounted once, so it also works while the workout is minimised. */
+/** Ends the running rest timer with its signal; mounted once, so it also works while the workout is minimised. */
 export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
-  const sound = useAppSelector((state) => state.settings.sound);
+  const settings = useAppSelector((state) => state.settings);
+  const { sound, restSound, restVolume, restCountdown, restFlash } = settings;
   useEffect(() => {
     if (!rest) {
       return undefined;
     }
-    const timer = setTimeout(
-      () => {
-        if (sound && Date.now() - rest.endsAt < LATE_MS) {
-          beep();
-        }
-        dispatch(editorSlice.actions.restStopped());
-      },
-      Math.max(0, rest.endsAt - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [rest, sound, dispatch]);
+    const left = rest.endsAt - Date.now();
+    const timers = [
+      setTimeout(
+        () => {
+          if (Date.now() - rest.endsAt < LATE_MS) {
+            signalEnd({ sound, restSound, restVolume, restFlash });
+          }
+          dispatch(editorSlice.actions.restStopped());
+        },
+        Math.max(0, left),
+      ),
+    ];
+    for (let second = 1; sound && restCountdown && second <= COUNTDOWN_SECONDS; second++) {
+      if (left > second * 1000) {
+        timers.push(setTimeout(() => playCountdown(restVolume), left - second * 1000));
+      }
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [rest, sound, restSound, restVolume, restCountdown, restFlash, dispatch]);
   return null;
 }
 

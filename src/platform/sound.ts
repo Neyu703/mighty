@@ -1,3 +1,5 @@
+import { COUNTDOWN_TONE, SOUNDS, VOLUMES, type SoundId, type Tone, type VolumeId } from "../data/sounds";
+
 let context: AudioContext | null = null;
 
 /** iOS only plays audio after a user gesture, so call this from a tap before the sound is needed. */
@@ -15,20 +17,23 @@ export function unlockSound(): void {
   }
 }
 
-/** Two short beeps. */
-export function beep(): void {
+function play(tones: Tone[], volume: number): void {
   if (!context) {
     return;
   }
-  for (const offset of [0, 0.22]) {
-    const start = context.currentTime + offset;
+  for (const { pitch, at, length } of tones) {
+    const start = context.currentTime + at;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(0.4, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+    oscillator.frequency.value = pitch;
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + length);
     oscillator.connect(gain).connect(context.destination);
     oscillator.start(start);
-    oscillator.stop(start + 0.18);
+    oscillator.stop(start + length);
   }
 }
+
+export const playSound = (sound: SoundId, volume: VolumeId): void => play(SOUNDS[sound], VOLUMES[volume]);
+
+export const playCountdown = (volume: VolumeId): void => play([COUNTDOWN_TONE], VOLUMES[volume]);
