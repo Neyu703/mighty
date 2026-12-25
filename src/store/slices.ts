@@ -16,6 +16,7 @@ import type {
 } from "../core/types";
 import type { Stopwatch } from "../core/stopwatch";
 import type { Photo } from "../core/photos";
+import type { ExercisePicture } from "../core/exercisePictures";
 import { createSet, movedBlock, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
 import { DEFAULT_SETTINGS } from "../core/settings";
@@ -51,6 +52,7 @@ export const templatesSlice = collectionSlice<Template, "templates">("templates"
 export const exercisesSlice = collectionSlice<Exercise, "exercises">("exercises");
 export const bodySlice = collectionSlice<BodyEntry, "body">("body");
 export const photosSlice = collectionSlice<Photo, "photos">("photos");
+export const picturesSlice = collectionSlice<ExercisePicture, "pictures">("pictures");
 export const programmesSlice = collectionSlice<Programme, "programmes">("programmes");
 
 /** The workout (or template) being edited, and the rest timer that goes with a running workout. */

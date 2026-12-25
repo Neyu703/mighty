@@ -1,3 +1,4 @@
+import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { summaryOf } from "../../core/records";
 import { CHARTS } from "../../data/insights";
@@ -93,6 +94,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
           )}
         </section>
       ))}
+      <Rating workout={workout} />
       <ShareImage workout={workout} />
       <button type="button" className="button button--primary" onClick={close}>
         {m.common.done}

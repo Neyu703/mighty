@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
+import { webLink } from "../../core/links";
+import { ExercisePhoto } from "../../features/exercisePhoto/ExercisePhoto";
 import { Instructions } from "../../features/instructions/Instructions";
 import { StrengthLevel } from "../../features/strength/StrengthLevel";
 import { useFormat, useMessages } from "../../i18n";
@@ -38,6 +40,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
     return null;
   }
   const own = !CATALOGUE.some((item) => item.id === exercise.id);
+  const video = webLink(exercise.video);
   const sessions = sessionsOf(workouts, exercise.id);
   // Nothing to look back on yet: start with what the exercise works
   const tab = picked ?? (sessions.length > 0 ? "history" : "about");
@@ -67,6 +70,12 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
       {tab === "about" && (
         <>
           {exercise.image && <img className="exercise__image" src={exercise.image} alt="" />}
+          <ExercisePhoto exerciseId={exercise.id} name={exercise.name} />
+          {video && (
+            <a className="button" href={video} target="_blank" rel="noopener noreferrer">
+              {m.exercises.watchVideo}
+            </a>
+          )}
           <Instructions exerciseId={exercise.id} />
           {exercise.primary.length + exercise.secondary.length > 0 ? (
             <section className="card">

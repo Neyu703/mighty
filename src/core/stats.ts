@@ -136,6 +136,10 @@ export function workoutVolume(
   return total;
 }
 
+/** Ticked sets that are not warm-ups. */
+export const doneSetCount = (workout: Workout): number =>
+  workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.done && set.type !== "warmup").length;
+
 /**
  * The sets of the latest earlier session, matched to the current sets by position and set type,
  * so warm-ups do not shift the previous values of the working sets.

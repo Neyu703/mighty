@@ -1,3 +1,4 @@
+import { ExerciseThumb } from "../../features/exercisePhoto/ExercisePhoto";
 import { matchesName } from "../../core/exerciseNames";
 import { useState } from "react";
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
@@ -68,6 +69,7 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
             aria-pressed={selected ? selected.includes(exercise.id) : undefined}
             onClick={() => onPick(exercise)}
           >
+            <ExerciseThumb exerciseId={exercise.id} />
             <span className="row__text">
               <span>
                 {exercise.name}

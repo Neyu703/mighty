@@ -291,3 +291,8 @@ label.button:focus-within {
   opacity: 0;
   pointer-events: none;
 }
+
+a.button {
+  color: inherit;
+  text-decoration: none;
+}

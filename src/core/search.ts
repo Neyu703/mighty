@@ -22,7 +22,11 @@ export function searchWorkouts(
       workout.notes,
       ...workout.exercises.flatMap((entry) => [entry.notes, ...entry.sets.map((set) => set.notes)]),
     ].filter(contains);
-    const named = [workout.name, ...workout.exercises.map((entry) => nameOf(entry.exerciseId))].some(contains);
+    const named = [
+      workout.name,
+      ...(workout.rating?.tags ?? []),
+      ...workout.exercises.map((entry) => nameOf(entry.exerciseId)),
+    ].some(contains);
     return named || notes.length > 0 ? [{ workout, notes: [...new Set(notes)] }] : [];
   });
 }

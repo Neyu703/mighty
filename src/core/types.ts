@@ -23,6 +23,8 @@ export interface Exercise {
   unilateral: boolean;
   /** Path of a preview picture, shown when present. */
   image?: string;
+  /** Own link to a video showing the form. */
+  video?: string;
   /** Own target range for the progression suggestion. */
   repRange?: [number, number];
 }
@@ -73,7 +75,17 @@ export interface Workout {
   startedAt: number;
   endedAt: number | null;
   notes: string;
+  /** How the session felt, if it was rated. */
+  rating?: SessionRating;
   exercises: WorkoutExercise[];
+}
+
+/** Both scores run from 1 to 5. */
+export interface SessionRating {
+  effort: number | null;
+  energy: number | null;
+  /** Free words such as sleep or illness. */
+  tags: string[];
 }
 
 export interface Template {
