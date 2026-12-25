@@ -50,6 +50,8 @@ export interface WorkoutExercise {
 
 export interface Workout {
   id: string;
+  /** The template it was started from. */
+  templateId?: string;
   name: string;
   /** Epoch milliseconds. */
   startedAt: number;

@@ -219,6 +219,8 @@ export interface UiState {
   /** Tab the exercise screen opens on; null picks one. */
   exerciseTab: "records" | null;
   historyId: string | null;
+  /** Finished workout whose template may be brought up to date. */
+  templateOfferId: string | null;
   /** Exercise form: an id to edit, or a proposed name for a new one. */
   form: { id: string | null; name: string } | null;
   toast: Toast | null;
@@ -246,6 +248,7 @@ const INITIAL_UI: UiState = {
   exerciseId: null,
   exerciseTab: null,
   historyId: null,
+  templateOfferId: null,
   form: null,
   toast: null,
   field: null,

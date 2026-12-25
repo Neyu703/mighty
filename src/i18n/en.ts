@@ -223,6 +223,13 @@ export const en = {
     remove: (name: string) => `Delete “${name}”`,
     confirmRemove: "Tap again to delete",
   },
+  templateOffer: {
+    title: (name: string) => `Update “${name}”?`,
+    body: "This workout had other exercises or sets than the template.",
+    update: "Update template",
+    saveNew: "Save as new template",
+    keep: "Keep it as it was",
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",

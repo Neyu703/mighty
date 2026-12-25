@@ -1,4 +1,5 @@
 import { formatClock } from "../core/units";
+import { TemplateOffer } from "../features/templateOffer/TemplateOffer";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
 import { useUpdate } from "../platform/serviceWorker";
@@ -104,6 +105,7 @@ export function App() {
       </div>
       {/* Order matters: later dialogs stack above earlier ones */}
       {ui.historyId && <WorkoutDetail workoutId={ui.historyId} />}
+      {ui.templateOfferId && <TemplateOffer workoutId={ui.templateOfferId} />}
       {ui.editor && <Editor target={ui.editor} />}
       {ui.picker && <Picker target={ui.picker} />}
       {ui.exerciseId && <ExerciseDetail exerciseId={ui.exerciseId} />}

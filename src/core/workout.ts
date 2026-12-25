@@ -32,6 +32,7 @@ export function copyExercises(exercises: WorkoutExercise[]): WorkoutExercise[] {
 export function createWorkout(name: string, now: number, template?: Template): Workout {
   return {
     id: newId(),
+    ...(template && { templateId: template.id }),
     name: template?.name ?? name,
     startedAt: now,
     endedAt: null,

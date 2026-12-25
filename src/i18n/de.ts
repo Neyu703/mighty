@@ -231,6 +231,13 @@ export const de: Messages = {
     remove: (name) => `„${name}“ löschen`,
     confirmRemove: "Zum Löschen nochmal tippen",
   },
+  templateOffer: {
+    title: (name) => `„${name}“ aktualisieren?`,
+    body: "Dieses Training hatte andere Übungen oder Sätze als die Vorlage.",
+    update: "Vorlage aktualisieren",
+    saveNew: "Als neue Vorlage speichern",
+    keep: "Vorlage so lassen",
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",

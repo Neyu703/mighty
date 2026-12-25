@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { changedFrom } from "../../core/templates";
 import { finishWorkout } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { formatClock } from "../../core/units";
@@ -21,6 +22,7 @@ export function Editor({ target }: { target: Target }) {
   const dispatch = useAppDispatch();
   const document = useAppSelector((state) => state.editor[target]);
   const workout = useAppSelector((state) => state.editor.workout);
+  const source = useAppSelector((state) => state.templates[state.editor.workout?.templateId ?? ""]);
   const [ask, setAsk] = useState<Ask>(null);
   const [unnamed, setUnnamed] = useState(false);
   const [noting, setNoting] = useState(false);
@@ -46,7 +48,8 @@ export function Editor({ target }: { target: Target }) {
     }
     dispatch(historySlice.actions.saved([finished]));
     dispatch(editorSlice.actions.workoutClosed());
-    dispatch(uiSlice.actions.uiChanged({ editor: null, tab: "history", historyId: finished.id }));
+    const templateOfferId = source && changedFrom(source, finished) ? finished.id : null;
+    dispatch(uiSlice.actions.uiChanged({ editor: null, tab: "history", historyId: finished.id, templateOfferId }));
   };
 
   const discard = () => {
