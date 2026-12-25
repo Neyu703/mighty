@@ -70,58 +70,64 @@ export function TrainingStats() {
           </div>
         ))}
       </dl>
-      <h2 className="listTitle">{m.insights.perWeek}</h2>
-      <Choice
-        look="segments"
-        label={m.insights.perWeek}
-        options={WEEK_METRICS.map((key) => [key, m.insights.weekMetrics[key]] as const)}
-        value={metric}
-        onPick={setMetric}
-      />
-      <section className="card">
-        <TrendChart
-          key={`${metric}-${range}`}
-          kind="bar"
-          title={`${m.insights.weekMetrics[metric]}, ${m.insights.perWeek}`}
-          data={weeks.map((week) => ({
-            key: week.start,
-            label: format.day(week.start),
-            value: week[metric],
-          }))}
-          format={(value) => write(metric, value)}
-          trend={trend?.values}
-        />
-      </section>
-      <h2 className="listTitle">{m.insights.muscleSets}</h2>
-      <section className="card">
-        <MuscleHeatMap muscles={muscles} weeks={count} />
-        {muscles.length > 0 && (
-          <RankedBars
-            onPick={(key) => setMuscle(key as Muscle)}
-            items={muscles.map(({ muscle, sets }) => ({
-              key: muscle,
-              label: m.muscles[muscle],
-              value: sets,
-              text: format.number(sets / count, 1),
-            }))}
+      <div className="wide wide--blocks">
+        <div>
+          <h2 className="listTitle">{m.insights.perWeek}</h2>
+          <Choice
+            look="segments"
+            label={m.insights.perWeek}
+            options={WEEK_METRICS.map((key) => [key, m.insights.weekMetrics[key]] as const)}
+            value={metric}
+            onPick={setMetric}
           />
-        )}
-        <p className="hint">{m.insights.muscleHint}</p>
-      </section>
-      <WeekTargets onPick={setMuscle} />
-      <button type="button" className="button" onClick={() => setRecovery(true)}>
-        {m.recovery.title}
-      </button>
-      {recovery && <Recovery onClose={() => setRecovery(false)} />}
-      <StuckLifts />
-      <h2 className="listTitle">{m.year.heading}</h2>
-      <div className="list">
-        {yearsOf(workouts).map((item) => (
-          <button key={item} type="button" className="row" onClick={() => setYear(item)}>
-            <span className="row__text">{item}</span>
-            <Icon name="chevron" />
+          <section className="card">
+            <TrendChart
+              key={`${metric}-${range}`}
+              kind="bar"
+              title={`${m.insights.weekMetrics[metric]}, ${m.insights.perWeek}`}
+              data={weeks.map((week) => ({
+                key: week.start,
+                label: format.day(week.start),
+                value: week[metric],
+              }))}
+              format={(value) => write(metric, value)}
+              trend={trend?.values}
+            />
+          </section>
+        </div>
+        <div>
+          <h2 className="listTitle">{m.insights.muscleSets}</h2>
+          <section className="card">
+            <MuscleHeatMap muscles={muscles} weeks={count} />
+            {muscles.length > 0 && (
+              <RankedBars
+                onPick={(key) => setMuscle(key as Muscle)}
+                items={muscles.map(({ muscle, sets }) => ({
+                  key: muscle,
+                  label: m.muscles[muscle],
+                  value: sets,
+                  text: format.number(sets / count, 1),
+                }))}
+              />
+            )}
+            <p className="hint">{m.insights.muscleHint}</p>
+          </section>
+          <WeekTargets onPick={setMuscle} />
+          <button type="button" className="button" onClick={() => setRecovery(true)}>
+            {m.recovery.title}
           </button>
-        ))}
+          {recovery && <Recovery onClose={() => setRecovery(false)} />}
+          <StuckLifts />
+          <h2 className="listTitle">{m.year.heading}</h2>
+          <div className="list">
+            {yearsOf(workouts).map((item) => (
+              <button key={item} type="button" className="row" onClick={() => setYear(item)}>
+                <span className="row__text">{item}</span>
+                <Icon name="chevron" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       {year !== null && <YearReview year={year} workouts={workouts} onClose={() => setYear(null)} />}
       {muscle && <MuscleWeeks muscle={muscle} onClose={() => setMuscle(null)} />}
