@@ -510,6 +510,18 @@ export const de: Messages = {
     same: "wie letztes Mal",
     against: (difference) => `${difference} seit letztem Mal`,
   },
+  balance: {
+    title: "Balance",
+    groups: { push: "Drücken", pull: "Ziehen", upper: "Oberkörper", lower: "Beine" },
+    even: "Gut ausgeglichen.",
+    lacking: {
+      push: "Drücken kommt zu kurz: mehr Pressen oder Trizeps.",
+      pull: "Ziehen kommt zu kurz: mehr Rudern oder Latzüge.",
+      upper: "Der Oberkörper kommt zu kurz.",
+      lower: "Die Beine kommen zu kurz: mehr Kniebeugen, Hüftstrecken oder Waden.",
+    },
+    explanation: "Arbeitssätze im gewählten Zeitraum, mithelfende Muskeln zählen halb.",
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",
