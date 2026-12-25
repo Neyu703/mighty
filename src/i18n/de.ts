@@ -125,6 +125,13 @@ export const de: Messages = {
     over: "Pause vorbei",
   },
   history: {
+    editTitle: "Training bearbeiten",
+    saveChangesTitle: "Änderungen speichern?",
+    keepEditing: "Weiter bearbeiten",
+    abandonTitle: "Änderungen verwerfen?",
+    abandonBody: "Das Training bleibt, wie es war.",
+    abandon: "Änderungen verwerfen",
+    emptiedBody: "Hak mindestens einen Satz ab oder lösch das Training in seinen Details.",
     title: "Verlauf",
     empty: "Hier landen deine fertigen Trainings. Du kannst auch Daten aus einem anderen Tracker importieren.",
     searchPlaceholder: "Trainings, Übungen, Notizen",

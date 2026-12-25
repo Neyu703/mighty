@@ -7,7 +7,7 @@ import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { filled, restFor, toggleSet } from "../actions";
 import { fieldText, setSummary } from "../setValues";
@@ -35,6 +35,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const settings = useAppSelector((state) => state.settings);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
   const workouts = useAppSelector(selectWorkouts);
+  const earlier = useAppSelector((state) => selectWorkoutsFor(state, target));
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
   const running = useAppSelector((state) => state.editor.workout);
   const [menu, setMenu] = useState(false);
@@ -50,7 +51,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
     return null;
   }
   const fields: SetField[] = MEASUREMENTS[exercise.measurement].fields;
-  const lastSession = sessionsOf(workouts, exercise.id)[0];
+  const lastSession = sessionsOf(earlier, exercise.id)[0];
   const previous = previousSets(lastSession, entry.sets);
   const rest = restFor(settings, entry.restSeconds, "normal");
   const ref = { target, entryId: entry.id };
@@ -169,7 +170,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           {fields.map((field) => (
             <span key={field}>{fieldLabel(field)}</span>
           ))}
-          {target === "workout" && (
+          {target !== "template" && (
             <span>
               <Icon name="check" />
             </span>
@@ -233,7 +234,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                     </button>
                   );
                 })}
-                {target === "workout" && (
+                {target !== "template" && (
                   <button
                     type="button"
                     className="sets__tick"
@@ -369,7 +370,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               ))}
             </div>
           )}
-          {target === "workout" && (
+          {target !== "template" && (
             <ChoiceField
               stacked
               label={m.editor.rpe}

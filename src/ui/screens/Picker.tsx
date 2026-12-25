@@ -2,7 +2,7 @@ import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkoutsFor } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { ExerciseList } from "../components/ExerciseList";
 import { Sheet } from "../components/Sheet";
@@ -10,7 +10,7 @@ import { Sheet } from "../components/Sheet";
 export function Picker({ target }: { target: Target }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
-  const workouts = useAppSelector(selectWorkouts);
+  const workouts = useAppSelector((state) => selectWorkoutsFor(state, target));
   const [selected, setSelected] = useState<string[]>([]);
   const replacing = useAppSelector((state) => state.ui.replacing);
   const entries = useAppSelector((state) => state.editor[target]?.exercises);

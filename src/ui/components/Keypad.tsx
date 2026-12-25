@@ -6,7 +6,7 @@ import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types"
 import { PlateHint } from "../../features/plates/PlateHint";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkoutsFor } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
@@ -33,7 +33,7 @@ export function Keypad() {
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
   );
   const exercise = useAppSelector((state) => (entry ? selectExerciseMap(state).get(entry.exerciseId) : undefined));
-  const workouts = useAppSelector(selectWorkouts);
+  const workouts = useAppSelector((state) => selectWorkoutsFor(state, active?.target ?? "workout"));
   // What has been typed since the field was opened; null means the shown value gets replaced
   const [draft, setDraft] = useState<string | null>(null);
   const position = entry?.sets.findIndex((item) => item.id === active?.setId) ?? -1;
@@ -81,7 +81,7 @@ export function Keypad() {
       dispatch(uiSlice.actions.uiChanged({ field: { ...active!, field: following } }));
       return;
     }
-    if (nextAtEnd === "tick" && active!.target === "workout" && !set!.done) {
+    if (nextAtEnd === "tick" && active!.target !== "template" && !set!.done) {
       dispatch(toggleSet(active!.target, active!.entryId, active!.setId));
     }
     close();

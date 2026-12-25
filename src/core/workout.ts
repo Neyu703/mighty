@@ -67,6 +67,15 @@ export function finishWorkout(workout: Workout, now: number): Workout | null {
   return exercises.length > 0 ? { ...workout, exercises, endedAt: now } : null;
 }
 
+/**
+ * A finished workout after editing: like finishing it, but it keeps its times.
+ * @returns null when nothing is ticked off any more
+ */
+export function finishEdited(workout: Workout): Workout | null {
+  const finished = finishWorkout(workout, 0);
+  return finished && { ...finished, endedAt: workout.endedAt };
+}
+
 /** Turns a finished or running workout into a reusable template. */
 export function toTemplate(workout: Workout, id: string = newId()): Template {
   return { id, name: workout.name, notes: workout.notes, exercises: copyExercises(workout.exercises) };

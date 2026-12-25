@@ -14,6 +14,8 @@ interface SheetProps {
   action?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** Returning false keeps the sheet open, to ask first. */
+  canClose?: () => boolean;
   /** A sheet with a handle that can be pulled down. */
   draggable?: boolean;
 }
@@ -27,6 +29,7 @@ export function Sheet({
   action,
   children,
   footer,
+  canClose,
   draggable,
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -39,6 +42,10 @@ export function Sheet({
   }, []);
 
   const leave = () => {
+    if (canClose && !canClose()) {
+      ref.current!.style.translate = "";
+      return;
+    }
     setLeaving(true);
     setTimeout(onClose, LEAVE_MS);
   };

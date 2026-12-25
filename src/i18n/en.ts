@@ -117,6 +117,13 @@ export const en = {
   },
   rest: { label: "Rest", skip: "Skip", less: "15 seconds less", more: "15 seconds more", over: "Rest over" },
   history: {
+    editTitle: "Edit workout",
+    saveChangesTitle: "Save changes?",
+    keepEditing: "Keep editing",
+    abandonTitle: "Discard your changes?",
+    abandonBody: "The workout stays as it was.",
+    abandon: "Discard changes",
+    emptiedBody: "Tick off at least one set, or delete the workout from its details.",
     title: "History",
     empty: "Finished workouts show up here. You can also import data from another tracker.",
     searchPlaceholder: "Workouts, exercises, notes",

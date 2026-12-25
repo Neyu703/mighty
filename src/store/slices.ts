@@ -53,14 +53,16 @@ export interface EditorState {
   /** Set while a template is edited instead of a workout. */
   template: Template | null;
   rest: RestTimer | null;
+  /** A copy of a finished workout while it is edited. */
+  past: Workout | null;
   /** The set being timed. */
   stopwatch: Stopwatch | null;
 }
 
-const EMPTY_EDITOR: EditorState = { workout: null, template: null, rest: null, stopwatch: null };
+const EMPTY_EDITOR: EditorState = { workout: null, template: null, past: null, rest: null, stopwatch: null };
 
-/** Which of the two documents an editor action changes. */
-export type Target = "workout" | "template";
+/** Which of the documents an editor action changes. */
+export type Target = "workout" | "template" | "past";
 
 interface EntryRef {
   target: Target;
@@ -83,6 +85,12 @@ export const editorSlice = createSlice({
       state.workout = null;
       state.rest = null;
       state.stopwatch = null;
+    },
+    pastOpened: (state, action: PayloadAction<Workout>) => {
+      state.past = action.payload;
+    },
+    pastClosed: (state) => {
+      state.past = null;
     },
     templateOpened: (state, action: PayloadAction<Template>) => {
       state.template = action.payload;

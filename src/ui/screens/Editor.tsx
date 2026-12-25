@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { changedFrom } from "../../core/templates";
-import { finishWorkout } from "../../core/workout";
+import { finishEdited, finishWorkout } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
@@ -14,15 +14,16 @@ import { RestBar, useNow } from "../components/RestBar";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
 
-type Ask = "finish" | "discard" | "nothing" | null;
+type Ask = "finish" | "discard" | "nothing" | "save" | "emptied" | "abandon" | null;
 
-/** Logs the running workout, or edits a template with the same controls. */
+/** Logs the running workout, or edits a template or a finished workout with the same controls. */
 export function Editor({ target }: { target: Target }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const document = useAppSelector((state) => state.editor[target]);
   const workout = useAppSelector((state) => state.editor.workout);
   const source = useAppSelector((state) => state.templates[state.editor.workout?.templateId ?? ""]);
+  const original = useAppSelector((state) => state.history[state.editor.past?.id ?? ""]);
   const [ask, setAsk] = useState<Ask>(null);
   const [unnamed, setUnnamed] = useState(false);
   const [noting, setNoting] = useState(false);
@@ -32,6 +33,7 @@ export function Editor({ target }: { target: Target }) {
     state.settings.gyms.length > 1 ? state.settings.gyms.find((item) => item.id === state.settings.gymId) : undefined,
   );
   const running = target === "workout";
+  const past = target === "past";
   const keypad = useAppSelector((state) => state.ui.field !== null);
   const now = useNow(running);
   if (!document) {
@@ -57,6 +59,22 @@ export function Editor({ target }: { target: Target }) {
     close();
   };
 
+  const closePast = () => {
+    dispatch(editorSlice.actions.pastClosed());
+    close();
+  };
+
+  const savePast = () => {
+    const edited = dispatch((_, getState) => getState().editor.past);
+    const finished = edited && finishEdited(edited);
+    if (!finished) {
+      setAsk("emptied");
+      return;
+    }
+    dispatch(historySlice.actions.saved([finished]));
+    closePast();
+  };
+
   const saveTemplate = () => {
     const template = dispatch((_, getState) => getState().editor.template);
     if (!template?.name.trim()) {
@@ -75,20 +93,39 @@ export function Editor({ target }: { target: Target }) {
 
   return (
     <Sheet
-      title={running ? formatClock((now - (workout?.startedAt ?? now)) / 1000) : m.editor.templateTitle}
-      onClose={running ? close : closeTemplate}
+      title={
+        running
+          ? formatClock((now - (workout?.startedAt ?? now)) / 1000)
+          : past
+            ? m.history.editTitle
+            : m.editor.templateTitle
+      }
+      onClose={running ? close : past ? closePast : closeTemplate}
+      canClose={() => {
+        if (past && JSON.stringify(document) !== JSON.stringify(original)) {
+          setAsk("abandon");
+          return false;
+        }
+        return true;
+      }}
       closeIcon={running ? "down" : "close"}
       closeLabel={running ? m.editor.minimise : m.common.cancel}
       action={
         <button
           type="button"
           className="button button--finish button--small"
-          onClick={running ? () => (open > 0 ? setAsk("finish") : finish()) : saveTemplate}
+          onClick={
+            running
+              ? () => (open > 0 ? setAsk("finish") : finish())
+              : past
+                ? () => (open > 0 ? setAsk("save") : savePast())
+                : saveTemplate
+          }
         >
-          {running ? m.editor.finish : m.editor.saveTemplate}
+          {running ? m.editor.finish : past ? m.common.save : m.editor.saveTemplate}
         </button>
       }
-      draggable
+      draggable={!past}
       footer={
         <>
           <Toast />
@@ -98,8 +135,8 @@ export function Editor({ target }: { target: Target }) {
     >
       <input
         className="textInput textInput--title"
-        aria-label={running ? m.editor.name : m.editor.templateName}
-        placeholder={running ? m.editor.name : m.editor.templateName}
+        aria-label={target === "template" ? m.editor.templateName : m.editor.name}
+        placeholder={target === "template" ? m.editor.templateName : m.editor.name}
         value={document.name}
         onChange={(event) => {
           setUnnamed(false);
@@ -149,6 +186,37 @@ export function Editor({ target }: { target: Target }) {
         </button>
       )}
 
+      {ask === "save" && (
+        <Prompt title={m.history.saveChangesTitle} body={m.editor.finishBody(open)} onClose={() => setAsk(null)}>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              setAsk(null);
+              savePast();
+            }}
+          >
+            {m.common.save}
+          </button>
+          <button type="button" className="button" onClick={() => setAsk(null)}>
+            {m.history.keepEditing}
+          </button>
+        </Prompt>
+      )}
+      {(ask === "abandon" || ask === "emptied") && (
+        <Prompt
+          title={ask === "abandon" ? m.history.abandonTitle : m.editor.nothingTitle}
+          body={ask === "abandon" ? m.history.abandonBody : m.history.emptiedBody}
+          onClose={() => setAsk(null)}
+        >
+          <button type="button" className="button button--danger" onClick={closePast}>
+            {m.history.abandon}
+          </button>
+          <button type="button" className="button" onClick={() => setAsk(null)}>
+            {m.history.keepEditing}
+          </button>
+        </Prompt>
+      )}
       {ask === "finish" && (
         <Prompt title={m.editor.finishTitle} body={m.editor.finishBody(open)} onClose={() => setAsk(null)}>
           <button

@@ -1,3 +1,4 @@
+import type { Target } from "./slices";
 import { createSelector } from "@reduxjs/toolkit";
 import { CATALOGUE } from "../data/catalogue";
 import { entriesOf, valueAt } from "../core/body";
@@ -24,6 +25,14 @@ export const selectExerciseMap = createSelector(
 export const selectWorkouts = createSelector(
   (state: RootState) => state.history,
   (history): Workout[] => Object.values(history).sort((first, second) => second.startedAt - first.startedAt),
+);
+
+/** The workouts that count as "last time": all of them, or those before the finished one being edited. */
+export const selectWorkoutsFor = createSelector(
+  selectWorkouts,
+  (state: RootState, target: Target) => (target === "past" ? state.editor.past?.startedAt : undefined),
+  (workouts, before): Workout[] =>
+    before === undefined ? workouts : workouts.filter((workout) => workout.startedAt < before),
 );
 
 export const selectTemplates = createSelector(

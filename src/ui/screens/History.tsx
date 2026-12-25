@@ -10,7 +10,7 @@ import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
-import { historySlice, templatesSlice, uiSlice } from "../../store/slices";
+import { editorSlice, historySlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { Prompt } from "../components/Prompt";
 import { Sheet } from "../components/Sheet";
@@ -223,6 +223,16 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
         onClick={() => dispatch(startWorkout(m, toTemplate(workout)))}
       >
         {m.history.repeat}
+      </button>
+      <button
+        type="button"
+        className="button"
+        onClick={() => {
+          dispatch(editorSlice.actions.pastOpened(workout));
+          dispatch(uiSlice.actions.uiChanged({ editor: "past" }));
+        }}
+      >
+        {m.common.edit}
       </button>
       <button
         type="button"

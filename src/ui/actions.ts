@@ -7,7 +7,7 @@ import type { SetEntry } from "../core/types";
 import { isLoggable, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
-import { selectExerciseMap, selectWorkouts } from "../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../store/slices";
 
 /** An exercise's own rest wins over the rest of the set type, which wins over the default. */
@@ -65,7 +65,7 @@ export const toggleSet =
       change({ done: false });
       return true;
     }
-    const last = previousSets(sessionsOf(selectWorkouts(state), exercise.id)[0], entry.sets)[position];
+    const last = previousSets(sessionsOf(selectWorkoutsFor(state, target), exercise.id)[0], entry.sets)[position];
     const values = filled(MEASUREMENTS[exercise.measurement].fields, set, last);
     if (!isLoggable({ ...set, ...values }, exercise.measurement)) {
       return false;
@@ -79,7 +79,7 @@ export const toggleSet =
         dispatch(uiSlice.actions.uiChanged({ toast: { kind: "record", records } }));
       }
     }
-    if (state.settings.autoRest && restsAfter(entries, index)) {
+    if (target === "workout" && state.settings.autoRest && restsAfter(entries, index)) {
       const seconds = restFor(state.settings, entry.restSeconds, set.type);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
     }
