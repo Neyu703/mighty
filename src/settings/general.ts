@@ -1,5 +1,19 @@
 import { choice, defineSection, hidden } from "./define";
 
+export const PINNED_NOTE_LENGTH = 300;
+
+/** Notes by exercise id; empty and unusable ones are dropped. */
+function parseNotes(stored: unknown): Record<string, string> | undefined {
+  if (typeof stored !== "object" || stored === null || Array.isArray(stored)) {
+    return undefined;
+  }
+  return Object.fromEntries(
+    Object.entries(stored).flatMap(([id, note]) =>
+      typeof note === "string" && note.trim() ? [[id, note.slice(0, PINNED_NOTE_LENGTH)]] : [],
+    ),
+  );
+}
+
 export const general = defineSection(
   "app",
   { en: "App", de: "App" },
@@ -13,6 +27,7 @@ export const general = defineSection(
       history: { en: "History", de: "Verlauf" },
       exercises: { en: "Exercises", de: "Übungen" },
     }),
+    pinnedNotes: hidden<Record<string, string>>({}, parseNotes),
     lastBackupAt: hidden<number | null>(null, (stored) =>
       stored === null || typeof stored === "number" ? stored : undefined,
     ),

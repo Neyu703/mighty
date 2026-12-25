@@ -35,6 +35,8 @@ export const en = {
     notes: "Notes",
     exerciseNotes: "Notes for this exercise",
     addNote: "Add note",
+    pinnedNote: "Pinned note",
+    pinnedHint: "Shows every time, e.g. seat height or grip",
     addExercise: "Add exercises",
     empty: "Add your first exercise to get going.",
     finish: "Finish",

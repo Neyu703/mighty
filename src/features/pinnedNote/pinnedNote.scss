@@ -1,0 +1,28 @@
+.pinnedNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 12px;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  text-align: left;
+  line-height: 1.4;
+
+  .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--tint);
+  }
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+}

@@ -67,11 +67,12 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
     second: Item[],
   ): Item[] => [...new Map([...first, ...second].map((item) => [item.id, item])).values()];
   const restored = upgradeSettings(incoming.settings, current.settings);
-  // Own themes and gyms of both sides survive, like all other collections
+  // Own themes, gyms and pinned notes of both sides survive, like all other collections
   const settings: Settings = {
     ...restored,
     customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ? restored.customThemes : []),
     gyms: merge(current.settings.gyms, incoming.settings.gyms ? restored.gyms : []),
+    pinnedNotes: { ...current.settings.pinnedNotes, ...(incoming.settings.pinnedNotes ? restored.pinnedNotes : {}) },
   };
   return {
     settings,

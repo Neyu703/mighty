@@ -15,6 +15,7 @@ import { Icon } from "./Icon";
 import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
+import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 
 const LEAVE_MS = 180;
@@ -35,6 +36,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
   const [menu, setMenu] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [pinning, setPinning] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
   const [shaken, setShaken] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -133,6 +135,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           <span className="tag">{m.editor.supersetLabel}</span>
         </p>
       )}
+      <PinnedNote exerciseId={exercise.id} onEdit={() => setPinning(true)} />
       {(noting || entry.notes) && (
         <input
           autoFocus={noting}
@@ -260,6 +263,16 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               {m.editor.addNote}
             </button>
           )}
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setPinning(true);
+              setMenu(false);
+            }}
+          >
+            {m.editor.pinnedNote}
+          </button>
           <NumberField
             stacked
             label={m.editor.rest}
@@ -307,6 +320,8 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           </button>
         </Prompt>
       )}
+
+      {pinning && <PinnedNoteDialog exerciseId={exercise.id} name={exercise.name} onClose={() => setPinning(false)} />}
 
       {openSet && (
         <Prompt title={`${m.editor.set} ${entry.sets.indexOf(openSet) + 1}`} onClose={() => setSetMenuId(null)}>

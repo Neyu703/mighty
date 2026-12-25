@@ -37,6 +37,8 @@ export const de: Messages = {
     notes: "Notizen",
     exerciseNotes: "Notiz zu dieser Übung",
     addNote: "Notiz hinzufügen",
+    pinnedNote: "Feste Notiz",
+    pinnedHint: "Steht jedes Mal da, z. B. Sitzhöhe oder Griff",
     addExercise: "Übungen hinzufügen",
     empty: "Füg deine erste Übung hinzu.",
     finish: "Beenden",
