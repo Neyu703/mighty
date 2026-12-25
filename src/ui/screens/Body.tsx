@@ -10,8 +10,10 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { bodySlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { TrendChart } from "../charts/TrendChart";
+import { Icon } from "../components/Icon";
 import { NumberField } from "../components/NumberDialog";
 import { Prompt } from "../components/Prompt";
+import { Calculators } from "./health/Calculators";
 
 const PAGE = 20;
 
@@ -37,6 +39,7 @@ export function Body() {
   const [shown, setShown] = useState(PAGE);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [now] = useState(Date.now);
+  const [calculating, setCalculating] = useState(false);
   const entries = entriesOf(Object.values(all), kind);
   const latest = entries.at(-1);
   const shownUnit = bodyUnit(kind, unit);
@@ -126,6 +129,13 @@ export function Body() {
           )}
         </>
       )}
+      <div className="list">
+        <button type="button" className="row" onClick={() => setCalculating(true)}>
+          <span className="row__text">{m.health.title}</span>
+          <Icon name="chevron" />
+        </button>
+      </div>
+      {calculating && <Calculators onClose={() => setCalculating(false)} />}
       {draft && (
         <EntryForm
           draft={draft}

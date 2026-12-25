@@ -1,4 +1,6 @@
 import { BODY_METRICS, type BodyKind } from "../data/body";
+import type { Sex } from "../data/health";
+import type { BodyNumbers } from "./health/composition";
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
 import type { BodyEntry, WeightUnit } from "./types";
 import { fromKg, toKg } from "./units";
@@ -63,4 +65,23 @@ export function fromDateInput(text: string, previous: number): number | null {
   }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12).getTime() : null;
+}
+
+/** The latest logged value of every measurement the calculators use, and the profile. */
+export function bodyNumbersOf(
+  entries: BodyEntry[],
+  profile: { sex: Sex; birthYear: number; heightCm: number },
+  now: number,
+): BodyNumbers {
+  const latest = (kind: BodyKind) => entriesOf(entries, kind).at(-1)?.value ?? 0;
+  return {
+    sex: profile.sex,
+    age: profile.birthYear > 0 ? new Date(now).getFullYear() - profile.birthYear : 0,
+    heightCm: profile.heightCm,
+    weightKg: latest("weight"),
+    neckCm: latest("neck"),
+    waistCm: latest("waist"),
+    hipsCm: latest("hips"),
+    bodyFat: latest("bodyFat"),
+  };
 }
