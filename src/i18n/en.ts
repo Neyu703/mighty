@@ -255,6 +255,9 @@ export const en = {
     reps: "Reps",
     distance: "km",
     seconds: "Time",
+    level: "Level",
+    incline: "Incline %",
+    calories: "kcal",
   },
   rest: {
     label: "Rest",
@@ -293,6 +296,7 @@ export const en = {
   },
   exercises: {
     favourites: "Favourites",
+    cardioFields: "Also log",
     perHand: "Weight is per hand (volume counts twice)",
     favourite: "Favourite",
     hide: "Hide from lists",
@@ -586,6 +590,7 @@ export const en = {
       setNotes: "set notes",
       restTimes: "rest times",
       setTypes: "partial and myo-reps",
+      cardioExtras: "level, incline and calories",
     },
     previewNew: (workouts: number, sets: number) =>
       `${workouts} new ${workouts === 1 ? "workout" : "workouts"} with ${sets} ${sets === 1 ? "set" : "sets"}`,

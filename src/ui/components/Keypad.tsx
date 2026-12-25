@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MEASUREMENTS, RPE_VALUES, type SetField } from "../../data/measurements";
+import { RPE_VALUES, type SetField } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
 import { WEIGHT_STEPS } from "../../data/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
@@ -7,7 +7,7 @@ import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types"
 import { PlateHint } from "../../features/plates/PlateHint";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkoutsFor, selectUnitOf } from "../../store/selectors";
+import { selectExerciseMap, selectWorkoutsFor, selectUnitOf, selectFieldsOf } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
@@ -22,6 +22,9 @@ const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Sett
     reps: 1,
     distance: 0.5,
     seconds: 15,
+    level: 1,
+    incline: 0.5,
+    calories: 10,
   })[field];
 
 /** Number pad for set values: loadable steps, one "next" key that ends by ticking the set off. */
@@ -39,6 +42,7 @@ export function Keypad() {
   const exercise = useAppSelector((state) => (entry ? selectExerciseMap(state).get(entry.exerciseId) : undefined));
   const workouts = useAppSelector((state) => selectWorkoutsFor(state, active?.target ?? "workout"));
   const unit = unitOf(exercise?.id);
+  const fieldsOf = useAppSelector(selectFieldsOf);
   const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   // What has been typed since the field was opened; null means the shown value gets replaced
   const [draft, setDraft] = useState<string | null>(null);
@@ -63,7 +67,7 @@ export function Keypad() {
       return;
     }
     const current = draft ?? "";
-    const comma = active.field === "weight" || active.field === "distance";
+    const comma = ["weight", "distance", "level", "incline"].includes(active.field);
     if (key === "," && (!comma || current.includes(","))) {
       return;
     }
@@ -85,7 +89,7 @@ export function Keypad() {
   };
 
   const forward = () => {
-    const fields: SetField[] = MEASUREMENTS[exercise!.measurement].fields;
+    const fields = fieldsOf(exercise!.id, exercise!.measurement);
     // Leaving a field empty takes over last time's value
     apply(filled([active!.field], set!, last()));
     const following = fields[fields.indexOf(active!.field) + 1];

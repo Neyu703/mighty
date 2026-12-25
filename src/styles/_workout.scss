@@ -1,6 +1,8 @@
 .exercise {
   display: flex;
   flex-direction: column;
+  // Clipped cards must not be squeezed when the number pad takes height; the sheet scrolls instead
+  flex-shrink: 0;
   gap: 8px;
   padding-block: 4px 8px;
   overflow: hidden;
@@ -196,6 +198,41 @@
       background: var(--green);
       color: var(--on-green);
       animation: pop 0.35s var(--ease-spring);
+    }
+  }
+}
+
+// Machine readings of a cardio set, on their own line so the columns keep their width
+.sets__extras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 8px;
+
+  .cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: var(--field-height);
+    border-radius: var(--radius-control);
+    background: var(--field);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    small {
+      color: var(--label-secondary);
+      font-weight: 400;
+    }
+
+    &--empty {
+      color: var(--label-tertiary);
+    }
+
+    &--active {
+      box-shadow: inset 0 0 0 2px var(--label);
     }
   }
 }

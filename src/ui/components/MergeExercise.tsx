@@ -28,6 +28,7 @@ export function MergeExercise({ exercise }: { exercise: Exercise }) {
       favouriteExercises: [],
       goals: {},
       exerciseUnits: {},
+      cardioFields: {},
     },
     exercise.id,
     into?.id ?? "",

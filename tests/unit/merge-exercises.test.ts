@@ -8,6 +8,7 @@ const data = {
   favouriteExercises: [] as string[],
   goals: {} as Record<string, { value: number; due: number | null }>,
   exerciseUnits: {} as Record<string, "kg" | "lb">,
+  cardioFields: {} as Record<string, ("level" | "incline" | "calories")[]>,
   workouts,
   templates: [toTemplate(workouts[0]!, "t"), toTemplate(workouts[1]!, "u")],
 };
@@ -60,5 +61,16 @@ describe("merging exercises", () => {
       "bench",
     );
     expect(kept.after.exerciseUnits).toEqual({ bench: "kg" });
+  });
+
+  it("moves the machine readings unless the target has its own", () => {
+    const moved = mergeExercises({ ...data, pinnedNotes: {}, cardioFields: { old: ["level"] } }, "old", "bench");
+    expect(moved.after.cardioFields).toEqual({ bench: ["level"] });
+    const kept = mergeExercises(
+      { ...data, pinnedNotes: {}, cardioFields: { old: ["level"], bench: ["incline"] } },
+      "old",
+      "bench",
+    );
+    expect(kept.after.cardioFields).toEqual({ bench: ["incline"] });
   });
 });

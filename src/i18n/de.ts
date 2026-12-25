@@ -256,6 +256,9 @@ export const de: Messages = {
     reps: "Wdh",
     distance: "km",
     seconds: "Zeit",
+    level: "Level",
+    incline: "Steigung %",
+    calories: "kcal",
   },
   rest: {
     label: "Pause",
@@ -294,6 +297,7 @@ export const de: Messages = {
   },
   exercises: {
     favourites: "Favoriten",
+    cardioFields: "Auch erfassen",
     perHand: "Gewicht pro Hand (Volumen zählt doppelt)",
     favourite: "Favorit",
     hide: "In Listen ausblenden",
@@ -587,6 +591,7 @@ export const de: Messages = {
       setNotes: "Satznotizen",
       restTimes: "Pausenzeiten",
       setTypes: "Teil- und Myo-Reps",
+      cardioExtras: "Level, Steigung und Kalorien",
     },
     previewNew: (workouts, sets) =>
       `${workouts} ${workouts === 1 ? "neues Training" : "neue Trainings"} mit ${sets} ${sets === 1 ? "Satz" : "Sätzen"}`,

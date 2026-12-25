@@ -36,6 +36,11 @@ export interface SetEntry {
   /** Metres. */
   distance: number | null;
   seconds: number | null;
+  /** Resistance level of a machine. */
+  level?: number | null;
+  /** Percent. */
+  incline?: number | null;
+  calories?: number | null;
   rpe: number | null;
   side: "left" | "right" | null;
   notes: string;

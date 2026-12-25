@@ -2,13 +2,13 @@ import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
-import { MEASUREMENTS, type SetField } from "../data/measurements";
+import { type SetField } from "../data/measurements";
 import { previousSets, sessionsOf } from "../core/stats";
 import type { Exercise, SetEntry } from "../core/types";
 import { isLoggable, nextInSuperset, restOf, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
-import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectWorkoutsFor, selectFieldsOf } from "../store/selectors";
 import {
   editorSlice,
   exercisesSlice,
@@ -71,7 +71,7 @@ export const toggleSet =
       return true;
     }
     const last = previousSets(sessionsOf(selectWorkoutsFor(state, target), exercise.id)[0], entry.sets)[position];
-    const values = filled(MEASUREMENTS[exercise.measurement].fields, set, last);
+    const values = filled(selectFieldsOf(state)(exercise.id, exercise.measurement), set, last);
     if (!isLoggable({ ...set, ...values }, exercise.measurement)) {
       return false;
     }
@@ -104,6 +104,7 @@ const applyMerge = (data: MergeData) => (dispatch: AppDispatch) => {
       favouriteExercises: data.favouriteExercises,
       goals: data.goals,
       exerciseUnits: data.exerciseUnits,
+      cardioFields: data.cardioFields,
     }),
   );
 };
@@ -119,6 +120,7 @@ export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppD
       favouriteExercises: state.settings.favouriteExercises,
       goals: state.settings.goals,
       exerciseUnits: state.settings.exerciseUnits,
+      cardioFields: state.settings.cardioFields,
     },
     from.id,
     into.id,

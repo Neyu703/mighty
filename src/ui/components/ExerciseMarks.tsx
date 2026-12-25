@@ -1,7 +1,7 @@
 import { toggledId } from "../../core/favourites";
 import { withUnit } from "../../core/units";
 import { CATALOGUE } from "../../data/catalogue";
-import { MEASUREMENTS } from "../../data/measurements";
+import { CARDIO_FIELDS, MEASUREMENTS, type CardioField } from "../../data/measurements";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap } from "../../store/selectors";
@@ -15,6 +15,7 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
   const favourites = useAppSelector((state) => state.settings.favouriteExercises);
   const hidden = useAppSelector((state) => state.settings.hiddenExercises);
   const perHand = useAppSelector((state) => state.settings.perHandExercises);
+  const cardio = useAppSelector((state) => state.settings.cardioFields);
   const appUnit = useAppSelector((state) => state.settings.unit);
   const overrides = useAppSelector((state) => state.settings.exerciseUnits);
   const measurement = useAppSelector((state) => selectExerciseMap(state).get(exerciseId)?.measurement);
@@ -77,6 +78,31 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
               {unit}
             </button>
           ))}
+        </div>
+      )}
+      {measurement === "distanceDuration" && (
+        <div className="chips exerciseMarks__unit" role="group" aria-label={m.exercises.cardioFields}>
+          <span className="hint">{m.exercises.cardioFields}</span>
+          {CARDIO_FIELDS.map((field) => {
+            const own = cardio[exerciseId] ?? [];
+            return (
+              <button
+                key={field}
+                type="button"
+                className="chip"
+                aria-pressed={own.includes(field)}
+                onClick={() =>
+                  dispatch(
+                    settingsSlice.actions.settingsChanged({
+                      cardioFields: { ...cardio, [exerciseId]: toggledId(own, field) as CardioField[] },
+                    }),
+                  )
+                }
+              >
+                {m.fields[field]}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

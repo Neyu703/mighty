@@ -8,7 +8,13 @@ import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts, selectWorkoutsFor, selectUnitOf } from "../../store/selectors";
+import {
+  selectExerciseMap,
+  selectWorkouts,
+  selectWorkoutsFor,
+  selectUnitOf,
+  selectFieldsOf,
+} from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { restOf } from "../../core/workout";
 import { useCollapse } from "../../shared/ui/useCollapse";
@@ -42,6 +48,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const settings = useAppSelector((state) => state.settings);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
   const unit = useAppSelector(selectUnitOf)(exercise?.id);
+  const fieldsOf = useAppSelector(selectFieldsOf);
   const workouts = useAppSelector(selectWorkouts);
   const earlier = useAppSelector((state) => selectWorkoutsFor(state, target));
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
@@ -77,6 +84,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
     return null;
   }
   const fields: SetField[] = MEASUREMENTS[exercise.measurement].fields;
+  const allFields = fieldsOf(exercise.id, exercise.measurement);
+  const extras = allFields.slice(fields.length);
   const lastSession = sessionsOf(earlier, exercise.id)[0];
   const previous = previousSets(lastSession, entry.sets);
   const lastSet = entry.sets.at(-1);
@@ -105,6 +114,31 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       return m.fields.extraWeight;
     }
     return exercise.measurement === "assisted" ? m.fields.assistWeight : unit;
+  };
+
+  const cell = (set: SetEntry, position: number, last: SetEntry | null | undefined, field: SetField) => {
+    const editing = active?.setId === set.id && active.field === field;
+    const value = fieldText(set, field, unit);
+    const shown = value || (last ? fieldText(last, field, unit) : "");
+    const extra = extras.includes(field);
+    return (
+      <button
+        key={field}
+        type="button"
+        className={`cell${editing ? " cell--active" : ""}${value ? "" : " cell--empty"}`}
+        aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
+        aria-pressed={editing}
+        onClick={(event) => {
+          dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));
+          const button = event.currentTarget;
+          // The pad covers the lower part of the screen
+          setTimeout(() => button.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+        }}
+      >
+        {extra && <small>{fieldLabel(field)}</small>}
+        {shown}
+      </button>
+    );
   };
 
   const change = (set: SetEntry, changes: Partial<SetEntry>, keep = false) =>
@@ -248,7 +282,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                         last &&
                         change(
                           set,
-                          filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last),
+                          filled(allFields, { weight: null, reps: null, distance: null, seconds: null }, last),
                           true,
                         )
                       }
@@ -256,27 +290,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                       {last ? setSummary(last, unit) : "–"}
                     </button>
                   )}
-                  {fields.map((field) => {
-                    const editing = active?.setId === set.id && active.field === field;
-                    const text = fieldText(set, field, unit);
-                    return (
-                      <button
-                        key={field}
-                        type="button"
-                        className={`cell${editing ? " cell--active" : ""}${text ? "" : " cell--empty"}`}
-                        aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
-                        aria-pressed={editing}
-                        onClick={(event) => {
-                          dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));
-                          const cell = event.currentTarget;
-                          // The pad covers the lower part of the screen
-                          setTimeout(() => cell.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
-                        }}
-                      >
-                        {text || (last ? fieldText(last, field, unit) : "")}
-                      </button>
-                    );
-                  })}
+                  {fields.map((field) => cell(set, position, last, field))}
                   {target !== "template" && (
                     <button
                       type="button"
@@ -290,6 +304,9 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                   )}
                 </div>
               </SwipeRow>
+              {extras.length > 0 && (
+                <div className="sets__extras">{extras.map((field) => cell(set, position, last, field))}</div>
+              )}
               {(set.id === timed || set.id === timing) && <SetTimer entryId={entry.id} set={set} />}
               {(restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
                 <RestLine
