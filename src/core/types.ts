@@ -15,6 +15,8 @@ export interface Exercise {
   unilateral: boolean;
   /** Path of a preview picture, shown when present. */
   image?: string;
+  /** Own target range for the progression suggestion. */
+  repRange?: [number, number];
 }
 
 export interface SetEntry {

@@ -1,0 +1,29 @@
+import type { Equipment } from "./muscles";
+
+/** Smallest loadable weight step per equipment, in the unit the plates and stacks come in. */
+export const WEIGHT_STEPS: Record<Equipment, { kg: number; lb: number }> = {
+  barbell: { kg: 2.5, lb: 5 },
+  dumbbell: { kg: 2, lb: 5 },
+  machine: { kg: 5, lb: 10 },
+  cable: { kg: 2.5, lb: 5 },
+  smith: { kg: 2.5, lb: 5 },
+  bodyweight: { kg: 2.5, lb: 5 },
+  kettlebell: { kg: 4, lb: 10 },
+  ezBar: { kg: 2.5, lb: 5 },
+  band: { kg: 2.5, lb: 5 },
+  plate: { kg: 2.5, lb: 5 },
+  other: { kg: 2.5, lb: 5 },
+};
+
+/**
+ * Rep ranges for double progression when an exercise sets none of its own. The first band whose
+ * "upTo" covers the lowest reps of the last top sets applies.
+ */
+export const REP_RANGES: { upTo: number; range: [number, number] }[] = [
+  { upTo: 6, range: [5, 8] },
+  { upTo: 12, range: [8, 12] },
+  { upTo: Number.POSITIVE_INFINITY, range: [12, 20] },
+];
+
+/** A last session this hard does not earn more weight yet. */
+export const MAX_RPE_TO_PROGRESS = 9.5;

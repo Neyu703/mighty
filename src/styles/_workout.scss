@@ -270,3 +270,55 @@
   border-radius: var(--radius-card);
   background: #ffffff;
 }
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  font-variant-numeric: tabular-nums;
+
+  p {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  small {
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+  }
+}
+
+.nudge {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.template {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 8px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  .card {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+  }
+}
+
+.button--note {
+  width: auto;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+}

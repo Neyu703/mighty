@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { MEASUREMENTS, REST_CHOICES, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { isLoggable, restsAfter } from "../../core/workout";
+import { suggest } from "../../core/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
-import { formatClock } from "../../core/units";
+import { formatClock, fromKg, toKg } from "../../core/units";
+import { WEIGHT_STEPS } from "../../data/progression";
 import { useMessages } from "../../i18n";
 import { unlockSound } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -29,14 +31,16 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const workouts = useAppSelector(selectWorkouts);
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
   const [menu, setMenu] = useState(false);
+  const [noting, setNoting] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
   const [shaken, setShaken] = useState<string | null>(null);
 
   if (!exercise || !entries) {
     return null;
   }
-  const { fields } = MEASUREMENTS[exercise.measurement];
-  const previous = previousSets(sessionsOf(workouts, exercise.id)[0], entry.sets);
+  const fields: SetField[] = MEASUREMENTS[exercise.measurement].fields;
+  const lastSession = sessionsOf(workouts, exercise.id)[0];
+  const previous = previousSets(lastSession, entry.sets);
   const rest = entry.restSeconds ?? defaultRest;
   const ref = { target, entryId: entry.id };
   const inSuperset = entry.supersetId !== null;
@@ -78,6 +82,32 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
     }
   };
 
+  const openSets = entry.sets.filter((set) => !set.done && set.type === "normal");
+  const suggestion = target === "workout" && openSets.length > 0 ? suggest(exercise, lastSession?.sets, unit) : null;
+  const applied =
+    suggestion !== null &&
+    openSets.every(
+      (set) => set.reps === suggestion.reps && (suggestion.weight === null || set.weight === suggestion.weight),
+    );
+  const useSuggestion = () => {
+    for (const set of openSets) {
+      change(set, { reps: suggestion!.reps, ...(suggestion!.weight === null ? {} : { weight: suggestion!.weight }) });
+    }
+  };
+
+  /** The set that is up next gets one-tap weight steps. */
+  const nextSet = target === "workout" ? entry.sets.find((set) => !set.done) : undefined;
+  const step = WEIGHT_STEPS[exercise.equipment][unit];
+  const nudge = (set: SetEntry, from: SetEntry | null | undefined, direction: -1 | 1) => {
+    const current = set.weight ?? from?.weight ?? 0;
+    change(set, { weight: toKg(Math.max(0, fromKg(current, unit) + direction * step), unit) });
+  };
+
+  const removeEntry = () => {
+    dispatch(uiSlice.actions.uiChanged({ toast: { kind: "entryChanged", target, entry, index, change: "removed" } }));
+    dispatch(editorSlice.actions.entryRemoved(ref));
+  };
+
   const removeSet = (set: SetEntry) => {
     const position = entry.sets.indexOf(set);
     dispatch(editorSlice.actions.setRemoved({ ...ref, setId: set.id }));
@@ -110,15 +140,36 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           {m.editor.rest}: {rest > 0 ? formatClock(rest) : m.editor.restOff}
         </span>
       </p>
-      <input
-        className="textInput textInput--quiet"
-        aria-label={m.editor.exerciseNotes}
-        placeholder={m.editor.exerciseNotes}
-        value={entry.notes}
-        onChange={(event) =>
-          dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { notes: event.target.value } }))
-        }
-      />
+      {(noting || entry.notes) && (
+        <input
+          autoFocus={noting}
+          className="textInput textInput--quiet"
+          aria-label={m.editor.exerciseNotes}
+          placeholder={m.editor.exerciseNotes}
+          value={entry.notes}
+          onChange={(event) =>
+            dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { notes: event.target.value } }))
+          }
+        />
+      )}
+      {suggestion && (
+        <div className="suggestion">
+          <p>
+            <strong>
+              {m.editor.suggestion}: {suggestion.weight === null ? "" : `${fromKg(suggestion.weight, unit)} ${unit} `}×{" "}
+              {suggestion.reps}
+            </strong>
+            <small>
+              {suggestion.reason.kind === "moreReps"
+                ? m.editor.moreReps(suggestion.reason.top)
+                : m.editor[suggestion.reason.kind](suggestion.reason.sets, suggestion.reason.reps)}
+            </small>
+          </p>
+          <button type="button" className="chip" aria-pressed={applied} onClick={useSuggestion}>
+            {applied ? <Icon name="check" /> : m.editor.use}
+          </button>
+        </div>
+      )}
       <div className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}`}>
         <div className="sets__row sets__row--head" aria-hidden="true">
           <span>{m.editor.set}</span>
@@ -135,51 +186,73 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           }
           const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
           return (
-            <div
-              key={set.id}
-              className={`sets__row${set.done ? " sets__row--done" : ""}${shaken === set.id ? " sets__row--missing" : ""}`}
-              onAnimationEnd={() => setShaken(null)}
-            >
-              <button
-                type="button"
-                className={`sets__mark sets__mark--${set.type}`}
-                aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}`}
-                onClick={() => setSetMenuId(set.id)}
+            <div key={set.id}>
+              <div
+                className={`sets__row${set.done ? " sets__row--done" : ""}${shaken === set.id ? " sets__row--missing" : ""}`}
+                onAnimationEnd={() => setShaken(null)}
               >
-                {mark}
-                {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
-                {set.rpe !== null && <small>@{set.rpe}</small>}
-              </button>
-              <button
-                type="button"
-                className="sets__previous"
-                disabled={!last}
-                onClick={() =>
-                  last && change(set, filled({ ...set, weight: null, reps: null, distance: null, seconds: null }, last))
-                }
-              >
-                {last ? setSummary(last, unit) : "–"}
-              </button>
-              {fields.map((field) => (
-                <ValueInput
-                  key={field}
-                  label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
-                  inputMode={field === "reps" || field === "seconds" ? "numeric" : "decimal"}
-                  value={fieldText(set, field, unit)}
-                  placeholder={last ? fieldText(last, field, unit) : ""}
-                  onCommit={(text) => change(set, { [field]: parseField(text, field, unit) })}
-                />
-              ))}
-              {target === "workout" && (
                 <button
                   type="button"
-                  className="sets__tick"
-                  aria-pressed={set.done}
-                  aria-label={set.done ? m.editor.untick : m.editor.tick}
-                  onClick={() => tick(set, last)}
+                  className={`sets__mark sets__mark--${set.type}`}
+                  aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}`}
+                  onClick={() => setSetMenuId(set.id)}
                 >
-                  <Icon name="check" />
+                  {mark}
+                  {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
+                  {set.rpe !== null && <small>@{set.rpe}</small>}
                 </button>
+                <button
+                  type="button"
+                  className="sets__previous"
+                  disabled={!last}
+                  onClick={() =>
+                    last &&
+                    change(set, filled({ ...set, weight: null, reps: null, distance: null, seconds: null }, last))
+                  }
+                >
+                  {last ? setSummary(last, unit) : "–"}
+                </button>
+                {fields.map((field) => (
+                  <ValueInput
+                    key={field}
+                    label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
+                    inputMode={field === "reps" || field === "seconds" ? "numeric" : "decimal"}
+                    value={fieldText(set, field, unit)}
+                    placeholder={last ? fieldText(last, field, unit) : ""}
+                    onCommit={(text) => change(set, { [field]: parseField(text, field, unit) })}
+                  />
+                ))}
+                {target === "workout" && (
+                  <button
+                    type="button"
+                    className="sets__tick"
+                    aria-pressed={set.done}
+                    aria-label={set.done ? m.editor.untick : m.editor.tick}
+                    onClick={() => tick(set, last)}
+                  >
+                    <Icon name="check" />
+                  </button>
+                )}
+              </div>
+              {set.id === nextSet?.id && fields.includes("weight") && (
+                <div className="nudge">
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-label={m.editor.lighter(`${step} ${unit}`)}
+                    onClick={() => nudge(set, last, -1)}
+                  >
+                    −{step}
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-label={m.editor.heavier(`${step} ${unit}`)}
+                    onClick={() => nudge(set, last, 1)}
+                  >
+                    +{step}
+                  </button>
+                </div>
               )}
             </div>
           );
@@ -200,6 +273,18 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
 
       {menu && (
         <Prompt title={exercise.name} onClose={() => setMenu(false)}>
+          {!entry.notes && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setNoting(true);
+                setMenu(false);
+              }}
+            >
+              {m.editor.addNote}
+            </button>
+          )}
           <label className="field">
             <span>{m.editor.rest}</span>
             <select
@@ -235,6 +320,16 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               {linkedBelow ? m.editor.unlinkSuperset : m.editor.superset}
             </button>
           )}
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              dispatch(uiSlice.actions.uiChanged({ picker: target, replacing: entry.id }));
+              setMenu(false);
+            }}
+          >
+            {m.editor.replace}
+          </button>
           <div className="prompt__pair">
             <button
               type="button"
@@ -253,11 +348,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               {m.editor.moveDown}
             </button>
           </div>
-          <button
-            type="button"
-            className="button button--danger"
-            onClick={() => dispatch(editorSlice.actions.entryRemoved(ref))}
-          >
+          <button type="button" className="button button--danger" onClick={removeEntry}>
             {m.editor.removeExercise}
           </button>
           <button type="button" className="button button--primary" onClick={() => setMenu(false)}>

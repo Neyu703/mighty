@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { formatClock } from "../core/units";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
 import { useUpdate } from "../platform/serviceWorker";
 import { useAppDispatch, useAppSelector } from "../store";
-import { editorSlice, uiSlice, type UiState } from "../store/slices";
+import { uiSlice, type UiState } from "../store/slices";
 import { Icon } from "./components/Icon";
+import { InstallHint } from "./components/InstallHint";
+import { Toast } from "./components/Toast";
 import { RestWatcher, useNow } from "./components/RestBar";
 import { Editor } from "./screens/Editor";
 import { ExerciseDetail } from "./screens/ExerciseDetail";
@@ -17,7 +19,6 @@ import { Start } from "./screens/Start";
 import { ExerciseList } from "./components/ExerciseList";
 
 const TABS: UiState["tab"][] = ["workout", "history", "exercises", "settings"];
-const TOAST_MS = 5000;
 
 function ResumeBar() {
   const m = useMessages();
@@ -45,47 +46,12 @@ function ResumeBar() {
   );
 }
 
-/** Lives in a manual popover so it shows above open sheets. */
-function Toast() {
-  const m = useMessages();
-  const dispatch = useAppDispatch();
-  const toast = useAppSelector((state) => state.ui.toast);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!toast) {
-      return undefined;
-    }
-    ref.current?.showPopover?.();
-    const timer = setTimeout(() => dispatch(uiSlice.actions.uiChanged({ toast: null })), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [toast, dispatch]);
-  if (!toast) {
-    return null;
-  }
-  return (
-    <div ref={ref} popover="manual" className="toast" role="status">
-      <span>{toast.kind === "message" ? toast.text : m.editor.setRemoved}</span>
-      {toast.kind === "setRemoved" && (
-        <button
-          type="button"
-          className="toast__action"
-          onClick={() => {
-            dispatch(editorSlice.actions.setRestored(toast));
-            dispatch(uiSlice.actions.uiChanged({ toast: null }));
-          }}
-        >
-          {m.common.undo}
-        </button>
-      )}
-    </div>
-  );
-}
-
 export function App() {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const ui = useAppSelector((state) => state.ui);
   const running = useAppSelector((state) => state.editor.workout !== null);
+  const hasData = useAppSelector((state) => Object.keys(state.history).length > 0);
   const language = useAppSelector((state) => state.settings.language);
   const update = useUpdate();
   useWakeLock(running);
@@ -105,6 +71,7 @@ export function App() {
             </button>
           </div>
         )}
+        {!running && <InstallHint hasData={hasData} />}
         {ui.tab === "workout" && <Start />}
         {ui.tab === "history" && <History />}
         {ui.tab === "exercises" && (
@@ -141,7 +108,7 @@ export function App() {
       {ui.picker && <Picker target={ui.picker} />}
       {ui.exerciseId && <ExerciseDetail exerciseId={ui.exerciseId} />}
       {ui.form && <ExerciseForm {...ui.form} />}
-      <Toast />
+      {!ui.editor && <Toast />}
     </>
   );
 }

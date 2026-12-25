@@ -27,6 +27,7 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
       },
   );
   const [error, setError] = useState("");
+  const [range, setRange] = useState<string[]>(() => draft.repRange?.map(String) ?? ["", ""]);
   const close = () => dispatch(uiSlice.actions.uiChanged({ form: null }));
   const update = (changes: Partial<Exercise>) => {
     setError("");
@@ -40,7 +41,9 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
       setError(taken ? m.exercises.nameTaken : m.exercises.nameMissing);
       return;
     }
-    dispatch(exercisesSlice.actions.saved([{ ...draft, name: trimmed }]));
+    const [low, high] = range.map((text) => Number.parseInt(text, 10));
+    const repRange: Exercise["repRange"] = low! > 0 && high! >= low! ? [low!, high!] : undefined;
+    dispatch(exercisesSlice.actions.saved([{ ...draft, name: trimmed, repRange }]));
     close();
   };
 
@@ -131,6 +134,22 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
           onChange={(event) => update({ unilateral: event.target.checked })}
         />
       </label>
+      <div className="filters__pair">
+        {([m.exercises.repMin, m.exercises.repMax] as const).map((label, position) => (
+          <label key={label} className="field">
+            <span>{label}</span>
+            <input
+              className="textInput"
+              inputMode="numeric"
+              value={range[position]}
+              onChange={(event) =>
+                setRange((current) => current.map((text, index) => (index === position ? event.target.value : text)))
+              }
+            />
+          </label>
+        ))}
+      </div>
+      <p className="hint">{m.exercises.repHint}</p>
       {muscleChips("primary")}
       {muscleChips("secondary")}
     </Sheet>

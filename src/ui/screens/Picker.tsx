@@ -12,7 +12,20 @@ export function Picker({ target }: { target: Target }) {
   const dispatch = useAppDispatch();
   const workouts = useAppSelector(selectWorkouts);
   const [selected, setSelected] = useState<string[]>([]);
-  const close = () => dispatch(uiSlice.actions.uiChanged({ picker: null }));
+  const replacing = useAppSelector((state) => state.ui.replacing);
+  const entries = useAppSelector((state) => state.editor[target]?.exercises);
+  const close = () => dispatch(uiSlice.actions.uiChanged({ picker: null, replacing: null }));
+  const replace = (exerciseId: string) => {
+    const index = entries?.findIndex((entry) => entry.id === replacing) ?? -1;
+    const entry = entries?.[index];
+    close();
+    if (entry) {
+      dispatch(editorSlice.actions.entryReplaced({ target, entryId: entry.id, exerciseId }));
+      dispatch(
+        uiSlice.actions.uiChanged({ toast: { kind: "entryChanged", target, entry, index, change: "replaced" } }),
+      );
+    }
+  };
   const add = () => {
     const previous = selected.map((id) => sessionsOf(workouts, id)[0]?.sets ?? []);
     dispatch(editorSlice.actions.exercisesAdded({ target, exerciseIds: selected, previous }));
@@ -20,20 +33,24 @@ export function Picker({ target }: { target: Target }) {
   };
   return (
     <Sheet
-      title={m.editor.addExercise}
+      title={replacing ? m.editor.replace : m.editor.addExercise}
       onClose={close}
       closeIcon="close"
       closeLabel={m.common.cancel}
       footer={
-        <button type="button" className="button button--primary" disabled={selected.length === 0} onClick={add}>
-          {m.exercises.addSelected(selected.length)}
-        </button>
+        !replacing && (
+          <button type="button" className="button button--primary" disabled={selected.length === 0} onClick={add}>
+            {m.exercises.addSelected(selected.length)}
+          </button>
+        )
       }
     >
       <ExerciseList
-        selected={selected}
+        selected={replacing ? undefined : selected}
         onPick={({ id }) =>
-          setSelected((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]))
+          replacing
+            ? replace(id)
+            : setSelected((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]))
         }
       />
     </Sheet>

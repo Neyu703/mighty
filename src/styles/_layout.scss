@@ -355,7 +355,7 @@ button.row:active {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: auto;
+  z-index: 20;
   max-width: 420px;
   margin: 0 auto;
   padding: 4px 8px 4px 16px;
@@ -371,4 +371,9 @@ button.row:active {
     font-weight: 700;
     text-decoration: underline;
   }
+}
+
+.sheet__footer .toast {
+  position: static;
+  margin-bottom: 8px;
 }
