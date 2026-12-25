@@ -2,9 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-block: 12px;
+  padding-block: 4px 8px;
   overflow: hidden;
-  animation: grow-in var(--dur) var(--ease);
 
   &--superset {
     margin-left: -16px;
@@ -62,10 +61,6 @@
 .button--add {
   min-height: 44px;
   background: var(--field);
-}
-
-.leaving {
-  animation: shrink-out var(--dur-fast) var(--ease) forwards !important;
 }
 
 .sets {
@@ -178,6 +173,7 @@
     height: 40px;
     border-radius: var(--radius-control);
     background: var(--field);
+    color: var(--label-tertiary);
     transition:
       transform var(--dur-fast) var(--ease),
       background-color var(--dur) var(--ease),
@@ -199,16 +195,22 @@
   }
 }
 
-// A set and the pause after it; ticked sets form one continuous green band across the screen
+// A set and the pause after it; a ticked row is a green band across the screen
 .set {
   margin: 0 -16px;
   padding: 0 16px;
   overflow: hidden;
-  animation: grow-in var(--dur) var(--ease);
-  transition: background-color var(--dur) var(--ease);
+
+  .sets__row {
+    margin: 0 -16px;
+    padding-inline: 16px;
+    transition: background-color var(--dur) var(--ease);
+  }
 
   &--done {
-    background: var(--green-wash);
+    .sets__row {
+      background: var(--green-wash);
+    }
 
     .cell,
     .sets__mark {
@@ -221,26 +223,36 @@
   }
 }
 
+// Always the same height, so a pause that starts or ends moves nothing
 .restLine {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  height: 22px;
+  width: 100%;
+  height: 32px;
+  border-radius: var(--radius-control);
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--rest);
+  transition:
+    color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
 
   &::before,
   &::after {
     content: "";
     flex: 1;
-    height: 4px;
+    height: 3px;
     border-radius: 2px;
     background: currentColor;
     opacity: 0.3;
+  }
+
+  &:active {
+    background: var(--fill);
   }
 
   &--done {
@@ -248,11 +260,10 @@
   }
 
   &--running {
-    height: 32px;
     overflow: hidden;
-    border-radius: var(--radius-control);
     background: var(--field);
     color: var(--label);
+    animation: fade-in var(--dur) var(--ease);
 
     &::before,
     &::after {
@@ -270,6 +281,72 @@
 
   &__time {
     position: relative;
+  }
+}
+
+.restEdit {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+
+  &--open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  &__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-block: 4px 8px;
+    padding: 8px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  &__step,
+  &__presets,
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__step .chip {
+    min-width: 64px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__value {
+    flex: 1;
+    min-height: 44px;
+    border-radius: var(--radius-control);
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__presets .chip {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__actions .button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 0.9375rem;
   }
 }
 
@@ -351,26 +428,15 @@
   }
 }
 
-@keyframes grow-in {
+@keyframes fade-in {
   from {
-    max-height: 0;
     opacity: 0;
-  }
-
-  to {
-    max-height: 600px;
-    opacity: 1;
   }
 }
 
-@keyframes shrink-out {
-  from {
-    max-height: 120px;
-  }
-
+@keyframes sink-out {
   to {
-    max-height: 0;
-    padding-block: 0;
+    transform: translateY(12px);
     opacity: 0;
   }
 }
@@ -400,17 +466,23 @@
   padding: 6px;
   border-radius: var(--radius-card);
   background: var(--surface);
+  animation: rise-in var(--dur) var(--ease);
 
   &__progress {
     position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: var(--tint);
+    inset: 0;
+    background: var(--rest-wash);
     transform-origin: left;
     transition: transform 0.25s linear;
+    pointer-events: none;
+  }
+
+  &--leaving {
+    animation: sink-out var(--dur) var(--ease) forwards;
   }
 
   &__time {
+    position: relative;
     flex: 1;
     text-align: center;
     font-size: 1.75rem;
@@ -419,6 +491,7 @@
   }
 
   &__button {
+    position: relative;
     min-width: 52px;
     min-height: 44px;
     border-radius: var(--radius-control);
@@ -576,6 +649,7 @@
   width: auto;
   align-self: flex-start;
   min-height: 44px;
+  margin-block: -12px -8px;
   padding: 0;
 }
 
@@ -621,4 +695,12 @@
 .sets .set .sets__mark--record {
   background: var(--orange);
   color: var(--surface);
+}
+
+// Small phones: last time's values stay on one line
+@media (max-width: 360px) {
+  .sets__previous {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
 }

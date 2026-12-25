@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changedFrom } from "../../core/templates";
 import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
@@ -40,6 +40,10 @@ export function Editor({ target }: { target: Target }) {
   const past = target === "past";
   const keypad = useAppSelector((state) => state.ui.field !== null);
   const now = useNow(running);
+  const settled = useRef(false);
+  useEffect(() => {
+    settled.current = true;
+  }, []);
   if (!document) {
     return null;
   }
@@ -181,7 +185,7 @@ export function Editor({ target }: { target: Target }) {
       {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
       {document.exercises.map((entry, index) => (
-        <ExerciseCard key={entry.id} target={target} entry={entry} index={index} />
+        <ExerciseCard key={entry.id} target={target} entry={entry} index={index} appear={settled.current} />
       ))}
       {document.exercises.length > 0 && <MuscleCoverage exercises={document.exercises} />}
       <button

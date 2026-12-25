@@ -121,7 +121,7 @@ export const editorSlice = createSlice({
           restSeconds: null,
           // Start with as many sets as last time, values filled in by the previous column
           sets: previous[index]?.length
-            ? previous[index].map((set) => createSet({ type: set.type, side: set.side }))
+            ? previous[index].map((set) => createSet({ type: set.type, side: set.side, restSeconds: set.restSeconds }))
             : [createSet()],
         })),
       );
@@ -145,7 +145,7 @@ export const editorSlice = createSlice({
       const entry = entryOf(state, action.payload);
       if (entry) {
         entry.exerciseId = action.payload.exerciseId;
-        entry.sets = entry.sets.map((set) => createSet({ type: set.type }));
+        entry.sets = entry.sets.map((set) => createSet({ type: set.type, restSeconds: set.restSeconds }));
       }
     },
     entryMoved: (state, action: PayloadAction<EntryRef & { by: -1 | 1 }>) => {
@@ -180,20 +180,34 @@ export const editorSlice = createSlice({
         entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
       }
     },
-    setChanged: (state, action: PayloadAction<EntryRef & { setId: string; changes: Partial<SetEntry> }>) => {
+    setChanged: (
+      state,
+      /** `keep` leaves later sets alone, for values that only repeat what was done last time. */
+      action: PayloadAction<EntryRef & { setId: string; changes: Partial<SetEntry>; keep?: boolean }>,
+    ) => {
       const set = entryOf(state, action.payload)?.sets.find((item) => item.id === action.payload.setId);
       if (!set) {
         return;
       }
       const before = set.weight;
       Object.assign(set, action.payload.changes);
-      if ("weight" in action.payload.changes && set.type === "normal") {
+      if (!action.payload.keep && "weight" in action.payload.changes && set.type === "normal") {
         // A new weight carries on to the following open sets that were still empty or had the old one
         const sets = entryOf(state, action.payload)!.sets;
         for (const later of sets.slice(sets.indexOf(set) + 1)) {
           if (!later.done && later.type === "normal" && (later.weight === null || later.weight === before)) {
             later.weight = set.weight;
           }
+        }
+      }
+    },
+    /** One rest for every set of an exercise; null goes back to the default. */
+    restForAll: (state, action: PayloadAction<EntryRef & { seconds: number | null }>) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        entry.restSeconds = action.payload.seconds;
+        for (const set of entry.sets) {
+          delete set.restSeconds;
         }
       }
     },
@@ -245,6 +259,8 @@ export interface UiState {
   toast: Toast | null;
   /** Value the keypad is editing. */
   field: ActiveField | null;
+  /** Whether the line of the running rest is on screen; the bar at the bottom covers for it otherwise. */
+  restInView: boolean;
 }
 
 export interface ActiveField {
@@ -273,6 +289,7 @@ const INITIAL_UI: UiState = {
   form: null,
   toast: null,
   field: null,
+  restInView: false,
 };
 
 export const uiSlice = createSlice({

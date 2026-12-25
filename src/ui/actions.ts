@@ -2,11 +2,10 @@ import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
-import { MEASUREMENTS, type SetField, type SetType } from "../data/measurements";
-import type { Settings } from "../core/settings";
+import { MEASUREMENTS, type SetField } from "../data/measurements";
 import { previousSets, sessionsOf } from "../core/stats";
 import type { Exercise, SetEntry } from "../core/types";
-import { isLoggable, restsAfter } from "../core/workout";
+import { isLoggable, restOf, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../store/selectors";
@@ -19,10 +18,6 @@ import {
   uiSlice,
   type Target,
 } from "../store/slices";
-
-/** An exercise's own rest wins over the rest of the set type, which wins over the default. */
-export const restFor = (settings: Settings, own: number | null, type: SetType): number =>
-  own ?? settings.restByType[type] ?? settings.restSeconds;
 
 /** Values for the fields a set still lacks, taken from last time. */
 export const filled = (fields: SetField[], set: Partial<SetEntry>, from: SetEntry | null | undefined) =>
@@ -70,7 +65,7 @@ export const toggleSet =
       return false;
     }
     const change = (changes: Partial<SetEntry>) =>
-      dispatch(editorSlice.actions.setChanged({ target, entryId, setId, changes }));
+      dispatch(editorSlice.actions.setChanged({ target, entryId, setId, changes, keep: set.weight === null }));
     if (set.done) {
       change({ done: false });
       return true;
@@ -90,7 +85,7 @@ export const toggleSet =
       }
     }
     if (target === "workout" && state.settings.autoRest && restsAfter(entries, index)) {
-      const seconds = restFor(state.settings, entry.restSeconds, set.type);
+      const seconds = restOf(state.settings, entry.restSeconds, set);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
     }
     return true;
@@ -138,3 +133,28 @@ export const undoMerge = (exercise: Exercise, before: MergeData) => (dispatch: A
   dispatch(applyMerge(before));
   dispatch(uiSlice.actions.uiChanged({ toast: null, exerciseId: exercise.id }));
 };
+
+/**
+ * Changes the pause after one set, or after all sets of the exercise. A running pause follows,
+ * keeping the time that already passed.
+ */
+export const changeRest =
+  (target: Target, entryId: string, setId: string, seconds: number | null, all = false) =>
+  (dispatch: AppDispatch, getState: () => RootState) => {
+    dispatch(
+      all
+        ? editorSlice.actions.restForAll({ target, entryId, seconds })
+        : editorSlice.actions.setChanged({ target, entryId, setId, changes: { restSeconds: seconds } }),
+    );
+    const { editor, settings } = getState();
+    const rest = editor.rest;
+    const entry = editor[target]?.exercises.find((item) => item.id === entryId);
+    const set = entry?.sets.find((item) => item.id === rest?.setId);
+    if (target !== "workout" || !rest || !entry || !set) {
+      return;
+    }
+    const total = restOf(settings, entry.restSeconds, set);
+    dispatch(
+      total > 0 ? editorSlice.actions.restAdjusted(total - rest.totalSeconds) : editorSlice.actions.restStopped(),
+    );
+  };

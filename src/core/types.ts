@@ -37,6 +37,8 @@ export interface SetEntry {
   done: boolean;
   /** When it was ticked in the running workout; missing in imports and older data. */
   doneAt?: number;
+  /** Own rest after this set in seconds; missing or null uses the one of the exercise. */
+  restSeconds?: number | null;
 }
 
 export interface WorkoutExercise {

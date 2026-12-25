@@ -1,5 +1,6 @@
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
 import { newId } from "./ids";
+import type { Settings } from "./settings";
 import type { SetEntry, Template, Workout, WorkoutExercise } from "./types";
 
 /** A blank set, optionally prefilled from another set. */
@@ -41,6 +42,10 @@ export function createWorkout(name: string, now: number, template?: Template): W
     exercises: template ? copyExercises(template.exercises) : [],
   };
 }
+
+/** Rest after a set: its own wins over the exercise's, then the one of the set type, then the default. */
+export const restOf = (settings: Settings, own: number | null, set: Pick<SetEntry, "type" | "restSeconds">): number =>
+  set.restSeconds ?? own ?? settings.restByType[set.type] ?? settings.restSeconds;
 
 /** Tells whether a set holds the values its measurement needs to be ticked off. */
 export function isLoggable(set: SetEntry, measurement: Measurement): boolean {

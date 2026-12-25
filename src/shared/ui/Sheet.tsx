@@ -3,6 +3,8 @@ import { Icon, type IconName } from "./Icon";
 
 /** Drag distance from which releasing closes the sheet. */
 const DISMISS_PX = 120;
+/** A quick flick closes it too, in pixels per millisecond. */
+const FLING = 0.6;
 const LEAVE_MS = 220;
 
 interface SheetProps {
@@ -34,6 +36,7 @@ export function Sheet({
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const start = useRef<number | null>(null);
+  const startedAt = useRef(0);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const dialog = ref.current;
@@ -62,10 +65,11 @@ export function Sheet({
       return;
     }
     const distance = event.clientY - start.current;
+    const fling = distance > 20 && distance / (event.timeStamp - startedAt.current) > FLING;
     start.current = null;
     const dialog = ref.current!;
     dialog.style.transition = "";
-    if (distance > DISMISS_PX) {
+    if (event.type !== "pointercancel" && (distance > DISMISS_PX || fling)) {
       leave();
     } else {
       dialog.style.translate = "";
@@ -91,6 +95,7 @@ export function Sheet({
         onPointerDown={(event) => {
           if (draggable && !(event.target as HTMLElement).closest("button")) {
             start.current = event.clientY;
+            startedAt.current = event.timeStamp;
             event.currentTarget.setPointerCapture(event.pointerId);
             ref.current!.style.transition = "none";
           }

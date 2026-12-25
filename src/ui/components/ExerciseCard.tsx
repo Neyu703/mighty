@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { runningRecords } from "../../core/runningRecords";
@@ -9,7 +9,9 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
-import { filled, restFor, toggleSet } from "../actions";
+import { restOf } from "../../core/workout";
+import { useCollapse } from "../../shared/ui/useCollapse";
+import { filled, toggleSet } from "../actions";
 import { fieldText, setSummary } from "../setValues";
 import { ChoiceField } from "./ChoiceField";
 import { Icon } from "./Icon";
@@ -26,9 +28,11 @@ interface ExerciseCardProps {
   target: Target;
   entry: WorkoutExercise;
   index: number;
+  /** Added while the screen was already open, so it grows into place. */
+  appear: boolean;
 }
 
-export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
+export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const unit = useAppSelector((state) => state.settings.unit);
@@ -44,6 +48,13 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
   const [shaken, setShaken] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
+  const [restOpen, setRestOpen] = useState<string | null>(null);
+  // Sets that are there when the screen opens must not animate
+  const settled = useRef(false);
+  useEffect(() => {
+    settled.current = true;
+  }, []);
+  const card = useCollapse<HTMLElement>(appear, leaving === entry.id);
   const active = useAppSelector((state) => state.ui.field);
   const timing = useAppSelector((state) => state.editor.stopwatch?.setId);
 
@@ -53,7 +64,11 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const fields: SetField[] = MEASUREMENTS[exercise.measurement].fields;
   const lastSession = sessionsOf(earlier, exercise.id)[0];
   const previous = previousSets(lastSession, entry.sets);
-  const rest = restFor(settings, entry.restSeconds, "normal");
+  const lastSet = entry.sets.at(-1);
+  const nextRest = restOf(settings, entry.restSeconds, {
+    type: !lastSet || lastSet.type === "warmup" ? "normal" : lastSet.type,
+    restSeconds: lastSet?.restSeconds ?? null,
+  });
   const ref = { target, entryId: entry.id };
   const records =
     target === "workout" && running && settings.showRecords
@@ -77,8 +92,8 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
     return exercise.measurement === "assisted" ? m.fields.assistWeight : unit;
   };
 
-  const change = (set: SetEntry, changes: Partial<SetEntry>) =>
-    dispatch(editorSlice.actions.setChanged({ ...ref, setId: set.id, changes }));
+  const change = (set: SetEntry, changes: Partial<SetEntry>, keep = false) =>
+    dispatch(editorSlice.actions.setChanged({ ...ref, setId: set.id, changes, keep }));
 
   const tick = (set: SetEntry) => {
     dispatch(uiSlice.actions.uiChanged({ field: null }));
@@ -122,7 +137,8 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
 
   return (
     <section
-      className={`exercise${inSuperset ? " exercise--superset" : ""}${leaving === entry.id ? " leaving" : ""}`}
+      ref={card}
+      className={`exercise${inSuperset ? " exercise--superset" : ""}`}
       style={{ viewTransitionName: `entry-${entry.id}` }}
     >
       <header className="exercise__head">
@@ -184,7 +200,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           const record = records?.has(set.id) ?? false;
           const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
           return (
-            <div key={set.id} className={`set${set.done ? " set--done" : ""}${leaving === set.id ? " leaving" : ""}`}>
+            <SetBlock key={set.id} done={set.done} appear={settled.current} leaving={leaving === set.id}>
               <div
                 className={`sets__row${shaken === set.id ? " sets__row--missing" : ""}`}
                 onAnimationEnd={() => setShaken(null)}
@@ -207,7 +223,11 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                     disabled={!last}
                     onClick={() =>
                       last &&
-                      change(set, filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last))
+                      change(
+                        set,
+                        filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last),
+                        true,
+                      )
                     }
                   >
                     {last ? setSummary(last, unit) : "–"}
@@ -247,10 +267,21 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                 )}
               </div>
               {(set.id === timed || set.id === timing) && <SetTimer entryId={entry.id} set={set} />}
-              {target === "workout" && rest > 0 && (
-                <RestLine setId={set.id} seconds={restFor(settings, entry.restSeconds, set.type)} done={set.done} />
+              {(restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
+                <RestLine
+                  target={target}
+                  entryId={entry.id}
+                  set={set}
+                  number={position + 1}
+                  seconds={restOf(settings, entry.restSeconds, set)}
+                  open={restOpen === set.id}
+                  onToggle={() => {
+                    dispatch(uiSlice.actions.uiChanged({ field: null }));
+                    setRestOpen(restOpen === set.id ? null : set.id);
+                  }}
+                />
               )}
-            </div>
+            </SetBlock>
           );
         })}
       </div>
@@ -261,7 +292,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
       )}
       <button type="button" className="button button--add" onClick={() => dispatch(editorSlice.actions.setAdded(ref))}>
         <Icon name="plus" /> {m.editor.addSet}
-        {rest > 0 && ` (${formatClock(rest)})`}
+        {nextRest > 0 && ` (${formatClock(nextRest)})`}
       </button>
 
       {menu && (
@@ -391,5 +422,22 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
         </Prompt>
       )}
     </section>
+  );
+}
+
+interface SetBlockProps {
+  done: boolean;
+  appear: boolean;
+  leaving: boolean;
+  children: ReactNode;
+}
+
+/** A set with what belongs under it; grows in when added and folds away when removed. */
+function SetBlock({ done, appear, leaving, children }: SetBlockProps) {
+  const ref = useCollapse<HTMLDivElement>(appear, leaving);
+  return (
+    <div ref={ref} className={`set${done ? " set--done" : ""}`}>
+      {children}
+    </div>
   );
 }

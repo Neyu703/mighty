@@ -189,7 +189,17 @@ export const en = {
     distance: "km",
     seconds: "Time",
   },
-  rest: { label: "Rest", skip: "Skip", less: "15 seconds less", more: "15 seconds more", over: "Rest over" },
+  rest: {
+    label: "Rest",
+    skip: "Skip",
+    less: "15 seconds less",
+    more: "15 seconds more",
+    over: "Rest over",
+    change: (time: string) => `Rest ${time}, change`,
+    after: (set: number) => `Rest after set ${set}`,
+    exact: "Exact time",
+    all: "All sets",
+  },
   history: {
     editTitle: "Edit workout",
     saveChangesTitle: "Save changes?",

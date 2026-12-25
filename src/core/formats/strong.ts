@@ -103,8 +103,9 @@ export const strong: Format = {
               set.notes,
               workout.notes,
             ];
-            const rest = [...start, REST_TIMER_MARKER, null, null, null, null, entry.restSeconds, null, null];
-            return entry.restSeconds ? [line, rest] : [line];
+            const seconds = set.restSeconds ?? entry.restSeconds;
+            const rest = [...start, REST_TIMER_MARKER, null, null, null, null, seconds, null, null];
+            return seconds ? [line, rest] : [line];
           });
         }),
       );

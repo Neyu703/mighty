@@ -251,21 +251,35 @@ button.row:active {
   border: 0;
   background: var(--bg);
   color: var(--label);
-  transition: translate var(--dur) var(--ease);
+  transition:
+    translate var(--dur) var(--ease),
+    transform calc(var(--dur) * 1.4) var(--ease);
 
+  // A transition, not a keyframe animation: closing or dragging while it opens carries on from there
   &[open] {
     display: flex;
     flex-direction: column;
-    animation: sheet-in calc(var(--dur) * 1.4) var(--ease);
+    transform: none;
+
+    @starting-style {
+      transform: translateY(100%);
+    }
   }
 
   &::backdrop {
     background: rgba(0, 0, 0, 0.5);
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  &[open]::backdrop {
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   &--handle {
     height: calc(100% - env(safe-area-inset-top) - 8px);
-    margin-bottom: 0;
+    margin-block: auto 0;
     border-radius: 18px 18px 0 0;
 
     .sheet__bar {
@@ -287,7 +301,12 @@ button.row:active {
   }
 
   &--leaving[open] {
-    animation: sheet-out var(--dur) var(--ease) forwards;
+    transform: translateY(100%);
+    transition-duration: var(--dur);
+
+    &::backdrop {
+      opacity: 0;
+    }
   }
 
   &__bar {
@@ -330,7 +349,7 @@ button.row:active {
   }
 
   &__footer {
-    padding: 0 max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
 
     &:empty {
@@ -339,23 +358,17 @@ button.row:active {
   }
 }
 
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes sheet-out {
-  to {
-    transform: translateY(100%);
-  }
-}
-
 @keyframes rise-in {
   from {
     transform: translateY(12px);
     opacity: 0;
   }
+}
+
+// iOS focuses a dialog that opens and would draw the focus ring around the whole screen
+.sheet:focus-visible,
+.prompt:focus-visible {
+  outline: none;
 }
 
 .prompt {

@@ -196,6 +196,10 @@ export const de: Messages = {
     less: "15 Sekunden weniger",
     more: "15 Sekunden mehr",
     over: "Pause vorbei",
+    change: (time: string) => `Pause ${time}, ändern`,
+    after: (set: number) => `Pause nach Satz ${set}`,
+    exact: "Genaue Zeit",
+    all: "Alle Sätze",
   },
   history: {
     editTitle: "Training bearbeiten",

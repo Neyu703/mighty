@@ -173,13 +173,17 @@ export function planImport(
       if (superset !== "" && !supersets.has(superset)) {
         supersets.set(superset, newId());
       }
+      const rest = own.find((set) => set.rest)?.rest ?? null;
       return {
         id: newId(),
         exerciseId: exercise.id,
         notes: own.find((set) => set.exerciseNotes !== "")?.exerciseNotes ?? "",
         supersetId: supersets.get(superset) ?? null,
-        restSeconds: own.find((set) => set.rest)?.rest ?? null,
-        sets: own.map((raw) => toSetEntry(raw, exercise.measurement, unit)),
+        restSeconds: rest,
+        sets: own.map((raw) => ({
+          ...toSetEntry(raw, exercise.measurement, unit),
+          ...(raw.rest && raw.rest !== rest && { restSeconds: raw.rest }),
+        })),
       };
     });
     const workout: Workout = {

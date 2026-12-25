@@ -6,7 +6,7 @@ function shapeOf(exercises: WorkoutExercise[]): string {
   return JSON.stringify(
     exercises.map((entry) => [
       entry.exerciseId,
-      entry.sets.map((set) => set.type),
+      entry.sets.map((set) => [set.type, set.restSeconds ?? entry.restSeconds]),
       // Group ids differ between copies, the position of the first member does not
       entry.supersetId === null ? null : exercises.findIndex((other) => other.supersetId === entry.supersetId),
     ]),
