@@ -1,0 +1,51 @@
+const en = {
+  title: "Colours and themes",
+  system: "Like the phone",
+  own: "Own theme",
+  name: "Theme name",
+  preview: "Preview",
+  colours: {
+    background: "Background",
+    surface: "Surfaces",
+    field: "Input fields",
+    text: "Text",
+    accent: "Accent",
+    done: "Done sets",
+    rest: "Rest timer",
+    warning: "Warm-up and warnings",
+  },
+  hard: (what: string) => `Hard to read: ${what}`,
+  fix: "Make readable",
+  share: "Share theme",
+  import: "Import theme",
+  bad: "That is not a theme file.",
+  remove: "Delete theme",
+  copy: (name: string) => `${name} (own)`,
+};
+
+const de: typeof en = {
+  title: "Farben und Themen",
+  system: "Wie das Handy",
+  own: "Eigenes Thema",
+  name: "Name des Themas",
+  preview: "Vorschau",
+  colours: {
+    background: "Hintergrund",
+    surface: "Flächen",
+    field: "Eingabefelder",
+    text: "Text",
+    accent: "Akzent",
+    done: "Erledigte Sätze",
+    rest: "Pausentimer",
+    warning: "Aufwärmen und Warnung",
+  },
+  hard: (what) => `Schwer lesbar: ${what}`,
+  fix: "Lesbar machen",
+  share: "Thema teilen",
+  import: "Thema importieren",
+  bad: "Das ist keine Themen-Datei.",
+  remove: "Thema löschen",
+  copy: (name) => `${name} (eigen)`,
+};
+
+export const theme = { en, de };
