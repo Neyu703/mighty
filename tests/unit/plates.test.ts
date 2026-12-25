@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atLeast, atMost, load, loadingFor, plateId } from "../../src/core/plates";
+import { atLeast, atMost, load, loadingFor, plateId, plateShape } from "../../src/core/plates";
 import { DEFAULT_SETTINGS, SETTING_SECTIONS, upgradeSettings } from "../../src/core/settings";
 import { suggest } from "../../src/core/suggest";
 import { bench, set } from "./data";
@@ -14,6 +14,13 @@ describe("plates", () => {
       bar: 33,
       plates: [35, 25, 10, 5, 2.5],
     });
+  });
+
+  it("draws heavier plates larger, relative to the largest of the unit", () => {
+    expect(plateShape(25, "kg")).toEqual({ diameter: 1, width: 1 });
+    expect(plateShape(45, "lb")).toEqual({ diameter: 1, width: 1 });
+    expect(plateShape(5, "kg").diameter).toBeCloseTo(0.52);
+    expect(plateShape(5, "kg").width).toBeCloseTo(0.56);
   });
 
   it("uses the fewest plates per side", () => {

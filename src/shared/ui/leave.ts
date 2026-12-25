@@ -5,7 +5,7 @@
 const EXIT_MS = 160;
 const EASE_IN = "cubic-bezier(0.4, 0, 1, 1)";
 
-const still = (): boolean =>
+export const prefersStill = (): boolean =>
   document.documentElement.dataset["motion"] === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function copyOf(node: HTMLElement): HTMLElement {
@@ -26,7 +26,7 @@ function copyOf(node: HTMLElement): HTMLElement {
 }
 
 function leave(node: HTMLElement, to: Keyframe, dimmed: boolean): void {
-  if (still() || !node.isConnected) {
+  if (prefersStill() || !node.isConnected) {
     return;
   }
   // Inside the dialog that stays open, otherwise the top layer would cover the copy
