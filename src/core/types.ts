@@ -43,6 +43,8 @@ export interface SetEntry {
   /** Percent. */
   incline?: number | null;
   calories?: number | null;
+  /** Share of the training max in percent; the weight is worked out when a workout starts. */
+  percent?: number | null;
   rpe: number | null;
   side: "left" | "right" | null;
   notes: string;

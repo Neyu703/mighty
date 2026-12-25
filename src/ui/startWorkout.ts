@@ -1,14 +1,20 @@
 import type { ProgrammeSlot, Template } from "../core/types";
+import type { Settings } from "../core/settings";
+import { loadingFor } from "../core/plates";
+import { percentWeight, withPercentages } from "../core/trainingMax";
+import { inUnit } from "../core/units";
 import { createWorkout } from "../core/workout";
+import { WEIGHT_STEPS } from "../data/progression";
 import type { Messages } from "../i18n/en";
-import type { AppDispatch } from "../store";
+import type { AppDispatch, RootState } from "../store";
+import { selectExerciseMap, selectUnitOf } from "../store/selectors";
 import { editorSlice, uiSlice } from "../store/slices";
 import { unlockSound } from "../platform/sound";
 
 /** Starts a workout, or opens the running one and says why nothing new was started. */
 export const startWorkout =
   (messages: Messages, template?: Template, programme?: ProgrammeSlot) =>
-  (dispatch: AppDispatch, getState: () => { editor: { workout: unknown } }) => {
+  (dispatch: AppDispatch, getState: () => RootState) => {
     unlockSound();
     if (getState().editor.workout) {
       dispatch(
@@ -22,7 +28,29 @@ export const startWorkout =
     const now = Date.now();
     const hour = new Date(now).getHours();
     const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-    const workout = createWorkout(messages.start.defaultName[part], now, template);
+    const state = getState();
+    const { settings } = state;
+    const workout = withPercentages(
+      createWorkout(messages.start.defaultName[part], now, template),
+      settings.trainingMaxes,
+      (exerciseId, max, percent) => {
+        const exercise = selectExerciseMap(state).get(exerciseId);
+        if (!exercise) {
+          return null;
+        }
+        const unit = selectUnitOf(state)(exerciseId);
+        const steps: Settings["steps"] = inUnit(settings.steps, unit, settings.unit);
+        const step = steps[exercise.equipment];
+        const bars: Settings["bars"] = inUnit(settings.bars, unit, settings.unit);
+        return percentWeight({
+          max,
+          percent,
+          unit,
+          step: step ?? WEIGHT_STEPS[exercise.equipment][unit],
+          loading: loadingFor(exercise.equipment, unit, bars, settings.platesOff),
+        });
+      },
+    );
     dispatch(editorSlice.actions.workoutStarted({ ...workout, ...(programme && { programme }) }));
     dispatch(uiSlice.actions.uiChanged({ editor: "workout", historyId: null, toast: null }));
   };

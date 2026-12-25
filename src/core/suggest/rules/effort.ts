@@ -12,7 +12,7 @@ export const byEffort: Rule = (context) => {
     return null;
   }
   const hardest = Math.max(...efforts);
-  if (hardest > MAX_RPE_TO_PROGRESS) {
+  if (hardest > (context.targetRpe ?? MAX_RPE_TO_PROGRESS)) {
     return { ...repeated(context), reason: { kind: "hard" } };
   }
   if (hardest > EASY_RPE) {

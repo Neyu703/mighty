@@ -4,8 +4,8 @@ import type { Rule } from "../types";
 
 /** Linear progression: every top set reached the range, so the next step goes on with the same reps. */
 export const linearWeight: Rule = (context) => {
-  const { sets, lowestReps, range, weighted, exercise } = context;
-  const maximal = Math.max(...sets.map((set) => set.rpe ?? 0)) > MAX_RPE_TO_PROGRESS;
+  const { sets, lowestReps, range, weighted, exercise, targetRpe = MAX_RPE_TO_PROGRESS } = context;
+  const maximal = Math.max(...sets.map((set) => set.rpe ?? 0)) > targetRpe;
   if (!weighted || lowestReps < range[0] || maximal) {
     return null;
   }
