@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { APP_NAME, DB_NAME } from "./src/config/app";
+import { splash } from "./src/splash/plugin";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 const ICONS = ["icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
@@ -33,7 +34,8 @@ function installable(): Plugin {
         "./",
         "manifest.webmanifest",
         ...ICONS,
-        ...Object.keys(bundle).filter((file) => file !== "index.html"),
+        // iOS fetches its launch images itself, when the app is installed
+        ...Object.keys(bundle).filter((file) => file !== "index.html" && !file.startsWith("splash/")),
       ];
       const worker = readFileSync("src/platform/sw.js", "utf8");
       const hash = createHash("sha256")
@@ -59,7 +61,7 @@ function installable(): Plugin {
 export default defineConfig({
   // Relative paths, so the build runs under any GitHub Pages sub-path
   base: "./",
-  plugins: [react(), installable()],
+  plugins: [react(), splash(), installable()],
   define: { __APP_VERSION__: JSON.stringify(version), __BUILD_TIME__: JSON.stringify(Date.now()) },
   build: { chunkSizeWarningLimit: 700 },
   test: {
