@@ -34,6 +34,8 @@ Each feature declares its settings in its own file under `src/settings`, using t
 values and the row on the settings page, in both languages. A new file is registered with one line in
 `src/core/settings.ts`.
 
+How the code is split: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Limits
 
 No watch app, widgets or Apple Health, and the rest timer cannot ring while the phone is locked: browsers do not allow it.
