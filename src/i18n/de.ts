@@ -685,6 +685,17 @@ export const de: Messages = {
     version: "Version",
     credit: "3D-Anatomiemodell: fitmitwith-anatomy-atlas, basierend auf Z-Anatomy und BodyParts3D, CC BY-SA 4.0.",
   },
+  welcome: {
+    title: (name: string) => `Willkommen bei ${name}`,
+    code: "de",
+    skip: "Überspringen",
+    next: "Weiter",
+    start: "Los geht’s",
+    language: "Sprache",
+    unit: "Gewichtseinheit",
+    data: "Nimm deinen Verlauf mit: ein Backup oder einen Export aus Strong, Hevy, FitNotes oder Fitbod. Geht auch später in den Einstellungen.",
+    imported: (count: number) => `${count} ${count === 1 ? "Training" : "Trainings"} auf diesem Gerät.`,
+  },
   install: {
     title: (name) => `Erst ${name} installieren`,
     steps: "Tipp im Browser (Chrome oder Safari) auf Teilen, dann „Zum Home-Bildschirm“.",

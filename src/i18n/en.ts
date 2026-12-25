@@ -683,6 +683,17 @@ export const en = {
     version: "Version",
     credit: "3D anatomy model: fitmitwith-anatomy-atlas, based on Z-Anatomy and BodyParts3D, CC BY-SA 4.0.",
   },
+  welcome: {
+    title: (name: string) => `Welcome to ${name}`,
+    code: "en",
+    skip: "Skip",
+    next: "Next",
+    start: "Start training",
+    language: "Language",
+    unit: "Weight unit",
+    data: "Bring your history along: a backup, or an export from Strong, Hevy, FitNotes or Fitbod. You can also do this later in the settings.",
+    imported: (count: number) => `${count} ${count === 1 ? "workout" : "workouts"} on this device.`,
+  },
   install: {
     title: (name: string) => `Install ${name} first`,
     steps: "Tap the Share button of your browser (Chrome or Safari), then Add to Home Screen.",
