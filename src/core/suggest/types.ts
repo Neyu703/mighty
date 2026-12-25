@@ -10,7 +10,8 @@ export type Reason =
   | { kind: "moreTime"; seconds: number }
   | { kind: "afterBreak"; days: number }
   | { kind: "comeback"; days: number }
-  | { kind: "plateau"; sessions: number };
+  | { kind: "plateau"; sessions: number }
+  | { kind: "deload"; weeks: number };
 
 export interface Suggestion {
   /** Kilograms; null for exercises without weight. */
@@ -33,6 +34,8 @@ export interface SuggestInput {
   range?: [number, number];
   /** Bar and plates; suggestions then only ask for weights that can be loaded. */
   loading?: Loading | null;
+  /** In a planned deload week: after how many weeks of training it comes. */
+  deload?: number;
 }
 
 /** What one session amounts to: the hardest load and the sets done with it. */

@@ -1,3 +1,5 @@
+import { deloadWeeks } from "../../core/deload";
+import { mondayOf } from "../../core/insights";
 import { loadingFor } from "../../core/plates";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
@@ -28,6 +30,8 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
     case "afterBreak":
     case "comeback":
       return m.editor[reason.kind](reason.days);
+    case "deload":
+      return m.editor.deload(reason.weeks);
     case "plateau":
       return m.editor.plateau(reason.sessions);
     default:
@@ -38,15 +42,26 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 /** What to aim for in the open sets, with the reason; one tap fills them in. */
 export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
-  const { unit, suggestions, steps, repMin, repMax, bars, platesOff } = useAppSelector((state) => state.settings);
+  const { unit, suggestions, steps, repMin, repMax, bars, platesOff, deloadEvery } = useAppSelector(
+    (state) => state.settings,
+  );
   const workouts = useAppSelector(selectWorkouts);
   const openSets = sets.filter((set) => !set.done && set.type === "normal");
   const history = sessionsOf(workouts, exercise.id);
+  const now = Date.now();
+  const light = deloadWeeks(
+    workouts.map((workout) => workout.startedAt),
+    deloadEvery,
+    now,
+  );
+  // Light weeks are no basis for what comes next
+  const normal = history.filter((session) => !light.has(mondayOf(session.startedAt, 0)));
+  const deload = light.has(mondayOf(now, 0)) ? deloadEvery : 0;
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
   const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
   const suggestion =
     suggestions && openSets.length > 0
-      ? suggest({ exercise, history, unit, now: Date.now(), steps, range, loading })
+      ? suggest({ exercise, history: normal, unit, now, steps, range, loading, deload })
       : null;
   if (!suggestion) {
     return null;

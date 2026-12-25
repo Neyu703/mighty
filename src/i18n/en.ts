@@ -199,6 +199,7 @@ export const en = {
     afterBreak: (days: number) => `${days} days off, repeat last time`,
     comeback: (days: number) => `${days} days off, start lighter`,
     plateau: (sessions: number) => `stuck for ${sessions} workouts, one lighter round`,
+    deload: (weeks: number) => `deload week after ${weeks} weeks of training`,
     moreTime: "a little longer than last time",
     tick: "Tick off set",
     untick: "Untick set",

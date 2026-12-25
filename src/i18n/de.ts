@@ -200,6 +200,7 @@ export const de: Messages = {
     afterBreak: (days) => `${days} Tage Pause, wie letztes Mal`,
     comeback: (days) => `${days} Tage Pause, leichter einsteigen`,
     plateau: (sessions) => `seit ${sessions} Trainings fest, einmal leichter`,
+    deload: (weeks) => `Deload-Woche nach ${weeks} Wochen Training`,
     moreTime: "etwas länger als letztes Mal",
     tick: "Satz abhaken",
     untick: "Haken entfernen",

@@ -11,6 +11,7 @@ export const suggestions = defineSection(
   { en: "Suggestions", de: "Vorschläge" },
   {
     suggestions: toggle({ en: "Suggest weight and reps", de: "Gewicht und Wdh vorschlagen" }, true),
+    deloadEvery: count({ en: "Deload after weeks", de: "Deload nach Wochen" }, { en: "Off", de: "Aus" }),
     /** Fixed target range; 0 lets the app pick one from the last sets. */
     repMin: count({ en: "Reps from", de: "Wdh von" }, AUTO, { advanced: true }),
     repMax: count({ en: "Reps to", de: "Wdh bis" }, AUTO, { advanced: true }),

@@ -1,6 +1,7 @@
 /** Smart suggestions. The screens only use what is exported here. */
 import { buildContext } from "./context";
 import { afterBreak, comeback } from "./rules/breaks";
+import { plannedDeload } from "./rules/deload";
 import { plateau } from "./rules/plateau";
 import { moreReps, moreWeight } from "./rules/progression";
 import { moreTime } from "./rules/timed";
@@ -11,7 +12,7 @@ export { repRange } from "./context";
 export type { Reason, Rule, SuggestInput, Suggestion } from "./types";
 
 /** In order of precedence; the first rule with an answer wins. */
-export const RULES: Rule[] = [comeback, afterBreak, moreTime, plateau, moreWeight, moreReps];
+export const RULES: Rule[] = [comeback, afterBreak, plannedDeload, moreTime, plateau, moreWeight, moreReps];
 
 /** @returns null when there is nothing to base a suggestion on */
 export function suggest(input: SuggestInput, rules: Rule[] = RULES): Suggestion | null {
