@@ -9,6 +9,7 @@ import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
+import { ERASE, KeyGrid } from "../../shared/ui/KeyGrid";
 import { Icon } from "./Icon";
 
 const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Settings["steps"]): number =>
@@ -53,7 +54,7 @@ export function Keypad() {
     if (key === "," && (!comma || current.includes(","))) {
       return;
     }
-    const next = key === "delete" ? current.slice(0, -1) : (current + key).slice(0, 7);
+    const next = key === ERASE ? current.slice(0, -1) : (current + key).slice(0, 7);
     setDraft(next);
     apply({ [active.field]: parseField(next, active.field, unit) });
   };
@@ -96,7 +97,7 @@ export function Keypad() {
       } else if (event.key === "," || event.key === ".") {
         type(",");
       } else if (event.key === "Backspace") {
-        type("delete");
+        type(ERASE);
       } else if (event.key === "Tab") {
         event.preventDefault();
         forward();
@@ -109,18 +110,12 @@ export function Keypad() {
   if (!open) {
     return null;
   }
-  const digit = (key: string) => (
-    <button key={key} type="button" className="keypad__key" onClick={() => type(key)}>
-      {key}
-    </button>
-  );
   return (
     <div className="keypad" role="group" aria-label={m.keypad.label}>
-      {["1", "2", "3"].map(digit)}
+      <KeyGrid decimal eraseLabel={m.keypad.erase} onKey={type} />
       <button type="button" className="keypad__side" aria-label={m.keypad.hide} onClick={close}>
         <Icon name="down" />
       </button>
-      {["4", "5", "6"].map(digit)}
       <div className="keypad__steps">
         <button
           type="button"
@@ -137,14 +132,8 @@ export function Keypad() {
           +
         </button>
       </div>
-      {["7", "8", "9"].map(digit)}
       <button type="button" className="keypad__next" onClick={forward}>
         {m.keypad.next}
-      </button>
-      {digit(",")}
-      {digit("0")}
-      <button type="button" className="keypad__key" aria-label={m.keypad.erase} onClick={() => type("delete")}>
-        <Icon name="erase" />
       </button>
     </div>
   );

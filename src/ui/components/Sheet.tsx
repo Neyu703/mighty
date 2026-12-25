@@ -1,103 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { useMessages } from "../../i18n";
-import { Icon, type IconName } from "./Icon";
+import { Sheet as SharedSheet } from "../../shared/ui/Sheet";
 
-/** Drag distance from which releasing closes the sheet. */
-const DISMISS_PX = 120;
-const LEAVE_MS = 220;
+type SheetProps = Omit<ComponentProps<typeof SharedSheet>, "closeLabel"> & { closeLabel?: string };
 
-interface SheetProps {
-  title: string;
-  onClose: () => void;
-  /** Icon of the close button. */
-  closeIcon?: IconName;
-  closeLabel?: string;
-  action?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-  /** A sheet with a handle that can be pulled down. */
-  draggable?: boolean;
-}
-
-/** Modal page that slides up; nested sheets stack in the browser's top layer. */
-export function Sheet({
-  title,
-  onClose,
-  closeIcon = "back",
-  closeLabel,
-  action,
-  children,
-  footer,
-  draggable,
-}: SheetProps) {
+export function Sheet({ closeLabel, ...props }: SheetProps) {
   const m = useMessages();
-  const ref = useRef<HTMLDialogElement>(null);
-  const start = useRef<number | null>(null);
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-
-  const leave = () => {
-    setLeaving(true);
-    setTimeout(onClose, LEAVE_MS);
-  };
-
-  const drag = (event: PointerEvent<HTMLElement>) => {
-    const dialog = ref.current!;
-    if (start.current === null) {
-      return;
-    }
-    dialog.style.translate = `0 ${Math.max(0, event.clientY - start.current)}px`;
-  };
-  const release = (event: PointerEvent<HTMLElement>) => {
-    if (start.current === null) {
-      return;
-    }
-    const distance = event.clientY - start.current;
-    start.current = null;
-    const dialog = ref.current!;
-    dialog.style.transition = "";
-    if (distance > DISMISS_PX) {
-      leave();
-    } else {
-      dialog.style.translate = "";
-    }
-  };
-
-  return (
-    <dialog
-      ref={ref}
-      className={`sheet${draggable ? " sheet--handle" : ""}${leaving ? " sheet--leaving" : ""}`}
-      aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault();
-        leave();
-      }}
-    >
-      <header
-        className="sheet__bar"
-        onPointerDown={(event) => {
-          if (draggable && !(event.target as HTMLElement).closest("button")) {
-            start.current = event.clientY;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            ref.current!.style.transition = "none";
-          }
-        }}
-        onPointerMove={drag}
-        onPointerUp={release}
-        onPointerCancel={release}
-      >
-        <button type="button" className="iconButton" aria-label={closeLabel ?? m.common.back} onClick={leave}>
-          <Icon name={closeIcon} />
-        </button>
-        <h2 className="sheet__title">{title}</h2>
-        <div className="sheet__action">{action}</div>
-      </header>
-      <div className="sheet__body">{children}</div>
-      {footer && <footer className="sheet__footer">{footer}</footer>}
-    </dialog>
-  );
+  return <SharedSheet {...props} closeLabel={closeLabel ?? m.common.back} />;
 }
