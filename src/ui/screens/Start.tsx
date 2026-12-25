@@ -10,6 +10,8 @@ import { BackupReminder } from "../components/BackupReminder";
 import { Icon } from "../components/Icon";
 import { ImportButton } from "../components/ImportButton";
 import { MuscleCoverage } from "../components/MuscleCoverage";
+import { ImportTemplate } from "../components/ImportTemplate";
+import { ShareTemplate } from "../components/ShareTemplate";
 import { LogPastWorkout } from "../components/LogPastWorkout";
 import { Prompt } from "../components/Prompt";
 import { startWorkout } from "../startWorkout";
@@ -65,6 +67,7 @@ export function Start() {
           <Icon name="plus" /> {m.start.newTemplate}
         </button>
       </div>
+      <ImportTemplate />
       {templates.length === 0 && <p className="empty">{m.start.noTemplates}</p>}
       <div className="templates">
         {templates.map((template) => (
@@ -97,6 +100,7 @@ export function Start() {
             {m.start.start}
           </button>
           <MuscleCoverage exercises={open.exercises} />
+          <ShareTemplate template={open} />
           <button type="button" className="button" onClick={() => edit(open)}>
             {m.common.edit}
           </button>

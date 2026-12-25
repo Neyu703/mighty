@@ -62,6 +62,21 @@ export const de: Messages = {
     sets: (count) => `${count} Sätze`,
     scale: (most) => `Farbskala von 0 bis ${most} Sätzen`,
   },
+  templateShare: {
+    share: "Teilen",
+    title: (name) => `${name} teilen`,
+    hint: "Der Link enthält die ganze Vorlage. Nichts geht an einen Server.",
+    copyLink: "Link kopieren",
+    copied: "Link kopiert",
+    saveFile: "Als Datei speichern",
+    import: "Vorlage importieren",
+    paste: "Geteilten Link hier einfügen",
+    pickFile: "Datei wählen",
+    broken: "Das ist keine geteilte Vorlage.",
+    newExercises: (count) =>
+      count === 1 ? "Legt 1 Übung an, die du noch nicht hast." : `Legt ${count} Übungen an, die du noch nicht hast.`,
+    add: "Vorlage hinzufügen",
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

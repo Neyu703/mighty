@@ -61,6 +61,21 @@ export const en = {
     sets: (count: string) => `${count} sets`,
     scale: (most: string) => `Colour scale from 0 to ${most} sets`,
   },
+  templateShare: {
+    share: "Share",
+    title: (name: string) => `Share ${name}`,
+    hint: "The link holds the whole template. Nothing is sent to a server.",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    saveFile: "Save as file",
+    import: "Import a template",
+    paste: "Paste a shared link here",
+    pickFile: "Choose a file",
+    broken: "That is not a shared template.",
+    newExercises: (count: number) =>
+      count === 1 ? "Adds 1 exercise you do not have yet." : `Adds ${count} exercises you do not have yet.`,
+    add: "Add template",
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",
