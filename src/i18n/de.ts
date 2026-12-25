@@ -182,6 +182,7 @@ export const de: Messages = {
     suggestions: ["Gut geschlafen", "Schlecht geschlafen", "Krank", "Stress", "Muskelkater"],
   },
   editor: {
+    setCount: (count: number) => `${count} ${count === 1 ? "Satz" : "Sätze"}`,
     howTo: "So geht’s",
     name: "Name des Trainings",
     templateName: "Name der Vorlage",

@@ -181,6 +181,7 @@ export const en = {
     suggestions: ["Good sleep", "Bad sleep", "Ill", "Stress", "Sore"],
   },
   editor: {
+    setCount: (count: number) => `${count} ${count === 1 ? "set" : "sets"}`,
     howTo: "How to do it",
     name: "Workout name",
     templateName: "Template name",

@@ -16,6 +16,7 @@ import { RestBar, useNow } from "../components/RestBar";
 import { RestTimerButton } from "../components/RestTimerButton";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
+import { useRunningTotals } from "../useRunningTotals";
 
 type Ask = "finish" | "discard" | "nothing" | "save" | "emptied" | "abandon" | "forgotten" | null;
 
@@ -43,6 +44,7 @@ export function Editor({ target }: { target: Target }) {
   const keypad = useAppSelector((state) => state.ui.field !== null);
   const now = useNow(running);
   const settled = useRef(false);
+  const totals = useRunningTotals(running ? workout : null);
   useEffect(() => {
     settled.current = true;
   }, []);
@@ -124,6 +126,7 @@ export function Editor({ target }: { target: Target }) {
             ? m.history.editTitle
             : m.editor.templateTitle
       }
+      subtitle={totals}
       onClose={running ? close : past ? closePast : closeTemplate}
       canClose={() => {
         if (past && JSON.stringify(document) !== JSON.stringify(original)) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { knownTags, rated, ratingOf, toggledTag } from "../../src/core/rating";
 import { searchWorkouts } from "../../src/core/search";
+import { doneSetCount } from "../../src/core/stats";
 import type { Workout } from "../../src/core/types";
 
 const workout: Workout = { id: "a", name: "Push", startedAt: 0, endedAt: 1, notes: "", exercises: [] };
@@ -26,5 +27,14 @@ describe("session rating", () => {
     const tagged = rated(workout, { tags: ["ill", "Travel"] });
     expect(knownTags(["Ill"], [tagged, workout])).toEqual(["ill", "Travel"]);
     expect(searchWorkouts([tagged], "travel", () => "")).toHaveLength(1);
+  });
+});
+
+describe("running totals", () => {
+  it("counts ticked sets without warm-ups", () => {
+    const set = { id: "s", type: "normal", done: true } as Workout["exercises"][number]["sets"][number];
+    const sets = [set, { ...set, type: "warmup" as const }, { ...set, done: false }];
+    const entry = { id: "e", exerciseId: "x", notes: "", supersetId: null, restSeconds: null, sets };
+    expect(doneSetCount({ ...workout, exercises: [entry] })).toBe(1);
   });
 });
