@@ -11,6 +11,7 @@ import { settingsSlice } from "../../store/slices";
 import { RankedBars } from "../charts/RankedBars";
 import { NumberField } from "../components/NumberDialog";
 import { useValueText } from "../useValueText";
+import { selectUnitOf } from "../../store/selectors";
 
 interface ExerciseGoalProps {
   exerciseId: string;
@@ -24,7 +25,7 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
   const write = useValueText();
   const dispatch = useAppDispatch();
   const goals = useAppSelector((state) => state.settings.goals);
-  const unit = useAppSelector((state) => state.settings.unit);
+  const unit = useAppSelector(selectUnitOf)(exerciseId);
   const [now] = useState(Date.now);
   const goal = goals[exerciseId];
   const key = goalRecordOf(measurement);
@@ -47,7 +48,7 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
     if (reachedAt !== null) {
       return m.goals.reached(format.day(reachedAt));
     }
-    const left = write(goal.value - best, kind);
+    const left = write(goal.value - best, kind, exerciseId);
     if (goal.due === null) {
       return m.goals.left(left);
     }
@@ -84,7 +85,7 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
                 label: m.goals.best,
                 value: best,
                 max: goal.value,
-                text: `${write(best, kind)} / ${write(goal.value, kind)}`,
+                text: `${write(best, kind, exerciseId)} / ${write(goal.value, kind, exerciseId)}`,
               },
             ]}
           />

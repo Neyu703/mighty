@@ -1,3 +1,4 @@
+import type { WeightUnit } from "../core/types";
 import type { Target } from "./slices";
 import { createSelector } from "@reduxjs/toolkit";
 import { CATALOGUE } from "../data/catalogue";
@@ -65,4 +66,13 @@ export const selectVolumeFactor = createSelector(
   (perHand) =>
     (exerciseId: string): number =>
       perHand.includes(exerciseId) ? 2 : 1,
+);
+
+/** The weight unit an exercise is logged and shown in. */
+export const selectUnitOf = createSelector(
+  (state: RootState) => state.settings.exerciseUnits,
+  (state: RootState) => state.settings.unit,
+  (overrides, unit) =>
+    (exerciseId: string | undefined): WeightUnit =>
+      (exerciseId === undefined ? undefined : overrides[exerciseId]) ?? unit,
 );

@@ -74,14 +74,14 @@ export function ExerciseCharts({ exerciseId, sessions, measurement }: ExerciseCh
               label: format.day(point.time),
               value: point.value,
             }))}
-            format={(value) => write(value, METRICS[metric].unit)}
+            format={(value) => write(value, METRICS[metric].unit, exerciseId)}
             trend={trend?.values}
             goal={goalValue}
           />
         )}
         {trend && (
           <p className="hint">
-            {m.insights.trend(`${change < 0 ? "−" : "+"}${write(Math.abs(change), METRICS[metric].unit)}`)}
+            {m.insights.trend(`${change < 0 ? "−" : "+"}${write(Math.abs(change), METRICS[metric].unit, exerciseId)}`)}
           </p>
         )}
       </section>

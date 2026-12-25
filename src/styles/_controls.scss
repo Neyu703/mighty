@@ -237,6 +237,15 @@ textarea.textInput {
   flex-wrap: wrap;
   gap: 8px;
 
+  &__unit {
+    width: 100%;
+    align-items: center;
+
+    .hint {
+      flex: 1;
+    }
+  }
+
   .button {
     flex: 1 1 140px;
 

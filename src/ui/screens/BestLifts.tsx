@@ -50,7 +50,7 @@ export function BestLifts() {
                     {m.records[record.key]} · {format.day(record.startedAt)}
                   </small>
                 </span>
-                <span className="row__value">{write(record.value, RECORD_UNITS[record.key])}</span>
+                <span className="row__value">{write(record.value, RECORD_UNITS[record.key], exercise.id)}</span>
               </button>
             </li>
           ))}

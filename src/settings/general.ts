@@ -1,3 +1,4 @@
+import type { UnitOverrides } from "../core/units";
 import { choice, count, defineSection, hidden } from "./define";
 
 const OFF = { en: "Off", de: "Aus" };
@@ -19,6 +20,15 @@ function parseNotes(stored: unknown): Record<string, string> | undefined {
       typeof note === "string" && note.trim() ? [[id, note.slice(0, PINNED_NOTE_LENGTH)]] : [],
     ),
   );
+}
+
+function parseUnits(stored: unknown): UnitOverrides | undefined {
+  if (typeof stored !== "object" || stored === null || Array.isArray(stored)) {
+    return undefined;
+  }
+  return Object.fromEntries(
+    Object.entries(stored).filter(([, unit]) => unit === "kg" || unit === "lb"),
+  ) as UnitOverrides;
 }
 
 export const general = defineSection(
@@ -48,6 +58,7 @@ export const general = defineSection(
     hiddenExercises: hidden<string[]>([], parseIds),
     /** Exercises whose logged weight is per hand. */
     perHandExercises: hidden<string[]>([], parseIds),
+    exerciseUnits: hidden<UnitOverrides>({}, parseUnits),
     lastBackupAt: hidden<number | null>(null, time),
     backupPostponedAt: hidden<number | null>(null, time),
   },

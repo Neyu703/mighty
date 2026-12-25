@@ -30,7 +30,7 @@ export function ExerciseRecords({ exerciseId, sessions, measurement }: ExerciseR
             <span>{label(row)}</span>
             <small>{format.day(row.startedAt)}</small>
           </dt>
-          <dd className="row__value">{write(row.value, row.unit)}</dd>
+          <dd className="row__value">{write(row.value, row.unit, exerciseId)}</dd>
         </div>
       ))}
     </dl>

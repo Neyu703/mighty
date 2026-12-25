@@ -3,7 +3,7 @@ import { sessionsOf } from "../../core/stats";
 import { Instructions } from "../../features/instructions/Instructions";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { MuscleModel } from "../components/MuscleModel";
@@ -25,7 +25,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   const m = useMessages();
   const format = useFormat();
   const dispatch = useAppDispatch();
-  const unit = useAppSelector((state) => state.settings.unit);
+  const unit = useAppSelector(selectUnitOf)(exerciseId);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(exerciseId));
   const workouts = useAppSelector(selectWorkouts);
   const [picked, setPicked] = useState<Tab | null>(useAppSelector((state) => state.ui.exerciseTab));

@@ -8,7 +8,7 @@ import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectWorkoutsFor, selectUnitOf } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { restOf } from "../../core/workout";
 import { useCollapse } from "../../shared/ui/useCollapse";
@@ -39,9 +39,9 @@ interface ExerciseCardProps {
 export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
-  const unit = useAppSelector((state) => state.settings.unit);
   const settings = useAppSelector((state) => state.settings);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
+  const unit = useAppSelector(selectUnitOf)(exercise?.id);
   const workouts = useAppSelector(selectWorkouts);
   const earlier = useAppSelector((state) => selectWorkoutsFor(state, target));
   const entries = useAppSelector((state) => state.editor[target]?.exercises);

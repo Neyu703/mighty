@@ -95,6 +95,10 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
     favouriteExercises: [...new Set([...current.settings.favouriteExercises, ...restored.favouriteExercises])],
     hiddenExercises: [...new Set([...current.settings.hiddenExercises, ...restored.hiddenExercises])],
     goals: { ...current.settings.goals, ...(incoming.settings.goals ? restored.goals : {}) },
+    exerciseUnits: {
+      ...current.settings.exerciseUnits,
+      ...(incoming.settings.exerciseUnits ? restored.exerciseUnits : {}),
+    },
     perHandExercises: [...new Set([...current.settings.perHandExercises, ...restored.perHandExercises])],
     pinnedNotes: { ...current.settings.pinnedNotes, ...(incoming.settings.pinnedNotes ? restored.pinnedNotes : {}) },
   };

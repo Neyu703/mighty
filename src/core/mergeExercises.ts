@@ -1,6 +1,7 @@
 /** Moves everything that hangs on one exercise over to another one, keeping what is needed to undo it. */
 import type { Goals } from "../settings/insights";
 import type { Exercise, Template, Workout } from "./types";
+import type { UnitOverrides } from "./units";
 
 export interface MergeData {
   workouts: Workout[];
@@ -8,6 +9,7 @@ export interface MergeData {
   pinnedNotes: Record<string, string>;
   favouriteExercises: string[];
   goals: Goals;
+  exerciseUnits: UnitOverrides;
 }
 
 export interface Merge {
@@ -47,15 +49,27 @@ export function mergeExercises(data: MergeData, from: string, into: string): Mer
   if (goal && !goals[into]) {
     goals[into] = goal;
   }
+  const { [from]: unit, ...exerciseUnits } = data.exerciseUnits;
+  if (unit && !exerciseUnits[into]) {
+    exerciseUnits[into] = unit;
+  }
   const { favouriteExercises } = data;
   const moving = favouriteExercises.includes(from);
   return {
-    before: { workouts, templates, pinnedNotes: data.pinnedNotes, favouriteExercises, goals: data.goals },
+    before: {
+      workouts,
+      templates,
+      pinnedNotes: data.pinnedNotes,
+      favouriteExercises,
+      goals: data.goals,
+      exerciseUnits: data.exerciseUnits,
+    },
     after: {
       workouts: workouts.map((workout) => moved(workout, from, into)),
       templates: templates.map((template) => moved(template, from, into)),
       pinnedNotes,
       goals,
+      exerciseUnits,
       favouriteExercises: moving
         ? [...new Set(favouriteExercises.map((id) => (id === from ? into : id)))]
         : favouriteExercises,

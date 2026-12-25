@@ -6,7 +6,13 @@ import { formatClock, fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { saveFile } from "../../platform/files";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap, selectVolumeFactor, selectWorkouts } from "../../store/selectors";
+import {
+  selectBodyKgAt,
+  selectExerciseMap,
+  selectVolumeFactor,
+  selectWorkouts,
+  selectUnitOf,
+} from "../../store/selectors";
 import { drawCard } from "./drawCard";
 
 /** More would make a picture nobody reads. */
@@ -20,13 +26,15 @@ export function ShareImage({ workout }: { workout: Workout }) {
   const workouts = useAppSelector(selectWorkouts);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const factorOf = useAppSelector(selectVolumeFactor);
+  const unitOf = useAppSelector(selectUnitOf);
   const [failed, setFailed] = useState(false);
 
-  const best = (sets: SetEntry[]): string => {
+  const best = (exerciseId: string, sets: SetEntry[]): string => {
     const score = (set: SetEntry) => estimate1RM(set.weight ?? 0, set.reps ?? 0) || (set.reps ?? set.seconds ?? 0);
     const top = sets.reduce((first, second) => (score(second) > score(first) ? second : first), sets[0]!);
     if (top.weight !== null) {
-      const weight = `${format.number(fromKg(top.weight, unit))} ${unit}`;
+      const own = unitOf(exerciseId);
+      const weight = `${format.number(fromKg(top.weight, own))} ${own}`;
       return top.reps === null ? weight : `${weight} × ${top.reps}`;
     }
     if (top.reps !== null) {
@@ -46,7 +54,7 @@ export function ShareImage({ workout }: { workout: Workout }) {
     );
     const lines = workout.exercises.map((entry) => ({
       name: `${entry.sets.length} × ${exercises.get(entry.exerciseId)?.name ?? "?"}`,
-      detail: best(entry.sets),
+      detail: best(entry.exerciseId, entry.sets),
     }));
     try {
       const image = await drawCard({

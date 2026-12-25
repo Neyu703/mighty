@@ -7,6 +7,7 @@ const workouts = [workout("a", 1, [entry("old", [set()]), entry("row", [])]), wo
 const data = {
   favouriteExercises: [] as string[],
   goals: {} as Record<string, { value: number; due: number | null }>,
+  exerciseUnits: {} as Record<string, "kg" | "lb">,
   workouts,
   templates: [toTemplate(workouts[0]!, "t"), toTemplate(workouts[1]!, "u")],
 };
@@ -48,5 +49,16 @@ describe("merging exercises", () => {
     const merged = mergeExercises({ ...data, pinnedNotes: { old: "a", bench: "b" } }, "old", "bench");
     expect(merged.after.pinnedNotes).toEqual({ bench: "b" });
     expect(mergeExercises({ ...data, pinnedNotes: {} }, "old", "bench").after.pinnedNotes).toEqual({});
+  });
+
+  it("moves the own unit unless the target has one", () => {
+    const moved = mergeExercises({ ...data, pinnedNotes: {}, exerciseUnits: { old: "lb" } }, "old", "bench");
+    expect(moved.after.exerciseUnits).toEqual({ bench: "lb" });
+    const kept = mergeExercises(
+      { ...data, pinnedNotes: {}, exerciseUnits: { old: "lb", bench: "kg" } },
+      "old",
+      "bench",
+    );
+    expect(kept.after.exerciseUnits).toEqual({ bench: "kg" });
   });
 });

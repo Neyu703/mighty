@@ -37,7 +37,7 @@ export function StuckLifts() {
                 </span>
                 <span className="row__value">
                   {m.insights.perMonth(
-                    `${perDay < 0 ? "−" : "±"}${write(Math.abs(perDay) * DAYS_PER_MONTH, "weight")}`,
+                    `${perDay < 0 ? "−" : "±"}${write(Math.abs(perDay) * DAYS_PER_MONTH, "weight", exercise.id)}`,
                   )}
                 </span>
               </button>

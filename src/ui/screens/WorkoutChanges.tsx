@@ -33,7 +33,7 @@ export function WorkoutChanges({ workout }: { workout: Workout }) {
                 <dd key={metric} className={better === null ? undefined : better ? "changes--up" : "changes--down"}>
                   <small>{m.insights.metrics[metric]}</small>
                   {delta === 0 ? "±" : delta > 0 ? "+" : "−"}
-                  {write(Math.abs(delta), METRICS[metric].unit)}
+                  {write(Math.abs(delta), METRICS[metric].unit, exerciseId)}
                 </dd>
               ))
             )}

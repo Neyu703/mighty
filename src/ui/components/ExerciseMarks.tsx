@@ -1,4 +1,5 @@
 import { toggledId } from "../../core/favourites";
+import { withUnit } from "../../core/units";
 import { CATALOGUE } from "../../data/catalogue";
 import { MEASUREMENTS } from "../../data/measurements";
 import { useMessages } from "../../i18n";
@@ -14,6 +15,8 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
   const favourites = useAppSelector((state) => state.settings.favouriteExercises);
   const hidden = useAppSelector((state) => state.settings.hiddenExercises);
   const perHand = useAppSelector((state) => state.settings.perHandExercises);
+  const appUnit = useAppSelector((state) => state.settings.unit);
+  const overrides = useAppSelector((state) => state.settings.exerciseUnits);
   const measurement = useAppSelector((state) => selectExerciseMap(state).get(exerciseId)?.measurement);
   const isPerHand = perHand.includes(exerciseId);
   const isFavourite = favourites.includes(exerciseId);
@@ -52,6 +55,29 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
         >
           {m.exercises.perHand}
         </button>
+      )}
+      {measurement && MEASUREMENTS[measurement].fields.some((field) => field === "weight") && (
+        <div className="chips exerciseMarks__unit" role="radiogroup" aria-label={m.settings.unitTitle}>
+          <span className="hint">{m.settings.unitTitle}</span>
+          {(["kg", "lb"] as const).map((unit) => (
+            <button
+              key={unit}
+              type="button"
+              role="radio"
+              className="chip"
+              aria-checked={(overrides[exerciseId] ?? appUnit) === unit}
+              onClick={() =>
+                dispatch(
+                  settingsSlice.actions.settingsChanged({
+                    exerciseUnits: withUnit(overrides, exerciseId, unit, appUnit),
+                  }),
+                )
+              }
+            >
+              {unit}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

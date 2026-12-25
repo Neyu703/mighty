@@ -103,6 +103,7 @@ const applyMerge = (data: MergeData) => (dispatch: AppDispatch) => {
       pinnedNotes: data.pinnedNotes,
       favouriteExercises: data.favouriteExercises,
       goals: data.goals,
+      exerciseUnits: data.exerciseUnits,
     }),
   );
 };
@@ -117,6 +118,7 @@ export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppD
       pinnedNotes: state.settings.pinnedNotes,
       favouriteExercises: state.settings.favouriteExercises,
       goals: state.settings.goals,
+      exerciseUnits: state.settings.exerciseUnits,
     },
     from.id,
     into.id,

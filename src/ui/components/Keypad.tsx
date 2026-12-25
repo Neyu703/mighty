@@ -7,13 +7,14 @@ import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types"
 import { PlateHint } from "../../features/plates/PlateHint";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkoutsFor } from "../../store/selectors";
+import { selectExerciseMap, selectWorkoutsFor, selectUnitOf } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
 import { ERASE, KeyGrid } from "../../shared/ui/KeyGrid";
 import { leavesAsPad } from "../../shared/ui/leave";
 import { Icon } from "./Icon";
+import { inUnit } from "../../core/units";
 
 const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Settings["steps"]): number =>
   ({
@@ -28,14 +29,17 @@ export function Keypad() {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const active = useAppSelector((state) => state.ui.field);
-  const unit = useAppSelector((state) => state.settings.unit);
-  const steps = useAppSelector((state) => state.settings.steps);
+  const appUnit = useAppSelector((state) => state.settings.unit);
+  const unitOf = useAppSelector(selectUnitOf);
+  const ownSteps = useAppSelector((state) => state.settings.steps);
   const nextAtEnd = useAppSelector((state) => state.settings.nextAtEnd);
   const entry = useAppSelector((state) =>
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
   );
   const exercise = useAppSelector((state) => (entry ? selectExerciseMap(state).get(entry.exerciseId) : undefined));
   const workouts = useAppSelector((state) => selectWorkoutsFor(state, active?.target ?? "workout"));
+  const unit = unitOf(exercise?.id);
+  const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   // What has been typed since the field was opened; null means the shown value gets replaced
   const [draft, setDraft] = useState<string | null>(null);
   const scale = useAppSelector((state) => state.settings.effortScale);

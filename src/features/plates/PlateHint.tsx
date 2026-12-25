@@ -1,11 +1,12 @@
+import type { WeightUnit } from "../../core/types";
 import { useState } from "react";
 import { load, loadingFor, plateId, type Loading } from "../../core/plates";
 import { previousSets, sessionsOf } from "../../core/stats";
-import { fromKg } from "../../core/units";
+import { fromKg, inUnit } from "../../core/units";
 import { PLATE_SIZES } from "../../data/plates";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { Prompt } from "../../shared/ui/Prompt";
 import "./plates.scss";
@@ -14,9 +15,10 @@ import "./plates.scss";
  * The weight in the field that is being edited and the bar it goes on.
  * @returns null when no weight of a plate loaded exercise is being edited
  */
-function useEditedLoad(): { weight: number; loading: Loading } | null {
+function useEditedLoad(): { weight: number; unit: WeightUnit; loading: Loading } | null {
   const active = useAppSelector((state) => state.ui.field);
-  const { unit, bars, platesOff } = useAppSelector((state) => state.settings);
+  const { unit: appUnit, bars, platesOff } = useAppSelector((state) => state.settings);
+  const unitOf = useAppSelector(selectUnitOf);
   const entry = useAppSelector((state) =>
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
   );
@@ -25,27 +27,28 @@ function useEditedLoad(): { weight: number; loading: Loading } | null {
   if (active?.field !== "weight" || !entry || !exercise) {
     return null;
   }
-  const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
+  const unit = unitOf(exercise.id);
+  const loading = loadingFor(exercise.equipment, unit, inUnit(bars, unit, appUnit), platesOff);
   const position = entry.sets.findIndex((set) => set.id === active.setId);
   // An untouched field shows last time's weight
   const kilograms =
     entry.sets[position]?.weight ??
     previousSets(sessionsOf(workouts, exercise.id)[0], entry.sets)[position]?.weight ??
     null;
-  return loading && kilograms !== null ? { weight: fromKg(kilograms, unit), loading } : null;
+  return loading && kilograms !== null ? { weight: fromKg(kilograms, unit), unit, loading } : null;
 }
 
 /** One line above the number pad: what to put on each side. A tap shows the bar. */
 export function PlateHint() {
   const m = useMessages();
   const dispatch = useAppDispatch();
-  const { unit, platesOff } = useAppSelector((state) => state.settings);
+  const platesOff = useAppSelector((state) => state.settings.platesOff);
   const edited = useEditedLoad();
   const [open, setOpen] = useState(false);
   if (!edited) {
     return null;
   }
-  const { weight, loading } = edited;
+  const { weight, unit, loading } = edited;
   const { perSide, total } = load(weight, loading);
   const list = perSide.length > 0 ? `${m.plates.perSide}: ${perSide.join(" + ")}` : m.plates.barOnly;
   const off = Math.abs(total - weight) >= 0.01;

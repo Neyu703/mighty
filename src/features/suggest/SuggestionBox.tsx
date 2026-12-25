@@ -4,11 +4,12 @@ import { loadingFor } from "../../core/plates";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry, WeightUnit } from "../../core/types";
-import { formatClock, fromKg } from "../../core/units";
+import { formatClock, fromKg, inUnit } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectWorkouts } from "../../store/selectors";
+import { selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { Icon } from "../../ui/components/Icon";
+import { type Settings } from "../../core/settings";
 
 interface SuggestionBoxProps {
   exercise: Exercise;
@@ -42,9 +43,19 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 /** What to aim for in the open sets, with the reason; one tap fills them in. */
 export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
-  const { unit, suggestions, steps, repMin, repMax, bars, platesOff, deloadEvery } = useAppSelector(
-    (state) => state.settings,
-  );
+  const {
+    unit: appUnit,
+    suggestions,
+    steps: ownSteps,
+    repMin,
+    repMax,
+    bars: ownBars,
+    platesOff,
+    deloadEvery,
+  } = useAppSelector((state) => state.settings);
+  const unit = useAppSelector(selectUnitOf)(exercise.id);
+  const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
+  const bars: Settings["bars"] = inUnit(ownBars, unit, appUnit);
   const workouts = useAppSelector(selectWorkouts);
   const openSets = sets.filter((set) => !set.done && set.type === "normal");
   const history = sessionsOf(workouts, exercise.id);

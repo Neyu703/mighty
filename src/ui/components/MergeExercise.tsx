@@ -21,7 +21,14 @@ export function MergeExercise({ exercise }: { exercise: Exercise }) {
   const [picking, setPicking] = useState(false);
   const [into, setInto] = useState<Exercise | null>(null);
   const count = mergeExercises(
-    { workouts: Object.values(history), templates: [], pinnedNotes: {}, favouriteExercises: [], goals: {} },
+    {
+      workouts: Object.values(history),
+      templates: [],
+      pinnedNotes: {},
+      favouriteExercises: [],
+      goals: {},
+      exerciseUnits: {},
+    },
     exercise.id,
     into?.id ?? "",
   ).after.workouts.length;

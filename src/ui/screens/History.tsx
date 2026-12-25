@@ -13,7 +13,13 @@ import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { effortMark } from "../../core/effort";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import {
+  selectBodyKgAt,
+  selectVolumeFactor,
+  selectExerciseMap,
+  selectWorkouts,
+  selectUnitOf,
+} from "../../store/selectors";
 import { editorSlice, historySlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { Prompt } from "../components/Prompt";
@@ -194,7 +200,8 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
   const dispatch = useAppDispatch();
   const effortScale = useAppSelector((state) => state.settings.effortScale);
   const workout = useAppSelector((state) => state.history[workoutId]);
-  const { exercises, unit, line } = useStats();
+  const { exercises, line } = useStats();
+  const unitOf = useAppSelector(selectUnitOf);
   const [removing, setRemoving] = useState(false);
   const [retiming, setRetiming] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -221,7 +228,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
             {entry.sets.map((set) => (
               <li key={set.id}>
                 {set.type !== "normal" && <span className="tag">{m.editor.typeMarks[set.type]}</span>}{" "}
-                {setSummary(set, unit)}
+                {setSummary(set, unitOf(entry.exerciseId))}
                 {set.rpe !== null && ` ${effortMark(set.rpe, effortScale)}`}
                 {set.notes && <small> · {set.notes}</small>}
               </li>

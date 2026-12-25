@@ -71,12 +71,12 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
           {item.change && (
             <p className={`summaryChange${item.change.better ? " summaryChange--better" : ""}`}>
               {m.insights.metrics[summaryMetric(measurementOf(item.exerciseId))]}{" "}
-              {write(item.change.value, item.change.unit)}
+              {write(item.change.value, item.change.unit, item.exerciseId)}
               <small>
                 {item.change.difference === 0
                   ? m.summary.same
                   : m.summary.against(
-                      `${item.change.difference > 0 ? "+" : "−"}${write(Math.abs(item.change.difference), item.change.unit)}`,
+                      `${item.change.difference > 0 ? "+" : "−"}${write(Math.abs(item.change.difference), item.change.unit, item.exerciseId)}`,
                     )}
               </small>
             </p>
@@ -86,7 +86,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
               {item.records.map((row) => (
                 <li key={`${row.kind}${row.reps ?? ""}`}>
                   <span>{label(row)}</span>
-                  <strong>{write(row.value, row.unit)}</strong>
+                  <strong>{write(row.value, row.unit, item.exerciseId)}</strong>
                 </li>
               ))}
             </ul>
