@@ -67,3 +67,14 @@ export const WEEKLY_CHANGES = [-1, -0.5, -0.25, 0, 0.25, 0.5] as const;
 
 /** Below this many kcal a day a plan gets a warning. */
 export const MIN_DAILY_KCAL = { male: 1500, female: 1200 } as const;
+
+/** Zones in % of the heart rate reserve. */
+export const HEART_RATE_ZONES: readonly (readonly [number, number])[] = [
+  [50, 60],
+  [60, 70],
+  [70, 80],
+  [80, 90],
+  [90, 100],
+];
+export const RACE_DISTANCES = [5, 10, 21.0975, 42.195] as const;
+export const RIEGEL_EXPONENT = 1.06;

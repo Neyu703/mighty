@@ -13,6 +13,7 @@ export const profile = defineSection(
     }),
     birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET),
     heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET),
+    restingHeartRate: count({ en: "Resting heart rate", de: "Ruhepuls" }, UNSET),
     /** Entered in the planner, kilograms. */
     goalKg: hidden<number>(0, (stored) => (typeof stored === "number" && stored >= 0 ? stored : undefined)),
     kgPerWeek: choice({ en: "Change per week (kg)", de: "Änderung pro Woche (kg)" }, "0.5", {

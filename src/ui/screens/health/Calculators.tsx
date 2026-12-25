@@ -5,8 +5,9 @@ import { Sheet } from "../../components/Sheet";
 import { BodyResults } from "./BodyResults";
 import { EnergyResults } from "./EnergyResults";
 import { PlanResults } from "./PlanResults";
+import { TrainingResults } from "./TrainingResults";
 
-const TABS = { body: BodyResults, energy: EnergyResults, plan: PlanResults };
+const TABS = { body: BodyResults, energy: EnergyResults, plan: PlanResults, training: TrainingResults };
 type Tab = keyof typeof TABS;
 
 export function Calculators({ onClose }: { onClose: () => void }) {
