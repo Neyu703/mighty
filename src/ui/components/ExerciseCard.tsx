@@ -31,6 +31,7 @@ import { Icon } from "./Icon";
 import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
+import { IntervalTimer } from "../../features/interval/IntervalTimer";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { SetTimer } from "./SetTimer";
 import { SwipeRow } from "../../shared/ui/SwipeRow";
@@ -69,6 +70,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [noting, setNoting] = useState(false);
   const [pinning, setPinning] = useState(false);
+  const [interval, setIntervalOpen] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
   const [shaken, setShaken] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -390,6 +392,18 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
             sets={entry.sets}
             onAdded={() => setMenu(false)}
           />
+          {target === "workout" && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setIntervalOpen(true);
+                setMenu(false);
+              }}
+            >
+              {m.interval.title}
+            </button>
+          )}
           {!entry.notes && (
             <button
               type="button"
@@ -469,6 +483,14 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         </Prompt>
       )}
 
+      {interval && (
+        <IntervalTimer
+          entryId={entry.id}
+          exercise={exercise}
+          sets={entry.sets}
+          onClose={() => setIntervalOpen(false)}
+        />
+      )}
       {pinning && <PinnedNoteDialog exerciseId={exercise.id} name={exercise.name} onClose={() => setPinning(false)} />}
 
       {openSet && (
