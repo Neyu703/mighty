@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fitTrend, muscleSetsOf, weeksOf, weeksSpanned } from "../../core/insights";
+import { balancesOf, fitTrend, muscleSetsOf, weeksOf, weeksSpanned } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { yearsOf } from "../../core/yearReview";
 import type { Muscle } from "../../data/muscles";
@@ -14,6 +14,7 @@ import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
 import { Icon } from "../components/Icon";
 import { Balance } from "./Balance";
+import { Group } from "../../shared/ui/Group";
 import { MuscleWeeks } from "./MuscleWeeks";
 import { Recovery } from "./Recovery";
 import { StuckLifts } from "./StuckLifts";
@@ -102,54 +103,63 @@ export function TrainingStats() {
           </section>
         </div>
         <div>
-          <h2 className="listTitle">{m.insights.muscleSets}</h2>
-          <section className="card">
-            <MuscleHeatMap muscles={muscles} weeks={count} />
-            {muscles.length > 0 && (
-              <RankedBars
-                onPick={(key) => setMuscle(key as Muscle)}
-                items={muscles.map(({ muscle, sets }) => ({
-                  key: muscle,
-                  label: m.muscles[muscle],
-                  value: sets,
-                  text: format.number(sets / count, 1),
-                }))}
-              />
-            )}
-            <p className="hint">{m.insights.muscleHint}</p>
-          </section>
-          <Balance muscles={muscles} />
-          <WeekTargets onPick={setMuscle} />
+          <Group title={m.insights.muscleSets} folded>
+            <section className="card">
+              <MuscleHeatMap muscles={muscles} weeks={count} />
+              {muscles.length > 0 && (
+                <RankedBars
+                  onPick={(key) => setMuscle(key as Muscle)}
+                  items={muscles.map(({ muscle, sets }) => ({
+                    key: muscle,
+                    label: m.muscles[muscle],
+                    value: sets,
+                    text: format.number(sets / count, 1),
+                  }))}
+                />
+              )}
+              <p className="hint">{m.insights.muscleHint}</p>
+            </section>
+          </Group>
+          {balancesOf(muscles).length > 0 && (
+            <Group title={m.balance.title} folded>
+              <Balance muscles={muscles} />
+            </Group>
+          )}
+          <Group title={m.insights.weekTargets} folded>
+            <WeekTargets onPick={setMuscle} />
+          </Group>
           <button type="button" className="button" onClick={() => setRecovery(true)}>
             {m.recovery.title}
           </button>
           {recovery && <Recovery onClose={() => setRecovery(false)} />}
           <StuckLifts />
-          <h2 className="listTitle">{m.month.heading}</h2>
-          <div className="list">
-            {monthsOf(workouts)
-              .slice(0, allMonths ? undefined : 3)
-              .map((item) => (
-                <button key={item} type="button" className="row" onClick={() => setMonth(item)}>
-                  <span className="row__text">{format.month(item)}</span>
+          <Group title={m.month.heading} folded>
+            <div className="list">
+              {monthsOf(workouts)
+                .slice(0, allMonths ? undefined : 3)
+                .map((item) => (
+                  <button key={item} type="button" className="row" onClick={() => setMonth(item)}>
+                    <span className="row__text">{format.month(item)}</span>
+                    <Icon name="chevron" />
+                  </button>
+                ))}
+            </div>
+            {!allMonths && monthsOf(workouts).length > 3 && (
+              <button type="button" className="button button--quiet button--small" onClick={() => setAllMonths(true)}>
+                {m.month.all}
+              </button>
+            )}
+          </Group>
+          <Group title={m.year.heading} folded>
+            <div className="list">
+              {yearsOf(workouts).map((item) => (
+                <button key={item} type="button" className="row" onClick={() => setYear(item)}>
+                  <span className="row__text">{item}</span>
                   <Icon name="chevron" />
                 </button>
               ))}
-          </div>
-          {!allMonths && monthsOf(workouts).length > 3 && (
-            <button type="button" className="button button--quiet button--small" onClick={() => setAllMonths(true)}>
-              {m.month.all}
-            </button>
-          )}
-          <h2 className="listTitle">{m.year.heading}</h2>
-          <div className="list">
-            {yearsOf(workouts).map((item) => (
-              <button key={item} type="button" className="row" onClick={() => setYear(item)}>
-                <span className="row__text">{item}</span>
-                <Icon name="chevron" />
-              </button>
-            ))}
-          </div>
+            </div>
+          </Group>
         </div>
       </div>
       {month !== null && <MonthReport month={month} workouts={workouts} onClose={() => setMonth(null)} />}

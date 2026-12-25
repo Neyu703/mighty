@@ -32,12 +32,9 @@ export function WeekTargets({ onPick }: { onPick: (muscle: Muscle) => void }) {
   }).sort((first, second) => first.value / (first.max || 1) - second.value / (second.max || 1));
 
   return (
-    <>
-      <h2 className="listTitle">{m.insights.weekTargets}</h2>
-      <section className="card">
-        <RankedBars onPick={(key) => onPick(key as Muscle)} items={items} />
-        <p className="hint">{m.insights.targetHint}</p>
-      </section>
-    </>
+    <section className="card">
+      <RankedBars onPick={(key) => onPick(key as Muscle)} items={items} />
+      <p className="hint">{m.insights.targetHint}</p>
+    </section>
   );
 }
