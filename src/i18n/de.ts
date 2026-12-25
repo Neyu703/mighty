@@ -545,6 +545,8 @@ export const de: Messages = {
     newRecords: (count) => `${count} ${count === 1 ? "neuer Rekord" : "neue Rekorde"}`,
     noRecords: "Geloggt",
     firstTime: "Erstes Mal, ab jetzt gilt das als Messlatte.",
+    toHealth: "An Apple Health senden",
+    toHealthHint: (shortcut) => `Braucht auf diesem iPhone einen Kurzbefehl namens „${shortcut}“.`,
     same: "wie letztes Mal",
     against: (difference) => `${difference} seit letztem Mal`,
   },
