@@ -56,7 +56,7 @@ export function App() {
     <>
       <RestWatcher />
       <StopwatchWatcher />
-      <main className="page" key={ui.tab}>
+      <main className={ui.tab === "history" || ui.tab === "exercises" ? "page page--wide" : "page"} key={ui.tab}>
         {update && !running && (
           <div className="banner">
             <span>{m.app.updateReady}</span>
