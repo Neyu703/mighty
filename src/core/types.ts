@@ -3,6 +3,7 @@ import type { Equipment, Muscle } from "../data/muscles";
 
 export type WeightUnit = "kg" | "lb";
 export type Language = "en" | "de";
+export type Theme = "dark" | "light" | "auto";
 
 export interface Exercise {
   id: string;
@@ -65,6 +66,7 @@ export interface Template {
 export interface Settings {
   unit: WeightUnit;
   language: Language;
+  theme: Theme;
   restSeconds: number;
   sound: boolean;
   lastBackupAt: number | null;
@@ -74,6 +76,8 @@ export interface RestTimer {
   /** Epoch milliseconds; derived from timestamps so a suspended page stays correct. */
   endsAt: number;
   totalSeconds: number;
+  /** The set after which this rest runs. */
+  setId?: string;
 }
 
 /** Everything that is stored on the device and contained in a backup. */

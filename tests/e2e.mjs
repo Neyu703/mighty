@@ -56,16 +56,21 @@ await ticks.nth(0).click();
 await ticks.nth(0).click();
 await step();
 const weight = page.getByLabel("kg, Set 2").first();
-check((await weight.inputValue()) === "70", "previous weight filled with one tap");
+check((await weight.textContent()) === "70", "previous weight filled with one tap");
 check(await page.getByRole("timer").isVisible(), "rest timer runs");
-await weight.fill("72,5");
-await page.getByLabel("Reps, Set 2").first().fill("6");
-await page.getByLabel("Reps, Set 2").first().blur();
+await weight.click();
+for (const key of ["7", "2", ",", "5"]) await button(key).click();
+await button("Next").click();
+await button("6").click();
+await shot("03-keypad");
+await button("Next").click();
+await step();
+check((await page.getByRole("button", { name: "Untick set" }).count()) === 2, "Next on the last field keeps it ticked");
 await shot("03-workout");
 
 await page.reload();
 await step();
-check((await page.getByLabel("kg, Set 2").first().inputValue()) === "72.5", "running workout survives a restart");
+check((await page.getByLabel("kg, Set 2").first().textContent()) === "72.5", "running workout survives a restart");
 check((await page.getByRole("button", { name: "Untick set" }).count()) === 2, "ticks survive a restart");
 
 await context.setOffline(true);
@@ -115,7 +120,6 @@ await shot("10-template");
 await button("Save").click();
 await step();
 check(await page.getByRole("button", { name: /^Push/ }).isVisible(), "template saved");
-await page.emulateMedia({ colorScheme: "dark" });
 await shot("11-start-dark");
 await button("Start: Push").click();
 await step();
@@ -129,7 +133,6 @@ check(overflow <= 0, "no sideways scrolling at 320 px");
 await shot("13-workout-320");
 
 await page.setViewportSize({ width: 390, height: 664 });
-await page.emulateMedia({ colorScheme: "light" });
 // Second round with history: suggestion, weight step, replace and undo, one-tap start
 await button("Discard workout").click();
 await button("Discard workout").click();
@@ -144,13 +147,19 @@ await button("Add 1").click();
 await step();
 check(await page.getByText(/^Next: /).isVisible(), "progression suggestion shown");
 await button("Use").click();
-await button("2.5 kg more").click();
+await page.getByLabel("kg, Set 2").first().click();
+await button("2.5 more").click();
 await shot("14-suggestion");
-const second = await page.getByLabel("kg, Set 3").inputValue();
+const second = await page.getByLabel("kg, Set 3").textContent();
 check(
-  second === (await page.getByLabel("kg, Set 2").inputValue()) && second !== "",
+  second === (await page.getByLabel("kg, Set 2").textContent()) && second !== "",
   "weight step carries to later sets",
 );
+await button("Hide number pad").click();
+await button("Tick off set").count();
+await page.getByRole("button", { name: "Tick off set" }).first().click();
+await page.waitForTimeout(600);
+await shot("16-resting");
 await button("Exercise options").click();
 await button("Remove exercise").click();
 await button("Undo").click();

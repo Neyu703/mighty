@@ -205,6 +205,8 @@ export const en = {
     restDefault: "Default rest",
     sound: "Sound when rest is over",
     language: "Language",
+    theme: "Appearance",
+    themes: { dark: "Dark", light: "Light", auto: "Like the phone" },
     data: "Your data",
     dataNote: "Everything stays on this device. Save a backup now and then, for example to iCloud Drive.",
     backup: "Save backup",
@@ -252,6 +254,14 @@ export const en = {
     steps: "Tap the Share button of your browser (Chrome or Safari), then Add to Home Screen.",
     importAfter: "Import and log in the installed app: it does not share data with this tab.",
     move: "The installed app does not see the data of this tab. Save a backup here and restore it there.",
+  },
+  keypad: {
+    label: "Number pad",
+    hide: "Hide number pad",
+    next: "Next",
+    erase: "Delete digit",
+    less: (step: number) => `${step} less`,
+    more: (step: number) => `${step} more`,
   },
   app: {
     loadError: "Your data could not be opened. Close other tabs of the app and try again.",

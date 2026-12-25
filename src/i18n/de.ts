@@ -213,6 +213,8 @@ export const de: Messages = {
     restDefault: "Standardpause",
     sound: "Ton nach der Pause",
     language: "Sprache",
+    theme: "Darstellung",
+    themes: { dark: "Dunkel", light: "Hell", auto: "Wie das Handy" },
     data: "Deine Daten",
     dataNote: "Alles bleibt auf diesem Gerät. Sichere ab und zu ein Backup, zum Beispiel in iCloud Drive.",
     backup: "Backup speichern",
@@ -255,6 +257,14 @@ export const de: Messages = {
     steps: "Tipp im Browser (Chrome oder Safari) auf Teilen, dann „Zum Home-Bildschirm“.",
     importAfter: "Importier und logg erst in der installierten App: Sie teilt keine Daten mit diesem Tab.",
     move: "Die installierte App sieht die Daten aus diesem Tab nicht. Sichere hier ein Backup und spiel es dort ein.",
+  },
+  keypad: {
+    label: "Ziffernfeld",
+    hide: "Ziffernfeld ausblenden",
+    next: "Weiter",
+    erase: "Ziffer löschen",
+    less: (step) => `${step} weniger`,
+    more: (step) => `${step} mehr`,
   },
   app: {
     loadError: "Deine Daten ließen sich nicht öffnen. Schließ andere Tabs der App und versuch es nochmal.",

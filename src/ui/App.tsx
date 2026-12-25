@@ -53,16 +53,24 @@ export function App() {
   const running = useAppSelector((state) => state.editor.workout !== null);
   const hasData = useAppSelector((state) => Object.keys(state.history).length > 0);
   const language = useAppSelector((state) => state.settings.language);
+  const theme = useAppSelector((state) => state.settings.theme);
   const update = useUpdate();
   useWakeLock(running);
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const dark = theme === "dark" || (theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute("content", dark ? "#22272d" : "#f2f2f7");
+    });
+  }, [theme]);
 
   return (
     <>
       <RestWatcher />
-      <main className="page">
+      <main className="page" key={ui.tab}>
         {update && !running && (
           <div className="banner">
             <span>{m.app.updateReady}</span>

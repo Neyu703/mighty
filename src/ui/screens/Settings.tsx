@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { REST_CHOICES } from "../../data/measurements";
 import { FORMATS, lossesOf } from "../../core/formats";
-import type { Language, WeightUnit } from "../../core/types";
+import type { Language, Theme, WeightUnit } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -54,6 +54,16 @@ export function Settings() {
             checked={settings.sound}
             onChange={(event) => change({ sound: event.target.checked })}
           />
+        </label>
+        <label className="row row--static">
+          <span className="row__text">{m.settings.theme}</span>
+          <select value={settings.theme} onChange={(event) => change({ theme: event.target.value as Theme })}>
+            {(["dark", "light", "auto"] as const).map((theme) => (
+              <option key={theme} value={theme}>
+                {m.settings.themes[theme]}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="row row--static">
           <span className="row__text">{m.settings.language}</span>

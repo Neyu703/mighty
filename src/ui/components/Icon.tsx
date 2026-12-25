@@ -10,6 +10,8 @@ const PATHS = {
   back: "M15 5l-7 7 7 7",
   chevron: "M9 5l7 7-7 7",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  erase: "M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5",
+  timer: "M12 8v5l3 2M12 4a9 9 0 1 0 9 9M12 4V2",
 };
 
 export type IconName = keyof typeof PATHS;

@@ -1,5 +1,14 @@
 .exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 12px;
+  overflow: hidden;
+  animation: grow-in var(--dur) var(--ease);
+
   &--superset {
+    margin-left: -16px;
+    padding-left: 13px;
     border-left: 3px solid var(--tint);
   }
 
@@ -13,18 +22,33 @@
   &__name {
     min-height: 44px;
     text-align: left;
+    font-size: 1.125rem;
     font-weight: 700;
     color: var(--tint);
+    transition: opacity var(--dur-fast);
 
     &:active {
       opacity: 0.6;
     }
   }
 
+  &__more {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 36px;
+    border-radius: var(--radius-control);
+    background: var(--tint-wash);
+    color: var(--tint);
+    transition: transform var(--dur-fast) var(--ease);
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
   &__meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     font-size: 0.8125rem;
     color: var(--label-secondary);
   }
@@ -35,29 +59,35 @@
   }
 }
 
+.button--add {
+  min-height: 44px;
+  background: var(--field);
+}
+
+.leaving {
+  animation: shrink-out var(--dur-fast) var(--ease) forwards !important;
+}
+
 .sets {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 
   &__row {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
+    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
     align-items: center;
-    gap: 6px;
-    margin: 0 -8px;
-    padding: 2px 8px;
-    border-radius: var(--radius-control);
-    transition: background 0.2s ease;
+    gap: 8px;
+    padding: 4px 0;
 
     &--head {
-      font-size: 0.75rem;
-      color: var(--label-secondary);
+      font-size: 0.875rem;
+      font-weight: 700;
       text-align: center;
-    }
 
-    &--done {
-      background: var(--green-wash);
+      .icon {
+        width: 1.125rem;
+        vertical-align: middle;
+      }
     }
 
     &--missing {
@@ -74,14 +104,37 @@
   }
 
   &--template &__row {
-    grid-template-columns: 44px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr));
+    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr));
   }
 
-  .valueInput {
-    padding-inline: 4px;
-    text-align: center;
+  &__mark,
+  .cell {
+    background: var(--field);
+    border-radius: var(--radius-control);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    transition:
+      background-color var(--dur) var(--ease),
+      box-shadow var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .cell {
+    min-width: 0;
+    min-height: 40px;
+    font-size: 1.0625rem;
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &--empty {
+      color: var(--label-tertiary);
+    }
+
+    &--active {
+      box-shadow: inset 0 0 0 2px var(--label);
+    }
   }
 
   &__mark {
@@ -89,18 +142,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    min-height: 44px;
-    border-radius: var(--radius-control);
-    font-weight: 700;
+    width: 40px;
+    min-height: 40px;
 
     small {
       font-size: 0.625rem;
       line-height: 1;
-    }
-
-    &:active {
-      background: var(--fill-strong);
     }
 
     &--warmup {
@@ -118,8 +165,9 @@
 
   &__previous {
     min-height: 44px;
-    font-size: 0.8125rem;
-    color: var(--label-secondary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--label-tertiary);
     font-variant-numeric: tabular-nums;
   }
 
@@ -127,22 +175,190 @@
     display: grid;
     place-items: center;
     width: 44px;
-    height: 44px;
+    height: 40px;
     border-radius: var(--radius-control);
-    background: var(--fill);
-    color: var(--label-secondary);
+    background: var(--field);
     transition:
-      transform 0.12s ease,
-      background 0.15s ease;
+      transform var(--dur-fast) var(--ease),
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+
+    .icon {
+      stroke-width: 3;
+    }
 
     &:active {
-      transform: scale(0.9);
+      transform: scale(0.88);
     }
 
     &[aria-pressed="true"] {
       background: var(--green);
-      color: var(--surface);
+      color: var(--on-green);
+      animation: pop 0.35s var(--ease-spring);
     }
+  }
+}
+
+// A set and the pause after it; ticked sets form one continuous green band across the screen
+.set {
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow: hidden;
+  animation: grow-in var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--ease);
+
+  &--done {
+    background: var(--green-wash);
+
+    .cell,
+    .sets__mark {
+      background: transparent;
+    }
+
+    .cell--active {
+      background: var(--field);
+    }
+  }
+}
+
+.restLine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 22px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tint);
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.3;
+  }
+
+  &--done {
+    color: var(--green);
+  }
+
+  &--running {
+    height: 32px;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--field);
+    color: var(--label);
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--tint-wash);
+    transform-origin: left;
+    animation: drain linear forwards;
+  }
+
+  &__time {
+    position: relative;
+  }
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+  animation: rise-in var(--dur) var(--ease);
+
+  button {
+    min-height: 48px;
+    border-radius: var(--radius-control);
+    font-size: 1.375rem;
+    font-weight: 600;
+    transition:
+      transform 80ms var(--ease),
+      background-color var(--dur-fast);
+
+    &:active {
+      transform: scale(0.94);
+      background: var(--fill-strong);
+    }
+  }
+
+  &__key {
+    display: grid;
+    place-items: center;
+  }
+
+  &__side,
+  &__steps button {
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+  }
+
+  &__steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .keypad__next {
+    background: var(--tint);
+    color: var(--on-tint);
+    font-size: 1.0625rem;
+  }
+
+  @media (max-height: 480px) {
+    button {
+      min-height: 34px;
+    }
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes grow-in {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  to {
+    max-height: 600px;
+    opacity: 1;
+  }
+}
+
+@keyframes shrink-out {
+  from {
+    max-height: 120px;
+  }
+
+  to {
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
   }
 }
 
@@ -291,14 +507,6 @@
     font-size: 0.8125rem;
     color: var(--label-secondary);
   }
-}
-
-.nudge {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 4px 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .template {
