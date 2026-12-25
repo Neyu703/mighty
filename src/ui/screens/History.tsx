@@ -2,7 +2,7 @@ import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { minutesOf, withTime } from "../../core/workoutTime";
 import { TimeDialog } from "../components/TimeDialog";
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { monthStart, workoutsByDay } from "../../core/calendar";
 
 import { searchWorkouts } from "../../core/search";
@@ -185,17 +185,19 @@ export function History() {
             />
           )}
           {needle && found.length === 0 && <p className="empty">{m.history.noMatch}</p>}
-          {found.slice(0, shown).map(({ workout, notes }) => {
-            const current = format.month(workout.startedAt);
-            const heading = current !== month;
-            month = current;
-            return (
-              <div key={workout.id}>
-                {heading && <h2 className="listTitle">{current}</h2>}
-                <WorkoutCard workout={workout} notes={notes} />
-              </div>
-            );
-          })}
+          <div className="wide">
+            {found.slice(0, shown).map(({ workout, notes }) => {
+              const current = format.month(workout.startedAt);
+              const heading = current !== month;
+              month = current;
+              return (
+                <Fragment key={workout.id}>
+                  {heading && <h2 className="listTitle">{current}</h2>}
+                  <WorkoutCard workout={workout} notes={notes} />
+                </Fragment>
+              );
+            })}
+          </div>
           {found.length > shown && (
             <button type="button" className="button" onClick={() => setShown(shown + PAGE)}>
               {m.history.showMore}

@@ -289,6 +289,8 @@ export interface UiState {
   /** Exercise form: an id to edit, or a proposed name for a new one. */
   form: { id: string | null; name: string } | null;
   toast: Toast | null;
+  /** Read out by a screen reader, shown nowhere. */
+  announcement: string | null;
   /** Value the keypad is editing. */
   field: ActiveField | null;
   /** Whether the line of the running rest is on screen; the bar at the bottom covers for it otherwise. */
@@ -325,6 +327,7 @@ const INITIAL_UI: UiState = {
   summaryId: null,
   form: null,
   toast: null,
+  announcement: null,
   field: null,
   restInView: false,
   jump: null,

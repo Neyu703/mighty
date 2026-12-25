@@ -147,7 +147,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         key={field}
         type="button"
         className={`cell${editing ? " cell--active" : ""}${value ? "" : " cell--empty"}`}
-        aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
+        // The value belongs to the name, or a screen reader never says what was logged
+        aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}${value ? `: ${value}` : ""}`}
         aria-pressed={editing}
         onClick={(event) => {
           dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));

@@ -1,5 +1,6 @@
 import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
+import { HEALTH_SHORTCUT, healthLink } from "../../core/appleHealth";
 import { summaryOf } from "../../core/records";
 import { CHARTS } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
@@ -28,6 +29,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
   const workout = useAppSelector((state) => state.history[workoutId]);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const factorOf = useAppSelector(selectVolumeFactor);
+  const appleHealth = useAppSelector((state) => state.settings.appleHealth);
   if (!workout) {
     return null;
   }
@@ -96,6 +98,14 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
       ))}
       <Rating workout={workout} />
       <ShareImage workout={workout} />
+      {appleHealth && workout.endedAt !== null && (
+        <>
+          <a className="button" href={healthLink(workout.startedAt, workout.endedAt)}>
+            {m.summary.toHealth}
+          </a>
+          <p className="hint">{m.summary.toHealthHint(HEALTH_SHORTCUT)}</p>
+        </>
+      )}
       <button type="button" className="button button--primary" onClick={close}>
         {m.common.done}
       </button>
