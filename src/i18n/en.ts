@@ -167,6 +167,12 @@ export const en = {
     addSession: "Add a session",
     removeSession: (number: number) => `Remove session ${number}`,
   },
+  exercisePhoto: {
+    add: "Add own photo",
+    replace: "Replace photo",
+    remove: "Remove photo",
+    storage: (count: number, size: string) => `${count} exercise ${count === 1 ? "photo" : "photos"}, ${size} MB`,
+  },
   editor: {
     howTo: "How to do it",
     name: "Workout name",

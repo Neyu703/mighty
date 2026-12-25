@@ -1,3 +1,4 @@
+import { ExerciseThumb } from "../../features/exercisePhoto/ExercisePhoto";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
@@ -191,6 +192,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       style={{ viewTransitionName: `entry-${entry.id}` }}
     >
       <header className="exercise__head">
+        <ExerciseThumb exerciseId={exercise.id} />
         <button
           type="button"
           className="exercise__name"

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
+import { ExercisePhoto } from "../../features/exercisePhoto/ExercisePhoto";
 import { Instructions } from "../../features/instructions/Instructions";
 import { StrengthLevel } from "../../features/strength/StrengthLevel";
 import { useFormat, useMessages } from "../../i18n";
@@ -67,6 +68,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
       {tab === "about" && (
         <>
           {exercise.image && <img className="exercise__image" src={exercise.image} alt="" />}
+          <ExercisePhoto exerciseId={exercise.id} name={exercise.name} />
           <Instructions exerciseId={exercise.id} />
           {exercise.primary.length + exercise.secondary.length > 0 ? (
             <section className="card">

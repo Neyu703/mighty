@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   bodySlice,
   photosSlice,
+  picturesSlice,
   editorSlice,
   exercisesSlice,
   historySlice,
@@ -20,6 +21,7 @@ const rootReducer = combineReducers({
   exercises: exercisesSlice.reducer,
   body: bodySlice.reducer,
   photos: photosSlice.reducer,
+  pictures: picturesSlice.reducer,
   programmes: programmesSlice.reducer,
   editor: editorSlice.reducer,
   restorePoints: restorePointsSlice.reducer,

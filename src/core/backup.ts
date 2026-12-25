@@ -1,3 +1,4 @@
+import { isPicture, type ExercisePicture } from "./exercisePictures";
 import type { Gym } from "./gyms";
 import { upgradeSettings } from "./settings";
 import type { Theme } from "./theme";
@@ -9,10 +10,15 @@ export interface Backup extends AppData {
   app: "gym-tracker";
   version: number;
   exportedAt: number;
+  /** Own exercise photos, unless switched off. */
+  pictures?: ExercisePicture[];
 }
 
-export function writeBackup(data: AppData, now: number): string {
+export function writeBackup(data: AppData, now: number, pictures: ExercisePicture[] = []): string {
   const backup: Backup = { app: "gym-tracker", version: BACKUP_VERSION, exportedAt: now, ...data };
+  if (pictures.length > 0) {
+    backup.pictures = pictures;
+  }
   return JSON.stringify(backup);
 }
 
@@ -58,7 +64,8 @@ export function readBackup(text: string): Backup {
     throw new BackupError("notBackup");
   }
   // Backups from before version 2 have no body values, before version 3 no programmes
-  return { ...backup, body: backup.body ?? [], programmes: backup.programmes ?? [] } as Backup;
+  const pictures = Array.isArray(backup.pictures) ? backup.pictures.filter(isPicture) : [];
+  return { ...backup, body: backup.body ?? [], programmes: backup.programmes ?? [], pictures } as Backup;
 }
 
 const DAY_MS = 86_400_000;

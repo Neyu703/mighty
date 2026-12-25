@@ -168,6 +168,12 @@ export const de: Messages = {
     addSession: "Einheit hinzufügen",
     removeSession: (number) => `Einheit ${number} entfernen`,
   },
+  exercisePhoto: {
+    add: "Eigenes Foto hinzufügen",
+    replace: "Foto ersetzen",
+    remove: "Foto entfernen",
+    storage: (count, size) => `${count} ${count === 1 ? "Übungsfoto" : "Übungsfotos"}, ${size} MB`,
+  },
   editor: {
     howTo: "So geht’s",
     name: "Name des Trainings",
