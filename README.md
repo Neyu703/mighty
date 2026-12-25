@@ -20,6 +20,8 @@ Open the site in Chrome or Safari, then Share → Add to Home Screen. Use the in
 
 ## Development
 
+Some building blocks come from the private repository `react-lib`, so `pnpm install` needs read access to it (SSH key or token). CI reads it with the secret `MIGHTY_LIBS`; pull requests from forks do not get it and cannot build.
+
 ```sh
 pnpm install
 pnpm dev                    # local server

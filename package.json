@@ -14,6 +14,7 @@
     "test:update": "node tests/update.mjs"
   },
   "dependencies": {
+    "@neyu703/react-lib": "github:Neyu703/react-lib#7175e8009048f11cfb9ef59d05c7218b7eddc5c3",
     "@reduxjs/toolkit": "2.14.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

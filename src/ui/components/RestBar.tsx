@@ -1,3 +1,4 @@
+import { useInterval } from "@neyu703/react-lib";
 import { useEffect, useState } from "react";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
@@ -14,13 +15,11 @@ const LATE_MS = 5000;
 export function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!active) {
-      return undefined;
+    if (active) {
+      setNow(Date.now());
     }
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), TICK_MS);
-    return () => clearInterval(timer);
   }, [active]);
+  useInterval(() => setNow(Date.now()), active ? TICK_MS : null);
   return now;
 }
 
