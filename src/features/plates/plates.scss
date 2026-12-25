@@ -21,6 +21,33 @@
   }
 }
 
+// The 3D bar; its colour paints the plates
+.barbell {
+  position: relative;
+  height: 156px;
+  color: var(--tint);
+  cursor: grab;
+
+  canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    animation: rise-in var(--dur) var(--ease);
+  }
+
+  .plateBar {
+    position: absolute;
+    inset: 22px 0;
+  }
+
+  &__legend {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 // One side of the bar, the sleeve running through the plates
 .plateBar {
   display: flex;

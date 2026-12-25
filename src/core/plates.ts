@@ -38,6 +38,12 @@ export function loadingFor(
 
 const cents = (value: number) => Math.round(value * 100);
 
+/** How big a plate looks: diameter and thickness relative to the largest plate of its unit. */
+export function plateShape(size: number, unit: WeightUnit): { diameter: number; width: number } {
+  const share = size / PLATE_SIZES[unit][0]!;
+  return { diameter: 0.4 + 0.6 * share, width: 0.45 + 0.55 * share };
+}
+
 /** For every reachable weight of one side, the last plate of the smallest stack that makes it. */
 function stacks(plates: number[], limit: number): Map<number, number> {
   const count = new Map([[0, 0]]);
