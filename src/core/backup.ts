@@ -62,11 +62,12 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
   const merge = <Item extends Workout | Template | Exercise | Theme>(first: Item[], second: Item[]): Item[] => [
     ...new Map([...first, ...second].map((item) => [item.id, item])).values(),
   ];
-  const settings: Settings = upgradeSettings({
-    ...current.settings,
-    ...incoming.settings,
-    customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ?? []),
-  });
+  const restored = upgradeSettings(incoming.settings, current.settings);
+  // Own themes of both sides survive, like all other collections
+  const settings: Settings = {
+    ...restored,
+    customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ? restored.customThemes : []),
+  };
   return {
     settings,
     workouts: merge(current.workouts, incoming.workouts),

@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { SETTING_GROUPS, SETTINGS_LIST, type SettingEntry, type SettingGroup } from "../../data/settingsList";
 import { FORMATS, lossesOf } from "../../core/formats";
-import { DEFAULT_SETTINGS } from "../../core/settings";
+import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
 import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -10,7 +9,7 @@ import { settingsSlice } from "../../store/slices";
 import { ImportButton } from "../components/ImportButton";
 import { Icon } from "../components/Icon";
 import { Prompt } from "../components/Prompt";
-import { SettingRow, useSettingLabel } from "../components/SettingRow";
+import { SettingRow, useText } from "../components/SettingRow";
 import { ThemeEditor } from "./ThemeEditor";
 import { exportCsv, saveBackup } from "../dataTransfer";
 
@@ -22,16 +21,17 @@ export function Settings() {
   const workouts = useAppSelector(selectWorkouts);
   const [exporting, setExporting] = useState<"strong" | "hevy" | null>(null);
   const [query, setQuery] = useState("");
-  const [advanced, setAdvanced] = useState<SettingGroup[]>([]);
+  const [advanced, setAdvanced] = useState<string[]>([]);
   const [theming, setTheming] = useState(false);
-  const labelOf = useSettingLabel();
+  const text = useText();
   const needle = query.trim().toLowerCase();
   const themeName =
     settings.themeId === SYSTEM_THEME
       ? m.theme.system
       : resolveTheme(settings.themeId, settings.customThemes, true).name;
-  const reset = (entries: SettingEntry[]) => {
-    const changes = Object.fromEntries(entries.map((entry) => [entry.key, DEFAULT_SETTINGS[entry.key]]));
+  const reset = (keys: string[]) => {
+    const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
+    const changes = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
     dispatch(settingsSlice.actions.settingsChanged(changes));
   };
   return (
@@ -45,44 +45,48 @@ export function Settings() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {SETTING_GROUPS.map((group) => {
-        const all = SETTINGS_LIST.filter((entry) => entry.group === group);
-        const open = advanced.includes(group);
-        const shown = all.filter((entry) =>
-          needle ? labelOf(entry).toLowerCase().includes(needle) : open || !entry.advanced,
+      {SETTING_SECTIONS.map(({ id, title, fields }) => {
+        const all = Object.entries(fields).flatMap(([name, field]) => field.rows.map((row) => ({ name, row })));
+        const open = advanced.includes(id);
+        const shown = all.filter(({ row }) =>
+          needle ? text(row.label).toLowerCase().includes(needle) : open || !row.advanced,
         );
         if (shown.length === 0) {
           return null;
         }
         return (
-          <section key={group} className="group">
-            <h2 className="listTitle">{m.prefs.groups[group]}</h2>
+          <section key={id} className="group">
+            <h2 className="listTitle">{text(title)}</h2>
             <div className="list">
-              {group === "look" && !needle && (
+              {id === "look" && !needle && (
                 <button type="button" className="row" onClick={() => setTheming(true)}>
                   <span className="row__text">{m.theme.title}</span>
                   <span className="hint">{themeName}</span>
                   <Icon name="chevron" />
                 </button>
               )}
-              {shown.map((entry, index) => (
-                <SettingRow key={`${entry.key}-${index}`} entry={entry} />
+              {shown.map(({ name, row }) => (
+                <SettingRow key={`${name}-${row.id}`} name={name} row={row} />
               ))}
             </div>
             {!needle && (
               <div className="group__actions">
-                {all.some((entry) => entry.advanced) && (
+                {all.some(({ row }) => row.advanced) && (
                   <button
                     type="button"
                     className="button button--quiet button--small"
                     aria-expanded={open}
-                    onClick={() => setAdvanced(open ? advanced.filter((item) => item !== group) : [...advanced, group])}
+                    onClick={() => setAdvanced(open ? advanced.filter((item) => item !== id) : [...advanced, id])}
                   >
                     {open ? m.prefs.less : m.prefs.more}
                   </button>
                 )}
                 {open && (
-                  <button type="button" className="button button--quiet button--small" onClick={() => reset(all)}>
+                  <button
+                    type="button"
+                    className="button button--quiet button--small"
+                    onClick={() => reset(all.map(({ name }) => name))}
+                  >
                     {m.prefs.reset}
                   </button>
                 )}

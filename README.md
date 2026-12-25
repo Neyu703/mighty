@@ -27,6 +27,13 @@ pnpm e2e -- export.csv      # full flow in a headless browser (run pnpm build fi
 
 Exercises live in `tools/build_exercises.py`, the product name in `src/config/app.ts`.
 
+### Adding a setting
+
+Each feature declares its settings in its own file under `src/settings`, using the builders in
+`src/settings/define.ts`. One entry gives the type, the default, the check for stored and imported
+values and the row on the settings page, in both languages. A new file is registered with one line in
+`src/core/settings.ts`.
+
 ## Limits
 
 No watch app, widgets or Apple Health, and the rest timer cannot ring while the phone is locked: browsers do not allow it.

@@ -1,0 +1,33 @@
+import { SET_TYPES, type SetType } from "../data/measurements";
+import { de } from "../i18n/de";
+import { en } from "../i18n/en";
+import { choice, DEFAULT, defineSection, duration, numberPerKey, toggle } from "./define";
+
+export const training = defineSection(
+  "training",
+  { en: "Training", de: "Training" },
+  {
+    unit: choice({ en: "Weight unit", de: "Gewichtseinheit" }, "kg", {
+      kg: { en: "kg", de: "kg" },
+      lb: { en: "lb", de: "lb" },
+    }),
+    restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
+    autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
+    sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
+    keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
+    showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),
+    nextAtEnd: choice(
+      { en: "Next on the last field", de: "Weiter im letzten Feld" },
+      "tick",
+      { tick: { en: "Ticks", de: "Hakt ab" }, close: { en: "Closes", de: "Schließt" } },
+      { advanced: true },
+    ),
+    /** Own rest per set type; a missing one uses the default rest. */
+    restByType: numberPerKey(SET_TYPES.filter((type) => type !== "normal") as SetType[], {
+      label: (type) => ({ en: `Rest after ${en.editor.types[type]}`, de: `Pause nach ${de.editor.types[type]}` }),
+      number: "duration",
+      fallback: DEFAULT,
+      advanced: true,
+    }),
+  },
+);
