@@ -560,11 +560,15 @@ export const de: Messages = {
       restTimes: "Pausenzeiten",
       setTypes: "Teil- und Myo-Reps",
     },
-    previewNew: (workouts, sets) => `${workouts} neue Trainings mit ${sets} Sätzen`,
-    previewCompleted: (count) => `${count} vorhandene Trainings werden ergänzt`,
-    previewThere: (count) => `${count} sind schon da`,
-    previewUnreadable: (count) => `${count} Trainings mit unlesbarem Datum fehlen`,
-    previewBackup: (count) => `${count} Trainings; gleiche Einträge werden ersetzt, nichts wird gelöscht`,
+    previewNew: (workouts, sets) =>
+      `${workouts} ${workouts === 1 ? "neues Training" : "neue Trainings"} mit ${sets} ${sets === 1 ? "Satz" : "Sätzen"}`,
+    previewCompleted: (count) =>
+      `${count} ${count === 1 ? "vorhandenes Training wird" : "vorhandene Trainings werden"} ergänzt`,
+    previewThere: (count) => `${count} ${count === 1 ? "ist" : "sind"} schon da`,
+    previewUnreadable: (count) =>
+      `${count} ${count === 1 ? "Training mit unlesbarem Datum fehlt" : "Trainings mit unlesbarem Datum fehlen"}`,
+    previewBackup: (count) =>
+      `${count} ${count === 1 ? "Training" : "Trainings"}; gleiche Einträge werden ersetzt, nichts wird gelöscht`,
     unknownTitle: "Neue Übungsnamen",
     unknownBody: "Jede wird eine eigene Übung, außer du ordnest sie einer vorhandenen zu.",
     createNew: "Neu anlegen",

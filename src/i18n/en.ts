@@ -559,11 +559,14 @@ export const en = {
       restTimes: "rest times",
       setTypes: "partial and myo-reps",
     },
-    previewNew: (workouts: number, sets: number) => `${workouts} new workouts with ${sets} sets`,
-    previewCompleted: (count: number) => `${count} stored workouts gain details`,
+    previewNew: (workouts: number, sets: number) =>
+      `${workouts} new ${workouts === 1 ? "workout" : "workouts"} with ${sets} ${sets === 1 ? "set" : "sets"}`,
+    previewCompleted: (count: number) => `${count} stored ${count === 1 ? "workout gains" : "workouts gain"} details`,
     previewThere: (count: number) => `${count} already there`,
-    previewUnreadable: (count: number) => `${count} workouts with an unreadable date are left out`,
-    previewBackup: (count: number) => `${count} workouts; entries with the same id are replaced, nothing is removed`,
+    previewUnreadable: (count: number) =>
+      `${count} ${count === 1 ? "workout with an unreadable date is" : "workouts with an unreadable date are"} left out`,
+    previewBackup: (count: number) =>
+      `${count} ${count === 1 ? "workout" : "workouts"}; entries with the same id are replaced, nothing is removed`,
     unknownTitle: "New exercise names",
     unknownBody: "Each becomes your own exercise, unless you match it to one that exists.",
     createNew: "Create as new",

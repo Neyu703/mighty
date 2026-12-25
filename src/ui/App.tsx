@@ -64,7 +64,7 @@ export function App() {
             </button>
           </div>
         )}
-        {!running && <InstallHint hasData={hasData} />}
+        {!running && ui.tab === "workout" && <InstallHint hasData={hasData} />}
         {ui.tab === "workout" && <Start />}
         {ui.tab === "history" && <History />}
         {ui.tab === "exercises" && (

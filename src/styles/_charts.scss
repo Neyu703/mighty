@@ -4,14 +4,6 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 
-  // Four or more labels do not fit side by side on the narrowest phones
-  @media (max-width: 359px) {
-    &:has(> :nth-child(4)) {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   button {
     min-width: 0;
     overflow: hidden;
@@ -20,17 +12,22 @@
     white-space: nowrap;
   }
 
-  // Five names fit a phone only in the smaller size and as wide as each one needs
-  &:has(> :nth-child(5)) {
-    @media (min-width: 360px) {
-      grid-auto-columns: minmax(max-content, 1fr);
-      overflow-x: auto;
-    }
+  // From four names on each gets the width it needs, and the row scrolls rather than wraps
+  &:has(> :nth-child(4)) {
+    grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
 
-    button {
-      padding: 0 2px;
-      font-size: 0.8125rem;
+    @media (max-width: 359px) {
+      button {
+        font-size: 0.8125rem;
+      }
     }
+  }
+
+  &:has(> :nth-child(5)) button {
+    padding: 0 2px;
+    font-size: 0.8125rem;
   }
 }
 

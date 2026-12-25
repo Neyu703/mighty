@@ -42,7 +42,7 @@ export function WeekGlance() {
           <div key={key}>
             <dt>{m.insights.weekMetrics[key]}</dt>
             <dd className="weekGlance__now">{write(key, current![key])}</dd>
-            <dd className="hint">{m.weekGlance.lastWeek(write(key, last![key]))}</dd>
+            <dd className="hint">{m.weekGlance.lastWeek(write(key, last![key]).replaceAll(" ", "\u00a0"))}</dd>
           </div>
         ))}
       </dl>

@@ -68,6 +68,11 @@
     .button {
       flex: 1 1 140px;
     }
+
+    // Two short ones share a row on the narrowest phones too
+    .button--small {
+      flex-basis: 110px;
+    }
   }
 
   &--button {

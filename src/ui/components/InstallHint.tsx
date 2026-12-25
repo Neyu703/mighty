@@ -25,21 +25,23 @@ export function InstallHint({ hasData }: { hasData: boolean }) {
       <h2 className="card__title">{m.install.title(APP_NAME)}</h2>
       <p className="hint">{m.install.steps}</p>
       <p className="hint">{hasData ? m.install.move : m.install.importAfter}</p>
-      {hasData && (
-        <button type="button" className="button" onClick={() => void dispatch(saveBackup())}>
-          {m.settings.backup}
+      <div className="card__actions">
+        {hasData && (
+          <button type="button" className="button button--small" onClick={() => void dispatch(saveBackup())}>
+            {m.settings.backup}
+          </button>
+        )}
+        <button
+          type="button"
+          className="button button--small button--quiet"
+          onClick={() => {
+            localStorage.setItem(DISMISSED_KEY, "1");
+            setShown(false);
+          }}
+        >
+          {m.common.close}
         </button>
-      )}
-      <button
-        type="button"
-        className="button button--quiet"
-        onClick={() => {
-          localStorage.setItem(DISMISSED_KEY, "1");
-          setShown(false);
-        }}
-      >
-        {m.common.close}
-      </button>
+      </div>
     </aside>
   );
 }
