@@ -4,6 +4,8 @@ import {
   METRICS,
   REP_RECORD_LIMIT,
   SECONDARY_SHARE,
+  STUCK_MIN_SESSIONS,
+  STUCK_WINDOW_DAYS,
   type ChartRange,
   type HeatLevel,
   type MetricKey,
@@ -196,4 +198,26 @@ export function bestLiftsOf(workouts: Workout[], exercises: Exercise[]): Exercis
       const record = records.find((item) => item.key === "best1RM") ?? records[0];
       return record ? [{ exercise, record }] : [];
     });
+}
+
+export interface StuckLift {
+  exercise: Exercise;
+  /** Change of the estimated 1RM per day, zero or negative. */
+  perDay: number;
+  /** When the best estimate was first reached. */
+  bestAt: number;
+}
+
+/** Weighted lifts whose estimated 1RM no longer rises, steepest decline first. */
+export function stuckLiftsOf(workouts: Workout[], exercises: Exercise[], now: number): StuckLift[] {
+  return bestLiftsOf(workouts, exercises)
+    .filter(({ record }) => record.key === "best1RM")
+    .flatMap(({ exercise, record }) => {
+      const recent = seriesOf(sessionsOf(workouts, exercise.id), "best1RM").filter(
+        (point) => point.time >= now - STUCK_WINDOW_DAYS * DAY_MS,
+      );
+      const trend = recent.length >= STUCK_MIN_SESSIONS ? fitTrend(recent, "theil-sen") : null;
+      return trend && trend.perDay <= 0 ? [{ exercise, perDay: trend.perDay, bestAt: record.startedAt }] : [];
+    })
+    .sort((first, second) => first.perDay - second.perDay);
 }

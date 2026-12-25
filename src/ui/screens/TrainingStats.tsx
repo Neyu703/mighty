@@ -10,6 +10,8 @@ import { RankedBars } from "../charts/RankedBars";
 import { TrendChart } from "../charts/TrendChart";
 import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
+import { StuckLifts } from "./StuckLifts";
+
 /** Totals across all exercises. */
 export function TrainingStats() {
   const m = useMessages();
@@ -93,6 +95,8 @@ export function TrainingStats() {
         )}
         <p className="hint">{m.insights.muscleHint}</p>
       </section>
+
+      <StuckLifts />
     </>
   );
 }

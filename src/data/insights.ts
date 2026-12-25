@@ -63,3 +63,7 @@ export type HeatLevel = (typeof HEAT_LEVELS)[number];
 
 /** Mean length of a month, to state a trend per month. */
 export const DAYS_PER_MONTH = 30.44;
+
+/** A lift counts as stuck when these many sessions in the window show no rising estimate. */
+export const STUCK_WINDOW_DAYS = 56;
+export const STUCK_MIN_SESSIONS = 4;

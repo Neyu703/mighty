@@ -7,6 +7,7 @@ import {
   muscleSetsOf,
   repRecordsOf,
   seriesOf,
+  stuckLiftsOf,
   weeksOf,
   withinRange,
 } from "../../src/core/insights";
@@ -161,5 +162,31 @@ describe("best lifts", () => {
     ]);
     const empty = workout("empty", NOW, [entry("bench", [set()])]);
     expect(bestLiftsOf([empty], [bench])).toEqual([]);
+  });
+});
+
+describe("stuck lifts", () => {
+  const weekly = (id: string, weights: number[]) =>
+    weights.map((weight, week) =>
+      workout(`${id}${week}`, NOW - (weights.length - 1 - week) * 7 * DAY, [entry(id, [set({ weight, reps: 5 })])]),
+    );
+  const row = { ...bench, id: "row" };
+  const squat = { ...bench, id: "squat" };
+  const press = { ...bench, id: "press" };
+
+  it("lists flat and falling lifts, steepest first", () => {
+    const data = [
+      ...weekly("bench", [100, 100, 100, 100, 100]),
+      ...weekly("row", [100, 98, 96, 94, 92]),
+      ...weekly("squat", [100, 105, 110, 115, 120]),
+      ...weekly("press", [50, 50, 50]),
+    ];
+    const stuck = stuckLiftsOf(data, [bench, row, squat, press], NOW);
+    expect(stuck.map((lift) => lift.exercise.id)).toEqual(["row", "bench"]);
+    expect(stuck[1]).toMatchObject({ perDay: 0, bestAt: NOW - 28 * DAY });
+  });
+
+  it("ignores old sessions", () => {
+    expect(stuckLiftsOf(weekly("bench", [100, 100, 100, 100]), [bench], NOW + 80 * DAY)).toEqual([]);
   });
 });
