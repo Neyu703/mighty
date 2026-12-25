@@ -175,6 +175,13 @@ export const en = {
     showMore: "Show more",
   },
   exercises: {
+    favourites: "Favourites",
+    favourite: "Favourite",
+    hide: "Hide from lists",
+    unhide: "Show in lists again",
+    hiddenMark: "hidden",
+    showHidden: (count: number) => `Show ${count} hidden`,
+    leaveOutHidden: "Leave hidden ones out",
     title: "Exercises",
     searchPlaceholder: "Search exercises",
     create: "New exercise",

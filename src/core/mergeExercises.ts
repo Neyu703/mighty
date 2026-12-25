@@ -5,6 +5,7 @@ export interface MergeData {
   workouts: Workout[];
   templates: Template[];
   pinnedNotes: Record<string, string>;
+  favouriteExercises: string[];
 }
 
 export interface Merge {
@@ -32,7 +33,7 @@ function moved<Document extends { exercises: { exerciseId: string }[] }>(
   };
 }
 
-/** A pinned note of the target wins; without one it inherits the other. */
+/** A pinned note of the target wins; without one it inherits the other. A favourite stays one. */
 export function mergeExercises(data: MergeData, from: string, into: string): Merge {
   const workouts = data.workouts.filter((workout) => usesExercise(workout, from));
   const templates = data.templates.filter((template) => usesExercise(template, from));
@@ -40,12 +41,17 @@ export function mergeExercises(data: MergeData, from: string, into: string): Mer
   if (note && !pinnedNotes[into]) {
     pinnedNotes[into] = note;
   }
+  const { favouriteExercises } = data;
+  const moving = favouriteExercises.includes(from);
   return {
-    before: { workouts, templates, pinnedNotes: data.pinnedNotes },
+    before: { workouts, templates, pinnedNotes: data.pinnedNotes, favouriteExercises },
     after: {
       workouts: workouts.map((workout) => moved(workout, from, into)),
       templates: templates.map((template) => moved(template, from, into)),
       pinnedNotes,
+      favouriteExercises: moving
+        ? [...new Set(favouriteExercises.map((id) => (id === from ? into : id)))]
+        : favouriteExercises,
     },
   };
 }

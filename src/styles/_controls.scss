@@ -231,3 +231,30 @@ textarea.textInput {
     text-align: left;
   }
 }
+
+.exerciseMarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .button {
+    flex: 1 1 140px;
+
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  [aria-pressed="true"] .icon {
+    fill: currentColor;
+  }
+}
+
+.row .row__text .icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  fill: currentColor;
+  color: var(--orange);
+}

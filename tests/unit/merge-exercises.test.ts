@@ -4,7 +4,11 @@ import { toTemplate } from "../../src/core/workout";
 import { bench, entry, set, workout } from "./data";
 
 const workouts = [workout("a", 1, [entry("old", [set()]), entry("row", [])]), workout("b", 2, [entry("row", [])])];
-const data = { workouts, templates: [toTemplate(workouts[0]!, "t"), toTemplate(workouts[1]!, "u")] };
+const data = {
+  favouriteExercises: [] as string[],
+  workouts,
+  templates: [toTemplate(workouts[0]!, "t"), toTemplate(workouts[1]!, "u")],
+};
 
 describe("merging exercises", () => {
   it("needs two exercises that record the same values", () => {
@@ -21,6 +25,11 @@ describe("merging exercises", () => {
     expect(before.workouts).toEqual([workouts[0]]);
     expect(before.pinnedNotes).toEqual({ old: "Seat 4" });
     expect(usesExercise(after.workouts[0]!, "old")).toBe(false);
+  });
+
+  it("passes a favourite on", () => {
+    const merged = mergeExercises({ ...data, pinnedNotes: {}, favouriteExercises: ["old", "bench"] }, "old", "bench");
+    expect(merged.after.favouriteExercises).toEqual(["bench"]);
   });
 
   it("keeps the note of the target", () => {

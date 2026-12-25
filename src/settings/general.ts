@@ -4,6 +4,9 @@ const OFF = { en: "Off", de: "Aus" };
 
 const time = (stored: unknown) => (stored === null || typeof stored === "number" ? stored : undefined);
 
+const parseIds = (stored: unknown) =>
+  Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : undefined;
+
 export const PINNED_NOTE_LENGTH = 300;
 
 /** Notes by exercise id; empty and unusable ones are dropped. */
@@ -41,6 +44,8 @@ export const general = defineSection(
       ...count({ en: "Backup reminder after days", de: "Ans Backup erinnern nach Tagen" }, OFF),
       initial: 30,
     },
+    favouriteExercises: hidden<string[]>([], parseIds),
+    hiddenExercises: hidden<string[]>([], parseIds),
     lastBackupAt: hidden<number | null>(null, time),
     backupPostponedAt: hidden<number | null>(null, time),
   },

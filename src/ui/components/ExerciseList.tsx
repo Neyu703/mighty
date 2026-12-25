@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
 import { alternativesTo } from "../../core/alternatives";
+import { listedExercises } from "../../core/favourites";
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -31,21 +32,29 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState<Muscle | "">("");
   const [equipment, setEquipment] = useState<Equipment | "">("");
+  const [withHidden, setWithHidden] = useState(false);
+  const favouriteIds = useAppSelector((state) => state.settings.favouriteExercises);
+  const hiddenIds = useAppSelector((state) => state.settings.hiddenExercises);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = exercises.filter(
+  const matching = exercises.filter(
     (exercise) =>
       words.every((word) => exercise.name.toLowerCase().includes(word)) &&
       (muscle === "" || exercise.primary.includes(muscle) || exercise.secondary.includes(muscle)) &&
       (equipment === "" || exercise.equipment === equipment),
   );
+  // Searching finds hidden ones too, so nothing is ever out of reach
+  const listed = listedExercises(matching, favouriteIds, hiddenIds, withHidden || words.length > 0);
+  const found = [...listed.favourites, ...listed.others];
   const unfiltered = words.length === 0 && muscle === "" && equipment === "";
-  const similar = unfiltered && similarTo ? alternativesTo(similarTo, exercises, recent) : [];
+  const similar = unfiltered && similarTo ? alternativesTo(similarTo, found, recent) : [];
+  const starred = unfiltered && !similarTo ? listed.favourites : [];
   const latest =
     unfiltered && !similarTo
-      ? recent.flatMap((id) => found.filter((exercise) => exercise.id === id)).slice(0, FREQUENT)
+      ? recent.flatMap((id) => listed.others.filter((exercise) => exercise.id === id)).slice(0, FREQUENT)
       : [];
-  const top = similar.length > 0 ? similar : latest;
+  const main = starred.length > 0 ? listed.others : found;
+  const hiddenCount = matching.filter((exercise) => hiddenIds.includes(exercise.id)).length;
   const exactName = found.some((exercise) => exercise.name.toLowerCase() === query.trim().toLowerCase());
 
   const rows = (list: Exercise[]) => (
@@ -59,9 +68,16 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
             onClick={() => onPick(exercise)}
           >
             <span className="row__text">
-              <span>{exercise.name}</span>
+              <span>
+                {exercise.name}
+                {favouriteIds.includes(exercise.id) && <Icon name="star" />}
+              </span>
               <small>
-                {[...exercise.primary.map((item) => m.muscles[item]), m.equipment[exercise.equipment]].join(" · ")}
+                {[
+                  ...exercise.primary.map((item) => m.muscles[item]),
+                  m.equipment[exercise.equipment],
+                  ...(hiddenIds.includes(exercise.id) ? [m.exercises.hiddenMark] : []),
+                ].join(" · ")}
               </small>
             </span>
             <Icon name={selected ? (selected.includes(exercise.id) ? "check" : "plus") : "chevron"} />
@@ -105,14 +121,25 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
           />
         </div>
       </div>
-      {top.length > 0 && (
+      {starred.length > 0 && (
         <>
-          <h3 className="listTitle">{similar.length > 0 ? m.exercises.similar : m.exercises.recent}</h3>
-          {rows(top)}
-          <h3 className="listTitle">{m.exercises.all}</h3>
+          <h3 className="listTitle">{m.exercises.favourites}</h3>
+          {rows(starred)}
         </>
       )}
-      {found.length > 0 ? rows(found) : <p className="empty">{m.exercises.noMatch}</p>}
+      {similar.length + latest.length > 0 && (
+        <>
+          <h3 className="listTitle">{similar.length > 0 ? m.exercises.similar : m.exercises.recent}</h3>
+          {rows(similar.length > 0 ? similar : latest)}
+        </>
+      )}
+      {(starred.length > 0 || similar.length + latest.length > 0) && <h3 className="listTitle">{m.exercises.all}</h3>}
+      {found.length > 0 ? rows(main) : <p className="empty">{m.exercises.noMatch}</p>}
+      {words.length === 0 && hiddenCount > 0 && (
+        <button type="button" className="button button--quiet" onClick={() => setWithHidden(!withHidden)}>
+          {withHidden ? m.exercises.leaveOutHidden : m.exercises.showHidden(hiddenCount)}
+        </button>
+      )}
       {!exactName && (
         <button
           type="button"

@@ -6,6 +6,7 @@ import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { MuscleModel } from "../components/MuscleModel";
+import { ExerciseMarks } from "../components/ExerciseMarks";
 import { MergeExercise } from "../components/MergeExercise";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
@@ -68,6 +69,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
           ) : (
             <p className="empty">{m.exercises.noMuscles}</p>
           )}
+          <ExerciseMarks exerciseId={exercise.id} />
           {own && <MergeExercise key={exercise.id} exercise={exercise} />}
         </>
       )}

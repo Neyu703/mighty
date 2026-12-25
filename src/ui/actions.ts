@@ -99,7 +99,12 @@ export const toggleSet =
 const applyMerge = (data: MergeData) => (dispatch: AppDispatch) => {
   dispatch(historySlice.actions.saved(data.workouts));
   dispatch(templatesSlice.actions.saved(data.templates));
-  dispatch(settingsSlice.actions.settingsChanged({ pinnedNotes: data.pinnedNotes }));
+  dispatch(
+    settingsSlice.actions.settingsChanged({
+      pinnedNotes: data.pinnedNotes,
+      favouriteExercises: data.favouriteExercises,
+    }),
+  );
 };
 
 /** Replaces an own exercise by another one everywhere and offers to undo that. */
@@ -110,6 +115,7 @@ export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppD
       workouts: Object.values(state.history),
       templates: Object.values(state.templates),
       pinnedNotes: state.settings.pinnedNotes,
+      favouriteExercises: state.settings.favouriteExercises,
     },
     from.id,
     into.id,

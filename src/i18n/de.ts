@@ -182,6 +182,13 @@ export const de: Messages = {
     showMore: "Mehr anzeigen",
   },
   exercises: {
+    favourites: "Favoriten",
+    favourite: "Favorit",
+    hide: "In Listen ausblenden",
+    unhide: "Wieder anzeigen",
+    hiddenMark: "ausgeblendet",
+    showHidden: (count) => `${count} ausgeblendete zeigen`,
+    leaveOutHidden: "Ausgeblendete weglassen",
     title: "Übungen",
     searchPlaceholder: "Übungen suchen",
     create: "Neue Übung",

@@ -91,6 +91,8 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
     ...restored,
     customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ? restored.customThemes : []),
     gyms: merge(current.settings.gyms, incoming.settings.gyms ? restored.gyms : []),
+    favouriteExercises: [...new Set([...current.settings.favouriteExercises, ...restored.favouriteExercises])],
+    hiddenExercises: [...new Set([...current.settings.hiddenExercises, ...restored.hiddenExercises])],
     pinnedNotes: { ...current.settings.pinnedNotes, ...(incoming.settings.pinnedNotes ? restored.pinnedNotes : {}) },
   };
   return {
