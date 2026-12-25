@@ -180,6 +180,8 @@ export const en = {
     noneStuck: "Nothing is stuck. Lifts show up here after four sessions in eight weeks without progress.",
     bestOn: (day: string) => `Best on ${day}`,
     perMonth: (change: string) => `${change} / month`,
+    weeks: (count: number) => `${count} weeks`,
+    target: (low: number, high: number) => `Shaded: ${low} to ${high} sets a week.`,
     perWeek: "Per week",
     muscleSets: "Sets per muscle per week",
     muscleHint: "Warm-ups not counted. Assisting muscles count half.",

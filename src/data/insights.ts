@@ -67,3 +67,8 @@ export const DAYS_PER_MONTH = 30.44;
 /** A lift counts as stuck when these many sessions in the window show no rising estimate. */
 export const STUCK_WINDOW_DAYS = 56;
 export const STUCK_MIN_SESSIONS = 4;
+
+/** Time spans of the weekly sets of one muscle. */
+export const MUSCLE_WEEKS = [12, 26, 52] as const;
+/** Recommended working sets per muscle and week. */
+export const WEEKLY_SET_TARGET: [number, number] = [10, 20];

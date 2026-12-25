@@ -19,6 +19,8 @@ interface TrendChartProps {
   format: (value: number) => string;
   /** Fitted value per point, drawn as a dashed line. */
   trend?: number[];
+  /** Target range shaded behind the data. */
+  target?: [number, number];
 }
 
 const HEIGHT = 180;
@@ -28,13 +30,15 @@ const PAD = 8;
 const MAX_BAR = 24;
 
 /** A single series with tap or drag read-out. */
-export function TrendChart({ data, kind, title, format, trend }: TrendChartProps) {
+export function TrendChart({ data, kind, title, format, trend, target }: TrendChartProps) {
   const [measure, width] = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
   const last = data.length - 1;
   const selected = picked !== null && picked <= last ? picked : last;
   const current = data[selected];
-  const scale = niceScale([...data.map((datum) => datum.value), ...(trend ?? [])], { zero: kind === "bar" });
+  const scale = niceScale([...data.map((datum) => datum.value), ...(trend ?? []), ...(target ?? [])], {
+    zero: kind === "bar",
+  });
   const axis = Math.max(...scale.ticks.map((tick) => format(tick).length)) * CHAR_PX + PAD;
   const inner = Math.max(0, width - axis - PAD);
   const band = inner / Math.max(1, data.length);
@@ -81,6 +85,9 @@ export function TrendChart({ data, kind, title, format, trend }: TrendChartProps
           onPointerMove={(event) => (event.pointerType === "mouse" || event.buttons > 0) && point(event)}
           onKeyDown={step}
         >
+          {target && (
+            <rect className="chart__band" x={0} width={inner} y={y(target[1])} height={y(target[0]) - y(target[1])} />
+          )}
           {scale.ticks.map((tick) => (
             <g key={tick} className="chart__tick">
               <line x1={0} x2={inner} y1={y(tick)} y2={y(tick)} />

@@ -188,6 +188,8 @@ export const de: Messages = {
     noneStuck: "Nichts stagniert. Hier landen Übungen mit vier Einheiten in acht Wochen ohne Fortschritt.",
     bestOn: (day: string) => `Bestwert am ${day}`,
     perMonth: (change: string) => `${change} / Monat`,
+    weeks: (count: number) => `${count} Wochen`,
+    target: (low: number, high: number) => `Markiert: ${low} bis ${high} Sätze pro Woche.`,
     perWeek: "Pro Woche",
     muscleSets: "Sätze je Muskel pro Woche",
     muscleHint: "Ohne Aufwärmsätze. Mithelfende Muskeln zählen halb.",

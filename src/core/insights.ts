@@ -162,6 +162,21 @@ export interface MuscleSets {
   sets: number;
 }
 
+/** Working sets of one muscle in each of the last `count` calendar weeks, assisting work counted in part. */
+export function muscleWeeksOf(
+  workouts: Workout[],
+  usageOf: (exerciseId: string) => MuscleUsage | undefined,
+  muscle: Muscle,
+  count: number,
+  now: number,
+): Point[] {
+  return Array.from({ length: count }, (_, index) => {
+    const time = mondayOf(now, count - 1 - index);
+    const inWeek = workouts.filter((workout) => mondayOf(workout.startedAt, 0) === time);
+    return { time, value: muscleSetsOf(inWeek, usageOf, time).find((item) => item.muscle === muscle)?.sets ?? 0 };
+  });
+}
+
 /** Working sets per muscle since a moment, most trained first. */
 export function muscleSetsOf(
   workouts: Workout[],

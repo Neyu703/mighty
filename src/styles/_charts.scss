@@ -79,6 +79,10 @@
     animation: draw-line 600ms var(--ease);
   }
 
+  &__band {
+    fill: var(--green-wash);
+  }
+
   &__trend {
     fill: none;
     stroke: var(--orange);
@@ -125,11 +129,39 @@
   padding: 0;
   list-style: none;
 
-  li {
+  &__item {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 4px 12px;
+    width: 100%;
     font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  button.ranked__item {
+    min-height: 44px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--fill);
+      }
+    }
   }
 
   strong {

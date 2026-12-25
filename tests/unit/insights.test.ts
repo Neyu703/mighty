@@ -5,6 +5,7 @@ import {
   fitTrend,
   heatOf,
   muscleSetsOf,
+  muscleWeeksOf,
   repRecordsOf,
   seriesOf,
   stuckLiftsOf,
@@ -201,5 +202,13 @@ describe("totals over all time", () => {
   it("adds up training time, ignoring running workouts", () => {
     const running = { ...workout("b", NOW, []), endedAt: null };
     expect(weeksOf([workout("a", NOW, []), running], () => "reps", 1, NOW)[0]?.seconds).toBe(60);
+  });
+});
+
+describe("weekly sets of a muscle", () => {
+  it("counts every week, assisting work half and empty weeks as zero", () => {
+    const usage = (id: string) => (id === "bench" ? bench : undefined);
+    expect(muscleWeeksOf(history, usage, "triceps", 3, NOW).map((week) => week.value)).toEqual([0, 0, 1.5]);
+    expect(muscleWeeksOf(history, usage, "calves", 1, NOW)[0]?.value).toBe(0);
   });
 });
