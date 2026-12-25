@@ -3,7 +3,8 @@ name: Tidy GitHub texts
 # The cloud's GitHub access appends a footer to issue, pull request and comment texts on every save.
 # This removes it again. Edits made with GITHUB_TOKEN start no new run, so this cannot loop.
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it in public repositories. Own branches get a write token this way too.
+  pull_request:
     types: [opened, edited, reopened, closed]
   issues:
     types: [opened, edited, reopened, closed]
