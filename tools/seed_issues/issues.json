@@ -1,245 +1,40 @@
 [
  {
-  "key": "bar",
-  "title": "feat: running workout as a bar above the tabs",
-  "body": "## Benefit\nThe running workout and its rest timer stay visible on every tab.\n\n## Scope\nA bar above the tab bar with workout name, elapsed time and rest countdown; tap or swipe up opens the workout.\n\n## Done when\nVisible on all tabs while a workout runs, safe areas respected, opens by tap and swipe.\n\n## Modules\nsrc/ui/App.tsx, src/ui/components/RestBar.tsx, src/styles\n",
-  "labels": [
-   "area:workout",
-   "priority:P1",
-   "effort:M",
-   "in progress"
-  ]
- },
- {
-  "key": "folders",
-  "title": "feat: template cards with folders",
-  "body": "## Benefit\nFinding and starting a routine takes one tap.\n\n## Scope\nCards listing the exercises and the days since last use, a menu per card, folders, empty workout with one tap.\n\n## Done when\nFolders can be created, renamed and removed; templates can be moved; folders survive backup and restore.\n\n## Modules\nsrc/ui/screens/Start.tsx, src/core/types.ts, src/core/backup.ts, src/db\n",
-  "labels": [
-   "area:templates",
-   "priority:P1",
-   "effort:M",
-   "in progress"
-  ]
- },
- {
-  "key": "native",
-  "title": "feat: native feel in the installed app",
-  "body": "## Benefit\nThe installed web app behaves like a phone app.\n\n## Scope\nSheets follow the finger, swipe back from the edge, no text selection or zoom on taps, safe areas, scroll position kept per tab, tapping the active tab scrolls to the top.\n\n## Done when\nAll points work in the installed app on an iPhone and in Chromium at phone size.\n\n## Modules\nsrc/ui/App.tsx, src/shared/ui/Sheet.tsx, src/styles\n",
+  "key": "iphone",
+  "title": "test: check the installed app on a real iPhone",
   "labels": [
    "area:platform",
    "priority:P1",
-   "effort:M",
-   "in progress"
-  ]
- },
- {
-  "key": "plates",
-  "title": "feat: plate calculator",
-  "body": "## Benefit\nShows which plates go on each side and only suggests loadable weights.\n\n## Scope\nAlready built in the open pull request from feat/plate-calculator; rebase and merge it by fast-forward.\n\n## Done when\nMerged into develop with green CI and deployed.\n\n## Modules\nsrc/core/plates.ts, src/features/plates, src/settings/plates.ts\n",
-  "labels": [
-   "area:workout",
-   "priority:P1",
-   "effort:S",
-   "in progress"
-  ]
- },
- {
-  "key": "warmup",
-  "title": "feat: warm-up set calculator",
-  "body": "## Benefit\nRamp-up sets for a heavy lift are added with one tap.\n\n## Scope\nFrom the working weight, generate warm-up sets rounded to loadable weights; steps (percentages and reps) are plain data and configurable in the settings.\n\n## Done when\nSets are inserted with type warm-up, do not count towards records or volume, 100 % unit coverage.\n\n## Modules\nsrc/core, src/data, src/settings, src/ui/components/ExerciseCard.tsx\n\n## Depends on\n- {{plates}}\n",
-  "labels": [
-   "area:workout",
-   "priority:P1",
    "effort:S"
-  ]
+  ],
+  "body": "## Benefit\nSo far the app was checked in Chromium at phone size only; Safari behaves differently.\n\n## Scope\n- [ ] Install to the home screen and take an update\n- [ ] Safe areas, swipe and drag gestures, number pad\n- [ ] Rest sound with the silent switch on, with music playing\n- [ ] Screen stays on during a workout\n- [ ] Offline start\n- [ ] Import, backup and restore through the Files app\n- [ ] 3D figure and heat map\n\n## Done when\nEvery point is ticked or has its own bug issue.\n"
  },
  {
-  "key": "summary",
-  "title": "feat: summary after a workout with new records",
-  "body": "## Benefit\nProgress is visible the moment a workout ends.\n\n## Scope\nA screen after finishing: duration, sets, volume, new records and the change against the previous session of the same exercises.\n\n## Done when\nRecords shown match the records tab; works with no previous session.\n\n## Modules\nsrc/core/stats.ts, src/core/insights.ts, src/ui/screens\n",
-  "labels": [
-   "area:insights",
-   "priority:P1",
-   "effort:S"
-  ]
- },
- {
-  "key": "theme",
-  "title": "feat: theme file carries the whole look",
-  "body": "## Benefit\nA shared theme restores the look completely, not only the colours.\n\n## Scope\nInclude font, corners, spacing and animation settings in the exported theme file; older files still import.\n\n## Done when\nExport then import reproduces every appearance setting; invalid values fall back to defaults.\n\n## Modules\nsrc/core/theme.ts, src/settings/appearance.ts, src/ui/screens/ThemeEditor.tsx\n",
-  "labels": [
-   "area:settings",
-   "priority:P2",
-   "effort:S"
-  ]
- },
- {
-  "key": "lib",
-  "title": "refactor: use shared building blocks from react-lib",
-  "body": "## Benefit\nLess code to maintain in this repository.\n\n## Scope\nAdd the library pinned to an exact version, give CI and deploy read access through the MIGHTY_LIBS secret, replace one local widget first.\n\n## Done when\nCI, deploy and the update test are green; the bundle only contains what is used; the README says how to install without access.\n\n## Modules\npackage.json, .github/workflows/ci.yml, src/shared\n",
+  "key": "fitbod",
+  "title": "test: verify the Fitbod import with a real export",
   "labels": [
    "area:platform",
-   "priority:P2",
-   "effort:M",
-   "in progress"
-  ]
- },
- {
-  "key": "rir",
-  "title": "feat: log reps in reserve as an alternative to RPE",
-  "body": "## Benefit\nLifters who think in reps left can log that directly.\n\n## Scope\nA setting switches the effort input between RPE and RIR; stored values stay comparable; suggestions keep working.\n\n## Done when\nSwitching the setting converts the display only; imports and exports are unchanged.\n\n## Modules\nsrc/data/measurements.ts, src/settings/training.ts, src/core/suggest\n",
-  "labels": [
-   "area:workout",
-   "priority:P2",
-   "effort:S"
-  ]
- },
- {
-  "key": "heatmap",
-  "title": "feat: muscle heat map on the 3D figure",
-  "body": "## Benefit\nNeglected muscles are visible at a glance.\n\n## Scope\nColour the figure by sets per muscle over a selectable time span.\n\n## Done when\nMatches the numbers of the sets-per-muscle chart; has a fallback without 3D.\n\n## Modules\nsrc/core/insights.ts, src/ui/components/MuscleModel.tsx, src/ui/screens/TrainingStats.tsx\n",
-  "labels": [
-   "area:insights",
-   "priority:P2",
-   "effort:M"
-  ]
- },
- {
-  "key": "bodyweight",
-  "title": "feat: log body weight",
-  "body": "## Benefit\nBody weight over time, and correct volume for body-weight exercises.\n\n## Scope\nEntry, history, chart; stored on the device and part of the backup; optionally counted into volume.\n\n## Done when\nSurvives backup and restore; old backups still import.\n\n## Modules\nsrc/core/types.ts, src/db, src/core/backup.ts, src/core/stats.ts\n",
-  "labels": [
-   "area:body",
-   "priority:P2",
-   "effort:M"
-  ]
- },
- {
-  "key": "measure",
-  "title": "feat: body measurements",
-  "body": "## Benefit\nTrack circumferences and body fat next to body weight.\n\n## Scope\nA data-driven list of measurements with entry and chart each.\n\n## Done when\nAdding a measurement is one line of data; included in the backup.\n\n## Modules\nsrc/data, src/ui/screens, src/ui/charts\n\n## Depends on\n- {{bodyweight}}\n",
-  "labels": [
-   "area:body",
-   "priority:P2",
-   "effort:S"
-  ]
- },
- {
-  "key": "gym",
-  "title": "feat: gym profiles with available equipment",
-  "body": "## Benefit\nSuggestions fit the gym you are in.\n\n## Scope\nSeveral profiles with bars, plates, dumbbell steps and machine steps; switch from the workout screen.\n\n## Done when\nSuggestions and the plate calculator only propose weights the active profile can load.\n\n## Modules\nsrc/core/plates.ts, src/core/suggest/load.ts, src/settings\n\n## Depends on\n- {{plates}}\n",
-  "labels": [
-   "area:settings",
-   "priority:P2",
-   "effort:M"
-  ]
- },
- {
-  "key": "calendar",
-  "title": "feat: training calendar",
-  "body": "## Benefit\nSee on which days you trained.\n\n## Scope\nMonth view in History, tap a day to open its workouts.\n\n## Done when\nWeeks start on Monday, works across clock changes and on small screens.\n\n## Modules\nsrc/ui/screens/History.tsx, src/core/insights.ts\n",
-  "labels": [
-   "area:insights",
-   "priority:P2",
-   "effort:S"
-  ]
- },
- {
-  "key": "goals",
-  "title": "feat: weekly goal and streak",
-  "body": "## Benefit\nA reason to keep showing up.\n\n## Scope\nA weekly workout goal and the number of weeks in a row it was met.\n\n## Done when\nGoal is a setting; the streak is derived from the history only.\n\n## Modules\nsrc/core/insights.ts, src/settings\n\n## Depends on\n- {{calendar}}\n",
-  "labels": [
-   "area:insights",
    "priority:P3",
    "effort:S"
-  ]
+  ],
+  "body": "## Benefit\nThe Fitbod adapter was built from the documented columns only.\n\n## Scope\nRun a real export through the import preview and fix what differs. Do not commit the file.\n\n## Done when\nA real export imports completely, or the differences have their own issues.\n"
  },
  {
-  "key": "partials",
-  "title": "feat: log partial reps and myo-reps",
-  "body": "## Benefit\nAdvanced set styles are recorded instead of hidden in notes.\n\n## Scope\nExtra set types or fields for partial reps and myo-rep clusters.\n\n## Done when\nShown in history, kept in the backup, defined effect on records.\n\n## Modules\nsrc/data/measurements.ts, src/core/workout.ts\n",
+  "key": "health",
+  "title": "feat: send finished workouts to Apple Health through a Shortcut",
   "labels": [
-   "area:workout",
-   "priority:P3",
-   "effort:S"
-  ]
- },
- {
-  "key": "deload",
-  "title": "feat: planned deload weeks",
-  "body": "## Benefit\nRecovery weeks are planned instead of forced by a plateau.\n\n## Scope\nSuggest a deload after a configurable number of weeks; never applied without confirmation.\n\n## Done when\nSuggestions in a deload week are lighter and say why.\n\n## Modules\nsrc/core/suggest/rules, src/data/progression.ts, src/settings/suggestions.ts\n",
-  "labels": [
-   "area:planning",
+   "area:platform",
    "priority:P3",
    "effort:M"
-  ]
+  ],
+  "body": "## Benefit\nWorkouts show up in Apple Health although a web app has no direct access.\n\n## Scope\nFirst find out whether a Shortcut can take the data from the installed app. Then offer it after finishing, off by default.\n\n## Done when\nA workout arrives in Apple Health on an iPhone, or the issue is closed with the reason it cannot.\n"
  },
  {
-  "key": "programs",
-  "title": "feat: programmes made of scheduled templates",
-  "body": "## Benefit\nFollow a plan over several weeks and always know what is next.\n\n## Scope\nA programme is data: days, templates and progression per week; the start screen shows the next session.\n\n## Done when\nA programme can be created, started, paused and finished; it is part of the backup.\n\n## Modules\nsrc/core, src/data, src/db, src/ui/screens/Start.tsx\n\n## Depends on\n- {{folders}}\n",
-  "labels": [
-   "area:planning",
-   "priority:P3",
-   "effort:L"
-  ]
- },
- {
-  "key": "builtin",
-  "title": "feat: a few built-in programmes",
-  "body": "## Benefit\nStart with a sensible plan without building one.\n\n## Scope\nA small set of own programmes written as data files; no copied third-party programmes.\n\n## Done when\nEach can be copied and edited.\n\n## Modules\nsrc/data\n\n## Depends on\n- {{programs}}\n",
-  "labels": [
-   "area:planning",
-   "priority:P3",
-   "effort:M"
-  ]
- },
- {
-  "key": "instructions",
-  "title": "feat: instructions for built-in exercises",
-  "body": "## Benefit\nLook up how an exercise is done.\n\n## Scope\nShort own or public-domain texts in English and German, shown on the exercise screen.\n\n## Done when\nSource and licence documented; missing texts hide the section.\n\n## Modules\ntools/build_exercises.py, src/data, src/ui/screens/ExerciseDetail.tsx\n",
-  "labels": [
-   "area:workout",
-   "priority:P3",
-   "effort:M"
-  ]
- },
- {
-  "key": "generator",
-  "title": "feat: generate a plan from goal and equipment",
-  "body": "## Benefit\nA first plan from a few questions, computed on the device.\n\n## Scope\nRules as data: goal, days per week, equipment, sets per muscle.\n\n## Done when\nGenerated plans only use available equipment and can be edited like any programme.\n\n## Modules\nsrc/core, src/data\n\n## Depends on\n- {{programs}}\n- {{gym}}\n",
-  "labels": [
-   "area:planning",
-   "priority:P3",
-   "effort:L"
-  ]
- },
- {
-  "key": "score",
-  "title": "feat: strength levels per lift",
-  "body": "## Benefit\nSee where a lift stands.\n\n## Scope\nLevels relative to body weight. First find a data source whose licence allows publishing.\n\n## Done when\nSource documented, or the issue is closed with the reason.\n\n## Modules\nsrc/core, src/data\n\n## Depends on\n- {{bodyweight}}\n",
-  "labels": [
-   "area:insights",
-   "priority:P3",
-   "effort:M"
-  ]
- },
- {
-  "key": "photos",
-  "title": "feat: progress photos",
-  "body": "## Benefit\nCompare how you look over time.\n\n## Scope\nPhotos stored on the device only, side-by-side comparison, separate export.\n\n## Done when\nStorage use is shown; photos never leave the device.\n\n## Modules\nsrc/db, src/ui/screens\n\n## Depends on\n- {{bodyweight}}\n",
-  "labels": [
-   "area:body",
-   "priority:P3",
-   "effort:M"
-  ]
- },
- {
-  "key": "later",
-  "title": "later: things a web app cannot do or that need a server",
-  "body": "Collected ideas that a web app cannot do, or that need a server. **Not to be worked on for now.**\n\nNot possible as a web app\n- Watch app\n- Home screen widgets\n- Live activities and Dynamic Island\n- Direct Apple Health access\n\nNeeds a server\n- Rest timer alarm while the phone is locked (web push)\n- Sync between devices\n- Social features: feed, friends, leaderboards\n- Coaching by people\n\nPaused\n- Animated exercise figures\n",
+  "key": "later2",
+  "title": "later: Android package and connections to other services",
   "labels": [
    "later"
-  ]
+  ],
+  "body": "More ideas that need extra work outside the web app. **Not to be worked on for now.** See also #34.\n\n- Android package (APK) that wraps the web app\n- Alternative app icons (a web app cannot change its icon after installing)\n- Heart rate from a watch or strap\n- Sync to Strava and similar services\n- An interface for AI assistants\n"
  }
 ]
