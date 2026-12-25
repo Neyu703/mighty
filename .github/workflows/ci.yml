@@ -23,7 +23,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: tools/check_commits.sh "$BASE..$HEAD"
       - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           # no pnpm cache: caches of a public repository are readable by pull requests, react-lib is private
