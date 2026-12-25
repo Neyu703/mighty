@@ -26,7 +26,7 @@ export function inferMeasurement(
 export interface ImportPlan {
   /** Workouts not stored yet. */
   added: Workout[];
-  /** Stored workouts that gain notes from the file. */
+  /** Stored workouts that gain notes or rest times from the file. */
   completed: Workout[];
   /** Workouts already stored with nothing new. */
   unchanged: number;
@@ -37,7 +37,8 @@ export interface ImportPlan {
   unreadable: number;
 }
 
-const workoutKey = (startedAt: number, name: string): string => `${startedAt}|${name}`;
+/** Minute precision, because some formats drop the seconds. */
+const workoutKey = (startedAt: number, name: string): string => `${Math.floor(startedAt / 60_000)}|${name}`;
 
 function toSetEntry(raw: RawSet, measurement: Measurement, unit: WeightUnit): SetEntry {
   const positive = (value: number): number | null => (value > 0 ? value : null);
@@ -70,22 +71,47 @@ function groupBy<Item>(items: Item[], keyOf: (item: Item) => string): Map<string
   return groups;
 }
 
-/** Fills empty notes of a stored workout from the imported one; returns null when nothing changes. */
-function completeNotes(stored: Workout, incoming: Workout): Workout | null {
+/** Splits into runs of neighbours, so an exercise done twice in a workout stays two blocks. */
+function runsBy<Item>(items: Item[], keyOf: (item: Item) => string): Item[][] {
+  const runs: Item[][] = [];
+  for (const item of items) {
+    const run = runs.at(-1);
+    if (run && keyOf(run[0]!) === keyOf(item)) {
+      run.push(item);
+    } else {
+      runs.push([item]);
+    }
+  }
+  return runs;
+}
+
+/** Keys every entry by exercise and how often that exercise came before it. */
+function byOccurrence(entries: WorkoutExercise[]): [string, WorkoutExercise][] {
+  const seen = new Map<string, number>();
+  return entries.map((entry) => {
+    const count = seen.get(entry.exerciseId) ?? 0;
+    seen.set(entry.exerciseId, count + 1);
+    return [`${entry.exerciseId}|${count}`, entry];
+  });
+}
+
+/** Fills empty notes and rest times of a stored workout; returns null when nothing changes. */
+function completeDetails(stored: Workout, incoming: Workout): Workout | null {
   let changed = false;
-  const fill = (current: string, next: string): string => {
-    if (current !== "" || next === "") {
+  const fill = <Value extends string | number | null>(current: Value, next: Value): Value => {
+    if (current || !next) {
       return current;
     }
     changed = true;
     return next;
   };
-  const incomingEntries = new Map(incoming.exercises.map((entry) => [entry.exerciseId, entry]));
-  const exercises = stored.exercises.map((entry) => {
-    const match = incomingEntries.get(entry.exerciseId);
+  const incomingEntries = new Map(byOccurrence(incoming.exercises));
+  const exercises = byOccurrence(stored.exercises).map(([key, entry]) => {
+    const match = incomingEntries.get(key);
     return {
       ...entry,
       notes: fill(entry.notes, match?.notes ?? ""),
+      restSeconds: fill(entry.restSeconds, match?.restSeconds ?? null),
       sets: entry.sets.map((set, index) => ({ ...set, notes: fill(set.notes, match?.sets[index]?.notes ?? "") })),
     };
   });
@@ -141,8 +167,8 @@ export function planImport(
       continue;
     }
     const supersets = new Map<string, string>();
-    const entries = [...groupBy(sets, (set) => set.exercise.toLowerCase())].map(([key, own]): WorkoutExercise => {
-      const exercise = byName.get(key)!;
+    const entries = runsBy(sets, (set) => set.exercise.toLowerCase()).map((own): WorkoutExercise => {
+      const exercise = byName.get(own[0]!.exercise.toLowerCase())!;
       const superset = own[0]!.superset;
       if (superset !== "" && !supersets.has(superset)) {
         supersets.set(superset, newId());
@@ -152,7 +178,7 @@ export function planImport(
         exerciseId: exercise.id,
         notes: own.find((set) => set.exerciseNotes !== "")?.exerciseNotes ?? "",
         supersetId: supersets.get(superset) ?? null,
-        restSeconds: null,
+        restSeconds: own.find((set) => set.rest)?.rest ?? null,
         sets: own.map((raw) => toSetEntry(raw, exercise.measurement, unit)),
       };
     });
@@ -165,7 +191,7 @@ export function planImport(
       exercises: entries,
     };
     const match = stored.get(workoutKey(workout.startedAt, workout.name));
-    const completed = match && completeNotes(match, workout);
+    const completed = match && completeDetails(match, workout);
     if (!match) {
       plan.added.push(workout);
     } else if (completed) {
@@ -174,5 +200,10 @@ export function planImport(
       plan.unchanged++;
     }
   }
+  // An exercise is only created when a workout that gets stored uses it
+  const used = new Set(
+    [...plan.added, ...plan.completed].flatMap((workout) => workout.exercises.map((entry) => entry.exerciseId)),
+  );
+  plan.exercises = exercises.filter((exercise) => used.has(exercise.id));
   return plan;
 }
