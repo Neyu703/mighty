@@ -21,7 +21,7 @@ Open the site in Chrome or Safari, then Share → Add to Home Screen. Use the in
 
 ## Development
 
-Some building blocks come from the private repository `react-lib`, so `pnpm install` needs read access to it (SSH key or token). CI reads it with the secret `MIGHTY_LIBS`; pull requests from forks do not get it and cannot build. The library is pinned to a commit, so after a history rewrite there the pin in `package.json` has to move to the new one.
+Some building blocks come from [react-lib](https://github.com/Neyu703/react-lib), pinned to a commit in `package.json`. After a history rewrite there the pin has to move to the new commit.
 
 ```sh
 pnpm install
