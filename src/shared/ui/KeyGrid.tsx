@@ -24,7 +24,13 @@ export function KeyGrid({ decimal, eraseLabel, onKey, extra }: KeyGridProps) {
       {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(key)}
       {decimal ? key(",") : (extra ?? <span />)}
       {key("0")}
-      <button type="button" className="keypad__key" aria-label={eraseLabel} onClick={() => onKey(ERASE)}>
+      <button
+        type="button"
+        className="keypad__key"
+        aria-label={eraseLabel}
+        title={eraseLabel}
+        onClick={() => onKey(ERASE)}
+      >
         <Icon name="erase" />
       </button>
     </>

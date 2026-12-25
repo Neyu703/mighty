@@ -260,6 +260,9 @@ export const de: Messages = {
     reps: "Wdh",
     distance: "km",
     seconds: "Zeit",
+    level: "Level",
+    incline: "Steigung %",
+    calories: "kcal",
   },
   rest: {
     label: "Pause",
@@ -298,6 +301,7 @@ export const de: Messages = {
   },
   exercises: {
     favourites: "Favoriten",
+    cardioFields: "Auch erfassen",
     perHand: "Gewicht pro Hand (Volumen zählt doppelt)",
     favourite: "Favorit",
     hide: "In Listen ausblenden",
@@ -514,6 +518,19 @@ export const de: Messages = {
     same: "wie letztes Mal",
     against: (difference) => `${difference} seit letztem Mal`,
   },
+  strength: {
+    title: "Kraftniveau",
+    above: (percent: number) => `Stärker als ${percent} %`,
+    top: (percent: number) => `Stärker als über ${percent} %`,
+    lowest: "Unter den schwächsten 1 %",
+    lifters: { male: "Männern", female: "Frauen" },
+    basis: (max: string, body: string, lifters: string) =>
+      `Geschätztes 1RM ${max}, verglichen mit ${lifters} bei ${body} Körpergewicht.`,
+    caveat: (source: string) =>
+      `Verglichen wird mit Wettkampfhebern ohne Ausrüstung (${source}), also strenger als der Schnitt im Gym.`,
+    needsSet: "Trag einen Arbeitssatz mit höchstens 10 Wdh ein, dann siehst du dein Niveau.",
+    needsWeight: "Trag unter Körper dein Gewicht ein, dann siehst du dein Niveau.",
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",
@@ -591,6 +608,7 @@ export const de: Messages = {
       setNotes: "Satznotizen",
       restTimes: "Pausenzeiten",
       setTypes: "Teil- und Myo-Reps",
+      cardioExtras: "Level, Steigung und Kalorien",
     },
     previewNew: (workouts, sets) =>
       `${workouts} ${workouts === 1 ? "neues Training" : "neue Trainings"} mit ${sets} ${sets === 1 ? "Satz" : "Sätzen"}`,

@@ -32,6 +32,7 @@ export function Calendar({ month, trained, selected, first, now, onMonth, onSele
           type="button"
           className="iconButton"
           aria-label={m.calendar.previous}
+          title={m.calendar.previous}
           disabled={month <= first}
           onClick={() => onMonth(monthStart(month, -1))}
         >
@@ -42,6 +43,7 @@ export function Calendar({ month, trained, selected, first, now, onMonth, onSele
           type="button"
           className="iconButton"
           aria-label={m.calendar.next}
+          title={m.calendar.next}
           disabled={month >= monthStart(now)}
           onClick={() => onMonth(monthStart(month, 1))}
         >

@@ -1,3 +1,4 @@
+import { CARDIO_FIELDS } from "../../data/measurements";
 import { parseCsv } from "../csv";
 import type { Workout } from "../types";
 import { fitbod } from "./fitbod";
@@ -47,6 +48,7 @@ export function lossesOf(workouts: Workout[], format: Format): Loss[] {
     setNotes: sets.some((set) => set.notes !== ""),
     restTimes: entries.some((entry) => Boolean(entry.restSeconds)) || sets.some((set) => Boolean(set.restSeconds)),
     setTypes: sets.some((set) => set.type === "partial" || set.type === "myo"),
+    cardioExtras: sets.some((set) => CARDIO_FIELDS.some((field) => typeof set[field] === "number")),
   };
   return (format.writer?.cannot ?? []).filter((loss) => present[loss]);
 }

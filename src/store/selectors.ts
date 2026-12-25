@@ -1,3 +1,4 @@
+import { MEASUREMENTS, type Measurement, type SetField } from "../data/measurements";
 import type { WeightUnit } from "../core/types";
 import type { Target } from "./slices";
 import { createSelector } from "@reduxjs/toolkit";
@@ -75,4 +76,14 @@ export const selectUnitOf = createSelector(
   (overrides, unit) =>
     (exerciseId: string | undefined): WeightUnit =>
       (exerciseId === undefined ? undefined : overrides[exerciseId]) ?? unit,
+);
+
+/** The inputs of one set: those of the measurement, then what is switched on for the exercise. */
+export const selectFieldsOf = createSelector(
+  (state: RootState) => state.settings.cardioFields,
+  (cardio) =>
+    (exerciseId: string, measurement: Measurement): SetField[] => [
+      ...MEASUREMENTS[measurement].fields,
+      ...(measurement === "distanceDuration" ? (cardio[exerciseId] ?? []) : []),
+    ],
 );

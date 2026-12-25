@@ -1,5 +1,9 @@
 /** A value that can be logged for one set. */
-export type SetField = "weight" | "reps" | "distance" | "seconds";
+/** What a machine display shows on top of distance and time; only logged where switched on. */
+export const CARDIO_FIELDS = ["level", "incline", "calories"] as const;
+export type CardioField = (typeof CARDIO_FIELDS)[number];
+
+export type SetField = "weight" | "reps" | "distance" | "seconds" | CardioField;
 
 interface MeasurementRule {
   /** Inputs shown per set, in display order. */

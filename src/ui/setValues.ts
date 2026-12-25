@@ -4,7 +4,7 @@ import { formatClock, fromKg, parseClock, parseDecimal, toKg } from "../core/uni
 
 /** Text shown in an input for one field of a set; distance is entered in kilometres. */
 export function fieldText(set: SetEntry, field: SetField, unit: WeightUnit): string {
-  const value = set[field];
+  const value = set[field] ?? null;
   if (value === null) {
     return "";
   }
@@ -28,7 +28,11 @@ export function parseField(text: string, field: SetField, unit: WeightUnit): num
   if (field === "weight") {
     return toKg(value, unit);
   }
-  return field === "distance" ? value * 1000 : Math.round(value);
+  if (field === "distance") {
+    return value * 1000;
+  }
+  // Levels and inclines come in halves
+  return field === "level" || field === "incline" ? value : Math.round(value);
 }
 
 /** One-line summary such as "80 kg × 8" or "2.5 km · 12:00". */
@@ -38,6 +42,9 @@ export function setSummary(set: SetEntry, unit: WeightUnit): string {
   const rest = [
     set.distance === null ? "" : `${fieldText(set, "distance", unit)} km`,
     set.seconds === null ? "" : fieldText(set, "seconds", unit),
+    typeof set.level === "number" ? `Level ${set.level}` : "",
+    typeof set.incline === "number" ? `${set.incline} %` : "",
+    typeof set.calories === "number" ? `${set.calories} kcal` : "",
   ];
   return [weight + reps, ...rest].filter(Boolean).join(" · ") || "–";
 }

@@ -64,7 +64,7 @@ export const strong: Format = {
     return { unit: /\blbs?\b/i.test(weight) ? "lb" : /\bkg\b/i.test(weight) ? "kg" : null, sets };
   },
   writer: {
-    cannot: ["setTypes", "supersets", "sides", "exerciseNotes"],
+    cannot: ["cardioExtras", "setTypes", "supersets", "sides", "exerciseNotes"],
     write(workouts, nameOf, unit) {
       const header = [
         "Workout #",

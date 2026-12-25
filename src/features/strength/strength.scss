@@ -1,0 +1,28 @@
+.strength {
+  &__headline {
+    margin: 0 0 8px;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__track {
+    overflow: hidden;
+    block-size: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--label-secondary) 25%, transparent);
+  }
+
+  &__fill {
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--tint);
+    transition: inline-size 400ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__fill {
+      transition: none;
+    }
+  }
+}

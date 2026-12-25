@@ -35,6 +35,7 @@ export function RestTimerButton() {
         type="button"
         className={`restButton${rest ? " restButton--running" : ""}`}
         aria-label={rest ? `${m.rest.label} ${time}` : m.rest.label}
+        title={rest ? `${m.rest.label} ${time}` : m.rest.label}
         onClick={() => setOpen(true)}
       >
         {rest ? time : <Icon name="timer" />}

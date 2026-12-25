@@ -33,7 +33,7 @@ export interface ParsedFile {
 }
 
 /** Something a format cannot express. */
-export type Loss = "supersets" | "sides" | "exerciseNotes" | "setNotes" | "restTimes" | "setTypes";
+export type Loss = "supersets" | "sides" | "exerciseNotes" | "setNotes" | "restTimes" | "setTypes" | "cardioExtras";
 
 export type FormatId = "strong" | "hevy" | "fitnotes" | "fitbod";
 

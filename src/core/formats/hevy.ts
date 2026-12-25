@@ -58,7 +58,7 @@ export const hevy: Format = {
     return { unit: pounds ? "lb" : "kg", sets };
   },
   writer: {
-    cannot: ["setTypes", "sides", "setNotes", "restTimes"],
+    cannot: ["cardioExtras", "setTypes", "sides", "setNotes", "restTimes"],
     write(workouts, nameOf) {
       const header = [
         "title",

@@ -1,4 +1,5 @@
 import type { UnitOverrides } from "../core/units";
+import { CARDIO_FIELDS, type CardioField } from "../data/measurements";
 import { choice, count, defineSection, hidden } from "./define";
 
 const OFF = { en: "Off", de: "Aus" };
@@ -31,6 +32,19 @@ function parseUnits(stored: unknown): UnitOverrides | undefined {
   ) as UnitOverrides;
 }
 
+/** Unknown fields are dropped, so are exercises with none left. */
+function parseCardio(stored: unknown): Record<string, CardioField[]> | undefined {
+  if (typeof stored !== "object" || stored === null || Array.isArray(stored)) {
+    return undefined;
+  }
+  return Object.fromEntries(
+    Object.entries(stored).flatMap(([id, fields]) => {
+      const known = CARDIO_FIELDS.filter((field) => Array.isArray(fields) && fields.includes(field));
+      return known.length > 0 ? [[id, known]] : [];
+    }),
+  );
+}
+
 export const general = defineSection(
   "app",
   { en: "App", de: "App" },
@@ -61,6 +75,7 @@ export const general = defineSection(
     /** Exercises whose logged weight is per hand. */
     perHandExercises: hidden<string[]>([], parseIds),
     exerciseUnits: hidden<UnitOverrides>({}, parseUnits),
+    cardioFields: hidden<Record<string, CardioField[]>>({}, parseCardio),
     lastBackupAt: hidden<number | null>(null, time),
     backupPostponedAt: hidden<number | null>(null, time),
   },

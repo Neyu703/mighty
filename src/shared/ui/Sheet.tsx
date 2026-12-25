@@ -206,7 +206,7 @@ export function Sheet({
         onPointerUp={release}
         onPointerCancel={release}
       >
-        <button type="button" className="iconButton" aria-label={closeLabel} onClick={leave}>
+        <button type="button" className="iconButton" aria-label={closeLabel} title={closeLabel} onClick={leave}>
           <Icon name={closeIcon} />
         </button>
         <h2 className="sheet__title">{title}</h2>
