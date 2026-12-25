@@ -31,6 +31,11 @@ export const training = defineSection(
     ),
     keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
     countBodyWeight: toggle({ en: "Count body weight into volume", de: "Körpergewicht zum Volumen zählen" }, false),
+    appleHealth: toggle(
+      { en: "Offer Apple Health after a workout", de: "Apple Health nach dem Training anbieten" },
+      false,
+      { advanced: true },
+    ),
     showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),
     effortScale: choice(
       { en: "Effort as", de: "Anstrengung als" },

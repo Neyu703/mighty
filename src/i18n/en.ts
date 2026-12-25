@@ -560,6 +560,8 @@ export const en = {
     newRecords: (count: number) => `${count} new ${count === 1 ? "record" : "records"}`,
     noRecords: "Logged",
     firstTime: "First time, today sets the bar.",
+    toHealth: "Send to Apple Health",
+    toHealthHint: (shortcut: string) => `Needs a shortcut named “${shortcut}” on this iPhone.`,
     same: "same as last time",
     against: (difference: string) => `${difference} since last time`,
   },
