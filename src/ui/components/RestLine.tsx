@@ -35,7 +35,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   return (
     <>
       {rest ? (
-        <Running key={`${rest.endsAt}-${rest.totalSeconds}`} rest={rest} open={open} onToggle={onToggle} />
+        <Running rest={rest} open={open} onToggle={onToggle} />
       ) : (
         <button
           type="button"
@@ -131,8 +131,6 @@ function Running({ rest, open, onToggle }: { rest: RestTimer; open: boolean; onT
   const dispatch = useAppDispatch();
   const now = useNow(true);
   const ref = useRef<HTMLButtonElement>(null);
-  // Fixed at mount: the CSS animation runs on its own from there, without repainting per tick
-  const [elapsed] = useState(() => rest.totalSeconds - (rest.endsAt - Date.now()) / 1000);
   const left = formatClock(Math.max(0, Math.ceil((rest.endsAt - now) / 1000)));
 
   // Set before the first paint, so the bar at the bottom does not flash up next to this line
@@ -160,13 +158,22 @@ function Running({ rest, open, onToggle }: { rest: RestTimer; open: boolean; onT
       aria-expanded={open}
       onClick={onToggle}
     >
-      <span
-        className="restLine__fill"
-        style={{ animationDuration: `${rest.totalSeconds}s`, animationDelay: `${-elapsed}s` }}
-      />
+      {/* Only the fill starts over when the pause changes, so the line itself does not blink */}
+      <Fill key={`${rest.endsAt}-${rest.totalSeconds}`} rest={rest} />
       <span className="restLine__time" role="timer" aria-label={m.rest.label}>
         {left}
       </span>
     </button>
+  );
+}
+
+function Fill({ rest }: { rest: RestTimer }) {
+  // Fixed at mount: the CSS animation runs on its own from there, without repainting per tick
+  const [elapsed] = useState(() => rest.totalSeconds - (rest.endsAt - Date.now()) / 1000);
+  return (
+    <span
+      className="restLine__fill"
+      style={{ animationDuration: `${rest.totalSeconds}s`, animationDelay: `${-elapsed}s` }}
+    />
   );
 }
