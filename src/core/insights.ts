@@ -12,6 +12,9 @@ import {
   type ChartRange,
   type HeatLevel,
   type MetricKey,
+  BALANCES,
+  MUSCLE_GROUPS,
+  type MuscleGroup,
 } from "../data/insights";
 import type { Muscle, MuscleUsage } from "../data/muscles";
 import { trendOf, type TrendMethod } from "./trend";
@@ -242,6 +245,32 @@ export function muscleSetsOf(
     }
   }
   return [...totals].map(([muscle, sets]) => ({ muscle, sets })).sort((first, second) => second.sets - first.sets);
+}
+
+export interface Balance {
+  pair: [MuscleGroup, MuscleGroup];
+  sets: [number, number];
+  /** Share of the first group, 0 to 1. */
+  share: number;
+  /** The group that gets too few sets, or null while the pair is balanced. */
+  lacking: MuscleGroup | null;
+}
+
+/** Compares muscle groups; a pair without any set is left out. */
+export function balancesOf(muscles: MuscleSets[]): Balance[] {
+  const setsOf = (group: MuscleGroup) =>
+    muscles
+      .filter(({ muscle }) => (MUSCLE_GROUPS[group] as Muscle[]).includes(muscle))
+      .reduce((total, { sets }) => total + sets, 0);
+  return BALANCES.flatMap(({ pair, balanced: [low, high] }) => {
+    const sets: [number, number] = [setsOf(pair[0]), setsOf(pair[1])];
+    if (sets[0] + sets[1] === 0) {
+      return [];
+    }
+    const ratio = sets[0] / sets[1];
+    const lacking = ratio < low ? pair[0] : ratio > high ? pair[1] : null;
+    return [{ pair, sets, share: sets[0] / (sets[0] + sets[1]), lacking }];
+  });
 }
 
 /** Working sets per muscle of one workout or template, ticked or not. */
