@@ -543,6 +543,18 @@ export const en = {
     needsSet: "Log a working set of 10 reps or fewer to see where you stand.",
     needsWeight: "Log your body weight under Body to see where you stand.",
   },
+  balance: {
+    title: "Balance",
+    groups: { push: "Push", pull: "Pull", upper: "Upper body", lower: "Legs" },
+    even: "Well balanced.",
+    lacking: {
+      push: "Pushing is falling behind: add presses or triceps work.",
+      pull: "Pulling is falling behind: add rows or pulldowns.",
+      upper: "The upper body is falling behind.",
+      lower: "Legs are falling behind: add squats, hinges or calf work.",
+    },
+    explanation: "Working sets in the chosen time span; assisting muscles count half.",
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",
