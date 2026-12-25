@@ -9,6 +9,7 @@ import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { BackupReminder } from "../components/BackupReminder";
 import { Icon } from "../components/Icon";
 import { ImportButton } from "../components/ImportButton";
+import { LogPastWorkout } from "../components/LogPastWorkout";
 import { Prompt } from "../components/Prompt";
 import { startWorkout } from "../startWorkout";
 
@@ -50,6 +51,7 @@ export function Start() {
           {m.start.repeat(last.name)}
         </button>
       )}
+      <LogPastWorkout />
       {!hasHistory && <ImportButton className="button" />}
       <BackupReminder />
       <div className="listHeader">

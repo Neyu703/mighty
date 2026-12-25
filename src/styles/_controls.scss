@@ -213,3 +213,21 @@ textarea.textInput {
     transform: scale(0.95);
   }
 }
+
+.timeField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  // iOS centres the value of a date field and sizes it by its content
+  .textInput {
+    appearance: none;
+    text-align: left;
+  }
+
+  .textInput::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}

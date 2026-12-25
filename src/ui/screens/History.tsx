@@ -1,3 +1,5 @@
+import { minutesOf, withTime } from "../../core/workoutTime";
+import { TimeDialog } from "../components/TimeDialog";
 import { useState } from "react";
 import { monthStart, workoutsByDay } from "../../core/calendar";
 
@@ -185,6 +187,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
   const workout = useAppSelector((state) => state.history[workoutId]);
   const { exercises, unit, line } = useStats();
   const [removing, setRemoving] = useState(false);
+  const [retiming, setRetiming] = useState(false);
   const [saved, setSaved] = useState(false);
   if (!workout) {
     return null;
@@ -234,6 +237,22 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
       >
         {m.common.edit}
       </button>
+      <button type="button" className="button" onClick={() => setRetiming(true)}>
+        {m.workoutTime.change}
+      </button>
+      {retiming && (
+        <TimeDialog
+          title={m.workoutTime.change}
+          confirm={m.common.save}
+          startedAt={workout.startedAt}
+          minutes={minutesOf(workout)}
+          onConfirm={(startedAt, minutes) => {
+            dispatch(historySlice.actions.saved([withTime(workout, startedAt, minutes)]));
+            setRetiming(false);
+          }}
+          onClose={() => setRetiming(false)}
+        />
+      )}
       <button
         type="button"
         className="button"
