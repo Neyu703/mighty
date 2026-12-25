@@ -5,9 +5,11 @@ import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { scheduleAlarm } from "../../features/alarm/alarm";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { editorSlice } from "../../store/slices";
+import { editorSlice, uiSlice } from "../../store/slices";
 
 const TICK_MS = 250;
+/** A rest that ended longer ago (app was closed) is not announced. */
+const LATE_MS = 5000;
 
 /** Current time, refreshed while something on screen counts. */
 export function useNow(active: boolean): number {
@@ -26,9 +28,18 @@ export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
   const settings = useAppSelector((state) => state.settings);
+  const over = useMessages().rest.over;
   useEffect(
-    () => (rest ? scheduleAlarm(settings, rest.endsAt, () => dispatch(editorSlice.actions.restStopped())) : undefined),
-    [rest, settings, dispatch],
+    () =>
+      rest
+        ? scheduleAlarm(settings, rest.endsAt, () => {
+            if (Date.now() - rest.endsAt < LATE_MS) {
+              dispatch(uiSlice.actions.uiChanged({ announcement: over }));
+            }
+            dispatch(editorSlice.actions.restStopped());
+          })
+        : undefined,
+    [rest, settings, over, dispatch],
   );
   return null;
 }
