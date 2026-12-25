@@ -16,5 +16,6 @@ export function useFormat() {
     day: (time: number) =>
       new Date(time).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
     month: (time: number) => new Date(time).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    weekday: (time: number) => new Date(time).toLocaleDateString(locale, { weekday: "short" }),
   };
 }

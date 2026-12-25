@@ -157,7 +157,7 @@ export const de: Messages = {
   },
   insights: {
     tabs: { history: "Verlauf", charts: "Charts", records: "Rekorde", about: "Muskeln" },
-    views: { log: "Trainings", stats: "Fortschritt" },
+    views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt" },
     view: "Ansicht",
     chart: "Diagramm",
     range: "Zeitraum",
@@ -186,6 +186,13 @@ export const de: Messages = {
     muscleHint: "Ohne Aufwärmsätze. Mithelfende Muskeln zählen halb.",
     heatScale: (most) => `Farbskala von 0 bis ${most} Sätzen pro Woche`,
     untrained: (muscles) => `Ohne Sätze: ${muscles}`,
+  },
+  calendar: {
+    previous: "Voriger Monat",
+    next: "Nächster Monat",
+    workouts: (count) => `${count} ${count === 1 ? "Training" : "Trainings"}`,
+    pick: "Tippe auf einen markierten Tag, um die Trainings zu sehen.",
+    none: "In diesem Monat kein Training.",
   },
   records: {
     maxWeight: "Höchstes Gewicht",

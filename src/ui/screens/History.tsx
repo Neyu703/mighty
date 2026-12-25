@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { monthStart, workoutsByDay } from "../../core/calendar";
 import { workoutVolume } from "../../core/stats";
 import type { Workout } from "../../core/types";
 import { toTemplate } from "../../core/workout";
 import { formatClock, fromKg } from "../../core/units";
+import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -37,15 +39,66 @@ function useStats() {
   };
 }
 
+function WorkoutCard({ workout }: { workout: Workout }) {
+  const dispatch = useAppDispatch();
+  const { exercises, line } = useStats();
+  return (
+    <button
+      type="button"
+      className="card card--button"
+      onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
+    >
+      <span className="card__title">{workout.name}</span>
+      <span className="hint">{line(workout)}</span>
+      {workout.exercises.map((entry) => (
+        <span key={entry.id} className="card__line">
+          {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
+        </span>
+      ))}
+    </button>
+  );
+}
+
+function CalendarView({ workouts }: { workouts: Workout[] }) {
+  const m = useMessages();
+  const [now] = useState(Date.now);
+  const [month, setMonth] = useState(() => monthStart(now));
+  const [selected, setSelected] = useState<number | null>(null);
+  const days = workoutsByDay(workouts);
+  const trained = new Map([...days].map(([day, list]) => [day, list.length]));
+  const picked = selected === null ? [] : (days.get(selected) ?? []);
+  const empty = ![...days.keys()].some((day) => monthStart(day) === month);
+
+  return (
+    <>
+      <Calendar
+        month={month}
+        trained={trained}
+        selected={selected}
+        first={monthStart(workouts.at(-1)!.startedAt)}
+        now={now}
+        onMonth={(next) => {
+          setMonth(next);
+          setSelected(null);
+        }}
+        onSelect={setSelected}
+      />
+      {picked.map((workout) => (
+        <WorkoutCard key={workout.id} workout={workout} />
+      ))}
+      {picked.length === 0 && <p className="empty">{empty ? m.calendar.none : m.calendar.pick}</p>}
+    </>
+  );
+}
+
 export function History() {
   const m = useMessages();
   const format = useFormat();
-  const dispatch = useAppDispatch();
   const workouts = useAppSelector(selectWorkouts);
-  const { exercises, line } = useStats();
+  const { exercises } = useStats();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const [view, setView] = useState<"log" | "stats">("log");
+  const [view, setView] = useState<"log" | "calendar" | "stats">("log");
   const needle = query.trim().toLowerCase();
   const found = needle
     ? workouts.filter((workout) =>
@@ -66,6 +119,7 @@ export function History() {
           label={m.insights.view}
           options={[
             ["log", m.insights.views.log],
+            ["calendar", m.insights.views.calendar],
             ["stats", m.insights.views.stats],
           ]}
           value={view}
@@ -74,6 +128,8 @@ export function History() {
       )}
       {view === "stats" && workouts.length > 0 ? (
         <TrainingStats />
+      ) : view === "calendar" && workouts.length > 0 ? (
+        <CalendarView workouts={workouts} />
       ) : (
         <>
           {workouts.length === 0 ? (
@@ -96,19 +152,7 @@ export function History() {
             return (
               <div key={workout.id}>
                 {heading && <h2 className="listTitle">{current}</h2>}
-                <button
-                  type="button"
-                  className="card card--button"
-                  onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
-                >
-                  <span className="card__title">{workout.name}</span>
-                  <span className="hint">{line(workout)}</span>
-                  {workout.exercises.map((entry) => (
-                    <span key={entry.id} className="card__line">
-                      {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
-                    </span>
-                  ))}
-                </button>
+                <WorkoutCard workout={workout} />
               </div>
             );
           })}

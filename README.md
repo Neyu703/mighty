@@ -7,7 +7,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 - Log sets with one tap, previous values prefilled, rest timer, screen stays on
 - Unlimited templates, supersets, warm-up, drop and failure sets, RPE, notes
 - Around 200 built-in exercises plus your own, tracked as weight, reps, body weight, time or distance
-- History and personal records per exercise; a 3D figure shows what an exercise trains and, as a heat map, what you have trained
+- A training calendar; history and personal records per exercise; a 3D figure shows what an exercise trains and, as a heat map, what you have trained
 - Import from Strong, Hevy, FitNotes and Fitbod; export to Strong and Hevy; backup and restore
 - Works offline; English and German
 

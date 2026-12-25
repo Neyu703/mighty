@@ -149,7 +149,7 @@ export const en = {
   },
   insights: {
     tabs: { history: "History", charts: "Charts", records: "Records", about: "Muscles" },
-    views: { log: "Workouts", stats: "Progress" },
+    views: { log: "Workouts", calendar: "Calendar", stats: "Progress" },
     view: "View",
     chart: "Chart",
     range: "Time span",
@@ -178,6 +178,13 @@ export const en = {
     muscleHint: "Warm-ups not counted. Assisting muscles count half.",
     heatScale: (most: string) => `Colour scale from 0 to ${most} sets per week`,
     untrained: (muscles: string) => `No sets: ${muscles}`,
+  },
+  calendar: {
+    previous: "Previous month",
+    next: "Next month",
+    workouts: (count: number) => `${count} ${count === 1 ? "workout" : "workouts"}`,
+    pick: "Tap a marked day to see its workouts.",
+    none: "No workouts this month.",
   },
   records: {
     maxWeight: "Heaviest weight",
