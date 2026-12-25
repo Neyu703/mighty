@@ -7,7 +7,7 @@ import { previousSets, sessionsOf } from "../../core/stats";
 import { repTarget } from "../../core/targets";
 import type { EntryTargets, Exercise, SetEntry, WeightUnit } from "../../core/types";
 import { formatClock, fromKg, inUnit } from "../../core/units";
-import { useMessages } from "../../i18n";
+import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { Icon } from "../../ui/components/Icon";
@@ -53,6 +53,7 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 /** What to aim for in the open sets, with the reason; one tap fills them in. */
 export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
+  const format = useFormat();
   const {
     unit: appUnit,
     suggestions,
@@ -118,7 +119,7 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
     <div className="suggestion">
       <p>
         <strong>
-          {m.editor.suggestion}: {targetText(suggestion, unit)}
+          {m.editor.suggestion}: {format.decimals(targetText(suggestion, unit))}
         </strong>
         <small>{reasonText(suggestion, m)}</small>
       </p>

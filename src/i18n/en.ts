@@ -763,7 +763,13 @@ export const en = {
     unknownBody: "Each becomes your own exercise, unless you match it to one that exists.",
     createNew: "Create as new",
     importDone: (workouts: number, exercises: number, completed: number) =>
-      `Imported ${workouts} workouts and ${exercises} new exercises, ${completed} completed with more details.`,
+      [
+        `Imported ${workouts} ${workouts === 1 ? "workout" : "workouts"}`,
+        exercises > 0 && `${exercises} new ${exercises === 1 ? "exercise" : "exercises"}`,
+        completed > 0 && `${completed} completed with more details`,
+      ]
+        .filter(Boolean)
+        .join(", ") + ".",
     restoreDone: (workouts: number) => `Backup restored (${workouts} workouts).`,
     unitTitle: "Which unit is this file in?",
     unitBody: "It does not say.",

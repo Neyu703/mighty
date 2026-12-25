@@ -121,6 +121,13 @@
 
 .row--static {
   flex-wrap: wrap;
+
+  // A long control moves below the label instead of squeezing it letter by letter
+  > .row__text {
+    min-width: min-content;
+    // "anywhere" would make a single letter the smallest width
+    overflow-wrap: break-word;
+  }
 }
 
 .list--scroll {
