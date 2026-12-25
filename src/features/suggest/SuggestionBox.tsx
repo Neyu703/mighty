@@ -1,4 +1,5 @@
 import { deloadWeeks } from "../../core/deload";
+import { limitOf } from "../../core/limits";
 import { mondayOf } from "../../core/insights";
 import { loadingFor } from "../../core/plates";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
@@ -52,6 +53,8 @@ export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
     bars: ownBars,
     platesOff,
     deloadEvery,
+    excludedExercises,
+    excludedMuscles,
   } = useAppSelector((state) => state.settings);
   const unit = useAppSelector(selectUnitOf)(exercise.id);
   const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
@@ -71,7 +74,7 @@ export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
   const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
   const suggestion =
-    suggestions && openSets.length > 0
+    suggestions && openSets.length > 0 && !limitOf(exercise, { excludedExercises, excludedMuscles })
       ? suggest({ exercise, history: normal, unit, now, steps, range, loading, deload })
       : null;
   if (!suggestion) {

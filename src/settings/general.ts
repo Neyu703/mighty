@@ -70,6 +70,8 @@ export const general = defineSection(
     },
     favouriteExercises: hidden<string[]>([], parseIds),
     hiddenExercises: hidden<string[]>([], parseIds),
+    /** Exercises that hurt; suggestions never offer them. */
+    excludedExercises: hidden<string[]>([], parseIds),
     /** Exercises whose logged weight is per hand. */
     perHandExercises: hidden<string[]>([], parseIds),
     exerciseUnits: hidden<UnitOverrides>({}, parseUnits),

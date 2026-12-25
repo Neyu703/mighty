@@ -103,6 +103,7 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
       ...current.settings.cardioFields,
       ...(incoming.settings.cardioFields ? restored.cardioFields : {}),
     },
+    excludedExercises: [...new Set([...current.settings.excludedExercises, ...restored.excludedExercises])],
     perHandExercises: [...new Set([...current.settings.perHandExercises, ...restored.perHandExercises])],
     pinnedNotes: { ...current.settings.pinnedNotes, ...(incoming.settings.pinnedNotes ? restored.pinnedNotes : {}) },
   };

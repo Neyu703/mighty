@@ -14,6 +14,7 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
   const dispatch = useAppDispatch();
   const favourites = useAppSelector((state) => state.settings.favouriteExercises);
   const hidden = useAppSelector((state) => state.settings.hiddenExercises);
+  const excluded = useAppSelector((state) => state.settings.excludedExercises);
   const perHand = useAppSelector((state) => state.settings.perHandExercises);
   const cardio = useAppSelector((state) => state.settings.cardioFields);
   const appUnit = useAppSelector((state) => state.settings.unit);
@@ -21,6 +22,7 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
   const measurement = useAppSelector((state) => selectExerciseMap(state).get(exerciseId)?.measurement);
   const isPerHand = perHand.includes(exerciseId);
   const isFavourite = favourites.includes(exerciseId);
+  const isExcluded = excluded.includes(exerciseId);
   const builtIn = CATALOGUE.some((item) => item.id === exerciseId);
   return (
     <div className="exerciseMarks">
@@ -33,6 +35,16 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
         }
       >
         <Icon name="star" /> {m.exercises.favourite}
+      </button>
+      <button
+        type="button"
+        className={`button${isExcluded ? " button--primary" : ""}`}
+        aria-pressed={isExcluded}
+        onClick={() =>
+          dispatch(settingsSlice.actions.settingsChanged({ excludedExercises: toggledId(excluded, exerciseId) }))
+        }
+      >
+        {m.exercises.hurts}
       </button>
       {builtIn && (
         <button
