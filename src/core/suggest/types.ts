@@ -1,0 +1,55 @@
+import type { Equipment } from "../../data/muscles";
+import type { Session } from "../stats";
+import type { Exercise, SetEntry, WeightUnit } from "../types";
+
+export type Reason =
+  | { kind: "moreWeight"; sets: number; reps: number }
+  | { kind: "lessAssistance"; sets: number; reps: number }
+  | { kind: "moreReps"; reps: number; top: number }
+  | { kind: "moreTime"; seconds: number }
+  | { kind: "afterBreak"; days: number }
+  | { kind: "comeback"; days: number }
+  | { kind: "plateau"; sessions: number };
+
+export interface Suggestion {
+  /** Kilograms; null for exercises without weight. */
+  weight: number | null;
+  reps: number | null;
+  seconds: number | null;
+  reason: Reason;
+}
+
+export interface SuggestInput {
+  exercise: Exercise;
+  /** Finished sessions of this exercise, newest first. */
+  history: Session[];
+  unit: WeightUnit;
+  /** Epoch milliseconds. */
+  now: number;
+  /** Own weight steps in the chosen unit. */
+  steps?: Partial<Record<Equipment, number>>;
+  /** Own rep range for all exercises that set none. */
+  range?: [number, number];
+}
+
+/** What one session amounts to: the hardest load and the sets done with it. */
+export interface TopSets {
+  /** Kilograms; 0 without weight. */
+  load: number;
+  sets: SetEntry[];
+}
+
+/** Everything a rule may look at, worked out once. */
+export interface RuleContext extends SuggestInput, TopSets {
+  daysSince: number;
+  /** Target range in reps. */
+  range: [number, number];
+  /** The weakest top set. */
+  lowestReps: number;
+  lowestSeconds: number;
+  /** Whether a weight is part of the exercise. */
+  weighted: boolean;
+}
+
+/** One independent rule; null passes on to the next one. */
+export type Rule = (context: RuleContext) => Suggestion | null;
