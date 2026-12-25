@@ -12,6 +12,8 @@ const SWIPE_SHARE = 0.3;
 
 interface SheetProps {
   title: string;
+  /** A second, small line under the title. */
+  subtitle?: string;
   onClose: () => void;
   /** Icon of the close button. */
   closeIcon?: IconName;
@@ -28,6 +30,7 @@ interface SheetProps {
 /** Modal page that slides up; nested sheets stack in the browser's top layer. */
 export function Sheet({
   title,
+  subtitle,
   onClose,
   closeIcon = "back",
   closeLabel,
@@ -209,7 +212,10 @@ export function Sheet({
         <button type="button" className="iconButton" aria-label={closeLabel} title={closeLabel} onClick={leave}>
           <Icon name={closeIcon} />
         </button>
-        <h2 className="sheet__title">{title}</h2>
+        <h2 className="sheet__title">
+          {title}
+          {subtitle && <small>{subtitle}</small>}
+        </h2>
         <div className="sheet__action">{action}</div>
       </header>
       <div ref={body} className="sheet__body">

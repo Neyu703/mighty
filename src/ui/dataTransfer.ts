@@ -8,15 +8,20 @@ import { saveFile } from "../platform/files";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap } from "../store/selectors";
 import { dataOf, takeRestorePoint } from "./restorePoints";
-import { dataLoaded, exercisesSlice, historySlice, settingsSlice } from "../store/slices";
+import { dataLoaded, exercisesSlice, historySlice, picturesSlice, settingsSlice } from "../store/slices";
 
 type Thunk<Result> = (dispatch: AppDispatch, getState: () => RootState) => Result;
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
+function backupText(state: RootState, now: number): string {
+  const pictures = state.settings.backupPictures ? Object.values(state.pictures) : [];
+  return writeBackup(dataOf(state), now, pictures);
+}
+
 export const saveBackup = (): Thunk<Promise<void>> => async (dispatch, getState) => {
   const now = Date.now();
-  if (await saveFile(`mighty-backup-${today()}.json`, writeBackup(dataOf(getState()), now), "application/json")) {
+  if (await saveFile(`mighty-backup-${today()}.json`, backupText(getState(), now), "application/json")) {
     dispatch(settingsSlice.actions.settingsChanged({ lastBackupAt: now }));
   }
 };
@@ -64,6 +69,7 @@ export const restoreBackup =
     for (const action of dataLoaded(mergeData(dataOf(getState()), backup))) {
       dispatch(action);
     }
+    dispatch(picturesSlice.actions.saved(backup.pictures ?? []));
     return messages.settings.restoreDone(backup.workouts.length);
   };
 

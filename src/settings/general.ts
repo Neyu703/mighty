@@ -1,6 +1,6 @@
 import type { UnitOverrides } from "../core/units";
 import { CARDIO_FIELDS, type CardioField } from "../data/measurements";
-import { choice, count, defineSection, hidden } from "./define";
+import { choice, count, defineSection, hidden, toggle } from "./define";
 
 const OFF = { en: "Off", de: "Aus" };
 
@@ -68,6 +68,7 @@ export const general = defineSection(
       ...count({ en: "Backup reminder after days", de: "Ans Backup erinnern nach Tagen" }, OFF),
       initial: 30,
     },
+    backupPictures: toggle({ en: "Exercise photos in the backup", de: "Übungsfotos im Backup" }, true),
     favouriteExercises: hidden<string[]>([], parseIds),
     hiddenExercises: hidden<string[]>([], parseIds),
     /** Template folders trained in turn. */
