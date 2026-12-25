@@ -35,6 +35,13 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
       return m.editor[reason.kind](reason.days);
     case "deload":
       return m.editor.deload(reason.weeks);
+    case "linear":
+    case "repeat":
+      return m.editor[reason.kind](reason.reps);
+    case "easy":
+      return m.editor.easy(reason.repsLeft);
+    case "hard":
+      return m.editor.hard;
     case "plateau":
       return m.editor.plateau(reason.sessions);
     default:
@@ -54,6 +61,8 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
     bars: ownBars,
     platesOff,
     deloadEvery,
+    scheme,
+    schemes,
   } = useAppSelector((state) => state.settings);
   const unit = useAppSelector(selectUnitOf)(exercise.id);
   const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
@@ -76,6 +85,7 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
     suggestions && openSets.length > 0
       ? suggest({
           exercise,
+          scheme: schemes[exercise.id] ?? scheme,
           history: normal,
           unit,
           now,

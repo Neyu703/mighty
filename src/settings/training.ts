@@ -1,7 +1,8 @@
 import { SET_TYPES, type SetType } from "../data/measurements";
 import { de } from "../i18n/de";
 import { en } from "../i18n/en";
-import { choice, DEFAULT, defineSection, duration, numberPerKey, toggle } from "./define";
+import { choice, DEFAULT, defineSection, duration, hidden, numberPerKey, toggle } from "./define";
+import { parseMaxes, type TrainingMaxes } from "../core/trainingMax";
 
 export const training = defineSection(
   "training",
@@ -11,6 +12,7 @@ export const training = defineSection(
       kg: { en: "kg", de: "kg" },
       lb: { en: "lb", de: "lb" },
     }),
+    trainingMaxes: hidden<TrainingMaxes>({}, parseMaxes),
     restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),

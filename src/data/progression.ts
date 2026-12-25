@@ -25,6 +25,13 @@ export const REP_RANGES: { upTo: number; range: [number, number] }[] = [
   { upTo: Number.POSITIVE_INFINITY, range: [12, 20] },
 ];
 
+/** How weight and reps move on from one session to the next; "off" suggests nothing. */
+export const SCHEMES = ["double", "linear", "effort", "off"] as const;
+export type Scheme = (typeof SCHEMES)[number];
+
+/** Effort based: up to this RPE (two reps left) the weight goes up right away. */
+export const EASY_RPE = 8;
+
 /** A last session this hard does not earn more weight yet. */
 export const MAX_RPE_TO_PROGRESS = 9.5;
 

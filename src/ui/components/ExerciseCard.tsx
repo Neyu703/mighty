@@ -36,10 +36,13 @@ import { SetTimer } from "./SetTimer";
 import { SwipeRow } from "../../shared/ui/SwipeRow";
 import { TargetFields } from "../../features/targets/TargetFields";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
+import { TrainingMaxField } from "../../features/trainingMax/TrainingMaxField";
+import { SchemeField } from "../../features/suggest/SchemeField";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
 
 const LEAVE_MS = 180;
+const MAX_PERCENT = 150;
 
 interface ExerciseCardProps {
   target: Target;
@@ -134,8 +137,10 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const cell = (set: SetEntry, position: number, last: SetEntry | null | undefined, field: SetField) => {
     const editing = active?.setId === set.id && active.field === field;
     const value = fieldText(set, field, unit);
+    const share = target === "template" && field === "weight" && set.percent ? `${set.percent} %` : "";
     // A target stands in for an empty rep cell, before what was done last time
-    const shown = value || (field === "reps" && reps ? rangeText(reps) : last ? fieldText(last, field, unit) : "");
+    const shown =
+      share || value || (field === "reps" && reps ? rangeText(reps) : last ? fieldText(last, field, unit) : "");
     const extra = extras.includes(field);
     return (
       <button
@@ -411,6 +416,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           >
             {m.editor.pinnedNote}
           </button>
+          {exercise.measurement === "weightReps" && <TrainingMaxField exerciseId={exercise.id} />}
+          {settings.suggestions && <SchemeField exerciseId={exercise.id} />}
           <NumberField
             stacked
             label={m.editor.rest}
@@ -517,6 +524,19 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                 </button>
               ))}
             </div>
+          )}
+          {target === "template" && exercise.measurement === "weightReps" && (
+            <NumberField
+              stacked
+              label={m.editor.percent}
+              kind="integer"
+              value={openSet.percent ?? null}
+              unset={m.editor.percentOff}
+              clearLabel={m.editor.percentOff}
+              onChange={(percent) =>
+                change(openSet, { percent: percent ? Math.min(MAX_PERCENT, Math.round(percent)) : null })
+              }
+            />
           )}
           {target !== "template" && (
             <ChoiceField

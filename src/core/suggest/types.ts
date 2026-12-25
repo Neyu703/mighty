@@ -1,4 +1,5 @@
 import type { Equipment } from "../../data/muscles";
+import type { Scheme } from "../../data/progression";
 import type { Loading } from "../plates";
 import type { Session } from "../stats";
 import type { Exercise, SetEntry, WeightUnit } from "../types";
@@ -8,6 +9,10 @@ export type Reason =
   | { kind: "lessAssistance"; sets: number; reps: number }
   | { kind: "moreReps"; reps: number; top: number }
   | { kind: "moreTime"; seconds: number }
+  | { kind: "linear"; reps: number }
+  | { kind: "repeat"; reps: number }
+  | { kind: "easy"; repsLeft: number }
+  | { kind: "hard" }
   | { kind: "afterBreak"; days: number }
   | { kind: "comeback"; days: number }
   | { kind: "plateau"; sessions: number }
@@ -23,6 +28,8 @@ export interface Suggestion {
 
 export interface SuggestInput {
   exercise: Exercise;
+  /** The progression scheme of the exercise; double progression when missing. */
+  scheme?: Scheme;
   /** Finished sessions of this exercise, newest first. */
   history: Session[];
   unit: WeightUnit;
