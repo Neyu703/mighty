@@ -19,6 +19,7 @@ import type { Stopwatch } from "../core/stopwatch";
 import type { Photo } from "../core/photos";
 import type { ExercisePicture } from "../core/exercisePictures";
 import { createSet, movedBlock, toggleSuperset } from "../core/workout";
+import { nextPair } from "../core/sides";
 import { newId } from "../core/ids";
 import { DEFAULT_SETTINGS } from "../core/settings";
 import type { SetField } from "../data/measurements";
@@ -188,9 +189,12 @@ export const editorSlice = createSlice({
         document.exercises = toggleSuperset(document.exercises, index);
       }
     },
-    setAdded: (state, action: PayloadAction<EntryRef>) => {
+    /** `sides` adds a left and a right set, for exercises logged per side. */
+    setAdded: (state, action: PayloadAction<EntryRef & { sides?: boolean }>) => {
       const entry = entryOf(state, action.payload);
-      if (entry) {
+      if (entry && action.payload.sides) {
+        entry.sets.push(...nextPair(entry.sets));
+      } else if (entry) {
         const last = entry.sets.at(-1);
         entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
       }

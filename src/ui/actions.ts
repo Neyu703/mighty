@@ -1,3 +1,4 @@
+import { restsAfterSide } from "../core/sides";
 import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
@@ -88,7 +89,12 @@ export const toggleSet =
     if (target === "workout" && state.settings.supersetJump && next) {
       dispatch(uiSlice.actions.uiChanged({ jump: { entryId: next.id, at: Date.now() } }));
     }
-    if (target === "workout" && state.settings.autoRest && restsAfter(entries, index)) {
+    if (
+      target === "workout" &&
+      state.settings.autoRest &&
+      restsAfter(entries, index) &&
+      restsAfterSide(entry.sets, position, state.settings.restEachSide)
+    ) {
       const seconds = restOf(state.settings, entry.restSeconds, set);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
     }

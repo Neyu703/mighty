@@ -34,6 +34,7 @@ export const training = defineSection(
       "20": { en: "After 20 min", de: "Nach 20 min" },
       "45": { en: "After 45 min", de: "Nach 45 min" },
     }),
+    restEachSide: toggle({ en: "Rest after each side", de: "Pause nach jeder Seite" }, false),
     supersetJump: toggle(
       { en: "Jump to the next superset exercise", de: "Zur nächsten Supersatz-Übung springen" },
       true,

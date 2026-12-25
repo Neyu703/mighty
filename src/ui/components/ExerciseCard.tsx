@@ -24,6 +24,7 @@ import { restOf } from "../../core/workout";
 import { useCollapse } from "../../shared/ui/useCollapse";
 import { filled, toggleSet } from "../actions";
 import { fieldText, setSummary } from "../setValues";
+import { setNumbers } from "../../core/sides";
 import { ChoiceField } from "./ChoiceField";
 import { Icon } from "./Icon";
 import { NumberField } from "./NumberDialog";
@@ -115,7 +116,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
     .join(" · ");
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
   const openSet = entry.sets.find((set) => set.id === setMenuId);
-  let working = 0;
+  const numbers = setNumbers(entry.sets);
   // Only the set that is up next offers the stopwatch, plus the one it is running on
   const timed =
     target === "workout" && fields.includes("seconds") ? entry.sets.find((set) => !set.done)?.id : undefined;
@@ -276,11 +277,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         </div>
         {entry.sets.map((set, position) => {
           const last = previous[position];
-          if (set.type !== "warmup") {
-            working++;
-          }
           const record = records?.has(set.id) ?? false;
-          const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
+          const mark = set.type === "normal" ? String(numbers[position]) : m.editor.typeMarks[set.type];
           return (
             <SetBlock key={set.id} done={set.done} appear={settled.current} leaving={leaving === set.id}>
               <SwipeRow label={m.editor.removeSet} onRemove={() => removeSet(set)}>
@@ -361,7 +359,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           {m.editor.missing}
         </p>
       )}
-      <button type="button" className="button button--add" onClick={() => dispatch(editorSlice.actions.setAdded(ref))}>
+      <button
+        type="button"
+        className="button button--add"
+        onClick={() => dispatch(editorSlice.actions.setAdded({ ...ref, sides: exercise.unilateral }))}
+      >
         <Icon name="plus" /> {m.editor.addSet}
         {nextRest > 0 && ` (${formatClock(nextRest)})`}
       </button>
