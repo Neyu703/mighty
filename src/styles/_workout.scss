@@ -743,3 +743,13 @@
 .restLine:active {
   opacity: 0.7;
 }
+
+.keypad__effort {
+  font-size: 1rem;
+  color: var(--tint);
+}
+
+.keypad__value[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--on-tint);
+}

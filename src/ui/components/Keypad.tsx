@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { MEASUREMENTS, type SetField } from "../../data/measurements";
+import { MEASUREMENTS, RPE_VALUES, type SetField } from "../../data/measurements";
+import { effortValue } from "../../core/effort";
 import { WEIGHT_STEPS } from "../../data/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types";
@@ -37,11 +38,17 @@ export function Keypad() {
   const workouts = useAppSelector((state) => selectWorkoutsFor(state, active?.target ?? "workout"));
   // What has been typed since the field was opened; null means the shown value gets replaced
   const [draft, setDraft] = useState<string | null>(null);
+  const scale = useAppSelector((state) => state.settings.effortScale);
+  // The digits give way to the effort values while this is on
+  const [rating, setRating] = useState(false);
   const position = entry?.sets.findIndex((item) => item.id === active?.setId) ?? -1;
   const set = entry?.sets[position];
   const open = active !== null && set !== undefined && exercise !== undefined;
 
-  useEffect(() => setDraft(null), [active?.setId, active?.field]);
+  useEffect(() => {
+    setDraft(null);
+    setRating(false);
+  }, [active?.setId, active?.field]);
 
   const apply = (changes: Partial<SetEntry>) =>
     active && dispatch(editorSlice.actions.setChanged({ ...active, changes }));
@@ -112,11 +119,42 @@ export function Keypad() {
   if (!open) {
     return null;
   }
+  const rates = active.field === "reps" && active.target !== "template";
+  const effortKey = (
+    <button
+      type="button"
+      className="keypad__key keypad__effort"
+      aria-pressed={rating}
+      onClick={() => setRating(!rating)}
+    >
+      {m.editor[scale]}
+    </button>
+  );
   return (
     <>
       <PlateHint />
       <div ref={leavesAsPad} className="keypad" role="group" aria-label={m.keypad.label}>
-        <KeyGrid decimal eraseLabel={m.keypad.erase} onKey={type} />
+        {rating ? (
+          <>
+            {RPE_VALUES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="keypad__key keypad__value"
+                aria-pressed={set.rpe === value}
+                onClick={() => {
+                  apply({ rpe: set.rpe === value ? null : value });
+                  setRating(false);
+                }}
+              >
+                {effortValue(value, scale)}
+              </button>
+            ))}
+            {effortKey}
+          </>
+        ) : (
+          <KeyGrid decimal={!rates} eraseLabel={m.keypad.erase} onKey={type} extra={rates ? effortKey : undefined} />
+        )}
         <button type="button" className="keypad__side" aria-label={m.keypad.hide} onClick={close}>
           <Icon name="down" />
         </button>
