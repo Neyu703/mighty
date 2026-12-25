@@ -1,0 +1,26 @@
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import { useDispatch, useSelector } from "react-redux";
+import { editorSlice, exercisesSlice, historySlice, settingsSlice, templatesSlice, uiSlice } from "./slices";
+
+const rootReducer = combineReducers({
+  settings: settingsSlice.reducer,
+  history: historySlice.reducer,
+  templates: templatesSlice.reducer,
+  exercises: exercisesSlice.reducer,
+  editor: editorSlice.reducer,
+  ui: uiSlice.reducer,
+});
+
+export type RootState = ReturnType<typeof rootReducer>;
+
+export const createAppStore = () =>
+  configureStore({
+    reducer: rootReducer,
+    middleware: (defaults) => defaults({ serializableCheck: false, immutableCheck: false }),
+  });
+
+export type AppStore = ReturnType<typeof createAppStore>;
+export type AppDispatch = AppStore["dispatch"];
+
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector = useSelector.withTypes<RootState>();

@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { finishWorkout } from "../../core/workout";
+import { formatClock } from "../../core/units";
+import { useMessages } from "../../i18n";
+import { useAppDispatch, useAppSelector } from "../../store";
+import { editorSlice, historySlice, templatesSlice, uiSlice, type Target } from "../../store/slices";
+import { ExerciseCard } from "../components/ExerciseCard";
+import { Icon } from "../components/Icon";
+import { Prompt } from "../components/Prompt";
+import { RestBar, useNow } from "../components/RestBar";
+import { Sheet } from "../components/Sheet";
+
+type Ask = "finish" | "discard" | "nothing" | null;
+
+/** Logs the running workout, or edits a template with the same controls. */
+export function Editor({ target }: { target: Target }) {
+  const m = useMessages();
+  const dispatch = useAppDispatch();
+  const document = useAppSelector((state) => state.editor[target]);
+  const workout = useAppSelector((state) => state.editor.workout);
+  const [ask, setAsk] = useState<Ask>(null);
+  const [unnamed, setUnnamed] = useState(false);
+  const running = target === "workout";
+  const now = useNow(running);
+  if (!document) {
+    return null;
+  }
+  const close = () => dispatch(uiSlice.actions.uiChanged({ editor: null }));
+  const open = document.exercises.flatMap((entry) => entry.sets).filter((set) => !set.done).length;
+
+  const finish = () => {
+    const finished = workout && finishWorkout(workout, Date.now());
+    if (!finished) {
+      setAsk("nothing");
+      return;
+    }
+    dispatch(historySlice.actions.saved([finished]));
+    dispatch(editorSlice.actions.workoutClosed());
+    dispatch(uiSlice.actions.uiChanged({ editor: null, tab: "history", historyId: finished.id }));
+  };
+
+  const discard = () => {
+    dispatch(editorSlice.actions.workoutClosed());
+    close();
+  };
+
+  const saveTemplate = () => {
+    const template = dispatch((_, getState) => getState().editor.template);
+    if (!template?.name.trim()) {
+      setUnnamed(true);
+      return;
+    }
+    dispatch(templatesSlice.actions.saved([template]));
+    dispatch(editorSlice.actions.templateClosed());
+    close();
+  };
+
+  const closeTemplate = () => {
+    dispatch(editorSlice.actions.templateClosed());
+    close();
+  };
+
+  return (
+    <Sheet
+      title={running ? formatClock((now - (workout?.startedAt ?? now)) / 1000) : m.editor.templateTitle}
+      onClose={running ? close : closeTemplate}
+      closeIcon={running ? "down" : "close"}
+      closeLabel={running ? m.editor.minimise : m.common.cancel}
+      action={
+        <button
+          type="button"
+          className="button button--primary button--small"
+          onClick={running ? () => (open > 0 ? setAsk("finish") : finish()) : saveTemplate}
+        >
+          {running ? m.editor.finish : m.editor.saveTemplate}
+        </button>
+      }
+      footer={running ? <RestBar /> : undefined}
+    >
+      <input
+        className="textInput textInput--title"
+        aria-label={running ? m.editor.name : m.editor.templateName}
+        placeholder={running ? m.editor.name : m.editor.templateName}
+        value={document.name}
+        onChange={(event) => {
+          setUnnamed(false);
+          dispatch(editorSlice.actions.detailsChanged({ target, name: event.target.value }));
+        }}
+      />
+      {unnamed && (
+        <p className="exercise__warning" role="alert">
+          {m.editor.templateNeedsName}
+        </p>
+      )}
+      <textarea
+        className="textInput textInput--quiet"
+        aria-label={m.editor.notes}
+        placeholder={m.editor.notes}
+        rows={1}
+        value={document.notes}
+        onChange={(event) => dispatch(editorSlice.actions.detailsChanged({ target, notes: event.target.value }))}
+      />
+      {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
+      {document.exercises.map((entry, index) => (
+        <ExerciseCard key={entry.id} target={target} entry={entry} index={index} />
+      ))}
+      <button
+        type="button"
+        className="button button--primary"
+        onClick={() => dispatch(uiSlice.actions.uiChanged({ picker: target }))}
+      >
+        <Icon name="plus" /> {m.editor.addExercise}
+      </button>
+      {running && (
+        <button type="button" className="button button--danger" onClick={() => setAsk("discard")}>
+          {m.editor.discard}
+        </button>
+      )}
+
+      {ask === "finish" && (
+        <Prompt title={m.editor.finishTitle} body={m.editor.finishBody(open)} onClose={() => setAsk(null)}>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              setAsk(null);
+              finish();
+            }}
+          >
+            {m.editor.finish}
+          </button>
+          <button type="button" className="button" onClick={() => setAsk(null)}>
+            {m.editor.keep}
+          </button>
+        </Prompt>
+      )}
+      {(ask === "discard" || ask === "nothing") && (
+        <Prompt
+          title={ask === "discard" ? m.editor.discardTitle : m.editor.nothingTitle}
+          body={ask === "discard" ? m.editor.discardBody : m.editor.nothingBody}
+          onClose={() => setAsk(null)}
+        >
+          <button type="button" className="button button--danger" onClick={discard}>
+            {m.editor.discard}
+          </button>
+          <button type="button" className="button" onClick={() => setAsk(null)}>
+            {m.editor.keep}
+          </button>
+        </Prompt>
+      )}
+    </Sheet>
+  );
+}

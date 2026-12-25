@@ -1,0 +1,133 @@
+// Full flow against the production build: import, workout, restart, offline, history, backup.
+// Run `pnpm build` first, then `pnpm e2e -- <strong.csv>`.
+import { mkdirSync, readFileSync } from "node:fs";
+import { chromium, devices } from "playwright";
+import { preview } from "vite";
+
+const csv = process.argv.at(-1);
+mkdirSync("shots", { recursive: true });
+const server = await preview({ preview: { port: 4173 } });
+const url = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const context = await browser.newContext({
+  ...devices["iPhone 13"],
+  defaultBrowserType: undefined,
+  acceptDownloads: true,
+});
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(String(error)));
+page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+const shot = (name) => page.screenshot({ path: `shots/${name}.png` });
+const button = (name) => page.getByRole("button", { name, exact: true }).last();
+const check = (condition, what) => {
+  console.log(`${condition ? "ok  " : "FAIL"} ${what}`);
+  if (!condition) process.exitCode = 1;
+};
+const step = () => page.waitForTimeout(350);
+
+await page.goto(url);
+await page.evaluate(() => navigator.serviceWorker.ready);
+await shot("01-start-empty");
+
+await button("Settings").click();
+await page.locator('input[accept=".csv,text/csv"]').setInputFiles(csv);
+await button("kg").click();
+check((await page.getByRole("status").textContent()).includes("Imported 10 workouts"), "Strong import");
+
+await button("Workout").click();
+await button("Start empty workout").click();
+await button("Add exercises").click();
+await page
+  .getByRole("button", { name: /^Bench Press \(Barbell\)/ })
+  .first()
+  .click();
+await page
+  .getByRole("button", { name: /^Lat Pulldown \(Cable\)/ })
+  .first()
+  .click();
+await shot("02-picker");
+await button("Add 2").click();
+await step();
+// One tap logs the previous values
+const ticks = page.getByRole("button", { name: "Tick off set" });
+await ticks.nth(0).click();
+await ticks.nth(0).click();
+await step();
+const weight = page.getByLabel("kg, Set 2").first();
+check((await weight.inputValue()) === "70", "previous weight filled with one tap");
+check(await page.getByRole("timer").isVisible(), "rest timer runs");
+await weight.fill("72,5");
+await page.getByLabel("Reps, Set 2").first().fill("6");
+await page.getByLabel("Reps, Set 2").first().blur();
+await shot("03-workout");
+
+await page.reload();
+await step();
+check((await page.getByLabel("kg, Set 2").first().inputValue()) === "72.5", "running workout survives a restart");
+check((await page.getByRole("button", { name: "Untick set" }).count()) === 2, "ticks survive a restart");
+
+await context.setOffline(true);
+await page.reload();
+await step();
+check(await button("Finish").isVisible(), "app starts offline");
+await button("Finish").click();
+await shot("04-finish");
+await button("Finish").click();
+await step();
+await shot("05-workout-detail");
+check(await button("Do it again").isVisible(), "finished workout shown");
+await page.getByRole("button", { name: "Bench Press (Barbell)" }).last().click();
+await page.waitForTimeout(2500);
+check((await page.locator(".model__stage canvas").count()) === 1, "muscle model renders offline");
+await shot("06-exercise");
+await button("Back").click();
+await button("Back").click();
+await shot("07-history");
+await button("Exercises").click();
+await shot("08-exercises");
+await button("Settings").click();
+await shot("09-settings");
+const [download] = await Promise.all([page.waitForEvent("download").catch(() => null), button("Save backup").click()]);
+if (download) {
+  const backup = JSON.parse(readFileSync(await download.path(), "utf8"));
+  check(backup.workouts.length === 11, "backup contains all workouts");
+} else {
+  check(false, "backup download");
+}
+await context.setOffline(false);
+
+await button("Workout").click();
+await button("New template").click();
+await page.getByLabel("Template name").fill("Push");
+await button("Add exercises").click();
+await page
+  .getByRole("button", { name: /^Overhead Press \(Barbell\)/ })
+  .first()
+  .click();
+await page
+  .getByRole("button", { name: /^Plank/ })
+  .first()
+  .click();
+await button("Add 2").click();
+await shot("10-template");
+await button("Save").click();
+await step();
+check(await page.getByRole("button", { name: /Push/ }).isVisible(), "template saved");
+await page.emulateMedia({ colorScheme: "dark" });
+await shot("11-start-dark");
+await page.getByRole("button", { name: /Push/ }).click();
+await button("Start").click();
+await step();
+await shot("12-workout-dark");
+await page.setViewportSize({ width: 320, height: 640 });
+await step();
+const overflow = await page.evaluate(
+  () => document.querySelector(".sheet__body").scrollWidth - document.querySelector(".sheet__body").clientWidth,
+);
+check(overflow <= 0, "no sideways scrolling at 320 px");
+await shot("13-workout-320");
+
+check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
+await browser.close();
+await server.close();

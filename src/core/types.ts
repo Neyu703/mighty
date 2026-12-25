@@ -1,0 +1,83 @@
+import type { Measurement, SetType } from "../data/measurements";
+import type { Equipment, Muscle } from "../data/muscles";
+
+export type WeightUnit = "kg" | "lb";
+export type Language = "en" | "de";
+
+export interface Exercise {
+  id: string;
+  name: string;
+  equipment: Equipment;
+  measurement: Measurement;
+  primary: Muscle[];
+  secondary: Muscle[];
+  /** Logged per side. */
+  unilateral: boolean;
+  /** Path of a preview picture, shown when present. */
+  image?: string;
+}
+
+export interface SetEntry {
+  id: string;
+  type: SetType;
+  /** Kilograms. */
+  weight: number | null;
+  reps: number | null;
+  /** Metres. */
+  distance: number | null;
+  seconds: number | null;
+  rpe: number | null;
+  side: "left" | "right" | null;
+  notes: string;
+  done: boolean;
+}
+
+export interface WorkoutExercise {
+  id: string;
+  exerciseId: string;
+  notes: string;
+  /** Exercises sharing this id are performed as a superset. */
+  supersetId: string | null;
+  /** Rest after each set in seconds; null uses the default. */
+  restSeconds: number | null;
+  sets: SetEntry[];
+}
+
+export interface Workout {
+  id: string;
+  name: string;
+  /** Epoch milliseconds. */
+  startedAt: number;
+  endedAt: number | null;
+  notes: string;
+  exercises: WorkoutExercise[];
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  notes: string;
+  exercises: WorkoutExercise[];
+}
+
+export interface Settings {
+  unit: WeightUnit;
+  language: Language;
+  restSeconds: number;
+  sound: boolean;
+  lastBackupAt: number | null;
+}
+
+export interface RestTimer {
+  /** Epoch milliseconds; derived from timestamps so a suspended page stays correct. */
+  endsAt: number;
+  totalSeconds: number;
+}
+
+/** Everything that is stored on the device and contained in a backup. */
+export interface AppData {
+  settings: Settings;
+  workouts: Workout[];
+  templates: Template[];
+  customExercises: Exercise[];
+}

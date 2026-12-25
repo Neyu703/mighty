@@ -1,0 +1,48 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import { DB_NAME } from "./config/app";
+import { openDatabase } from "./db/database";
+import { connectDatabase } from "./db/persist";
+import { de } from "./i18n/de";
+import { en } from "./i18n/en";
+import { createAppStore } from "./store";
+import { uiSlice } from "./store/slices";
+import { App } from "./ui/App";
+import "./styles/global.scss";
+
+const store = createAppStore();
+const root = createRoot(document.getElementById("root")!);
+const messages = () => (store.getState().settings.language === "de" ? de : en);
+
+openDatabase(DB_NAME)
+  .then(async (database) => {
+    await connectDatabase(store, database, () =>
+      store.dispatch(uiSlice.actions.uiChanged({ toast: { kind: "message", text: messages().app.saveError } })),
+    );
+    // Asks the browser not to evict the data when storage runs low
+    void navigator.storage?.persist?.();
+    if (store.getState().editor.workout) {
+      store.dispatch(uiSlice.actions.uiChanged({ editor: "workout" }));
+    } else if (store.getState().editor.template) {
+      store.dispatch(uiSlice.actions.uiChanged({ editor: "template" }));
+    }
+    root.render(
+      <StrictMode>
+        <Provider store={store}>
+          <App />
+        </Provider>
+      </StrictMode>,
+    );
+  })
+  .catch(() => {
+    const text = /^de\b/i.test(navigator.language) ? de.app : en.app;
+    root.render(
+      <main className="page">
+        <p role="alert">{text.loadError}</p>
+        <button type="button" className="button button--primary" onClick={() => location.reload()}>
+          {text.retry}
+        </button>
+      </main>,
+    );
+  });
