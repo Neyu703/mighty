@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { generatePlan, type PlanRequest } from "../../core/generator";
+import { allowedExercises } from "../../core/limits";
 import { DAYS_PER_WEEK, DEFAULT_EQUIPMENT, GENERATOR_EQUIPMENT, GOALS } from "../../data/generator";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -13,16 +14,18 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const exercises = useAppSelector(selectExercises);
-  const { favouriteExercises, hiddenExercises, setTargets } = useAppSelector((state) => state.settings);
+  const { favouriteExercises, hiddenExercises, setTargets, excludedExercises, excludedMuscles } = useAppSelector(
+    (state) => state.settings,
+  );
   const [request, setRequest] = useState<PlanRequest>({ goal: "muscle", days: 3, equipment: DEFAULT_EQUIPMENT });
   const update = (changes: Partial<PlanRequest>) => setRequest((current) => ({ ...current, ...changes }));
   const plan = generatePlan(
     request,
     {
-      exercises,
+      exercises: allowedExercises(exercises, { excludedExercises, excludedMuscles }),
       favourites: favouriteExercises,
       hidden: hiddenExercises,
-      weeklySets: (muscle) => targetOf(setTargets, muscle)[0],
+      weeklySets: (muscle) => (excludedMuscles.includes(muscle) ? 0 : targetOf(setTargets, muscle)[0]),
     },
     m.generator.planName(m.generator.goals[request.goal], request.days),
   );

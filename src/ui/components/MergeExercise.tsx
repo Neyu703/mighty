@@ -26,6 +26,7 @@ export function MergeExercise({ exercise }: { exercise: Exercise }) {
       templates: [],
       pinnedNotes: {},
       favouriteExercises: [],
+      excludedExercises: [],
       goals: {},
       exerciseUnits: {},
       cardioFields: {},

@@ -1,7 +1,9 @@
+import { fittedBlock, type BlockWeek } from "./block";
 import { newId } from "./ids";
 import type { Programme, Template, WeightUnit, Workout } from "./types";
 import { fromKg, toKg } from "./units";
 import { createSet } from "./workout";
+import { BLOCK } from "../data/block";
 import type { ReadyPlan } from "../data/programmes";
 
 export type ProgrammeStatus = "idle" | "active" | "paused" | "finished";
@@ -38,16 +40,20 @@ export interface Session {
   templateId: string;
   /** Weights in percent of the template. */
   load: number;
+  /** Sets and effort of this week, in a block. */
+  target?: BlockWeek;
 }
 
 export function sessionAt(programme: Programme, position: number): Session {
   const length = programme.sessions.length;
   const week = Math.floor(position / length);
+  const target = programme.block && fittedBlock(programme.block, programme.weeks)[week];
   return {
     week: week + 1,
     day: (position % length) + 1,
     templateId: programme.sessions[position % length]!,
-    load: 100 + programme.step * week,
+    load: target?.deload ? BLOCK.deloadLoad : 100 + programme.step * week,
+    ...(target && { target }),
   };
 }
 

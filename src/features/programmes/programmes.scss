@@ -18,6 +18,12 @@
     font-size: 1.0625rem;
   }
 
+  &__target {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--tint);
+  }
+
   &__more {
     position: static;
     flex: none;
@@ -52,6 +58,49 @@
     small {
       font-weight: 400;
       color: var(--label-secondary);
+    }
+  }
+}
+
+.block {
+  &__week {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__numbers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .chip {
+      min-width: 44px;
+
+      &:disabled {
+        opacity: 0.4;
+      }
     }
   }
 }

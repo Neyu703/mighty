@@ -11,9 +11,12 @@ import { selectExerciseMap, selectUnitOf } from "../store/selectors";
 import { editorSlice, uiSlice } from "../store/slices";
 import { unlockSound } from "../platform/sound";
 
-/** Starts a workout, or opens the running one and says why nothing new was started. */
+/**
+ * Starts a workout, or opens the running one and says why nothing new was started.
+ * @param shortened the template was cut down, so it is not to be updated from this workout
+ */
 export const startWorkout =
-  (messages: Messages, template?: Template, programme?: ProgrammeSlot) =>
+  (messages: Messages, template?: Template, programme?: ProgrammeSlot, shortened?: boolean) =>
   (dispatch: AppDispatch, getState: () => RootState) => {
     unlockSound();
     if (getState().editor.workout) {
@@ -51,6 +54,12 @@ export const startWorkout =
         });
       },
     );
-    dispatch(editorSlice.actions.workoutStarted({ ...workout, ...(programme && { programme }) }));
+    dispatch(
+      editorSlice.actions.workoutStarted({
+        ...workout,
+        ...(programme && { programme }),
+        ...(shortened && { shortened }),
+      }),
+    );
     dispatch(uiSlice.actions.uiChanged({ editor: "workout", historyId: null, toast: null }));
   };
