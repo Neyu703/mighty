@@ -17,7 +17,12 @@ function placeAt(dialog: HTMLElement, anchor: HTMLElement): void {
   const from = anchor.getBoundingClientRect();
   const { offsetWidth: width, offsetHeight: height } = dialog;
   const below = from.bottom + EDGE + height <= window.innerHeight - EDGE;
-  const top = below ? from.bottom + EDGE : Math.max(EDGE, from.top - EDGE - height);
+  const placed = dialog.style.top
+    ? Number.parseFloat(dialog.style.top)
+    : below
+      ? from.bottom + EDGE
+      : from.top - EDGE - height;
+  const top = Math.max(EDGE, Math.min(placed, window.innerHeight - EDGE - height));
   const centre = from.left + from.width / 2;
   const left = Math.min(Math.max(EDGE, centre - width / 2), window.innerWidth - width - EDGE);
   Object.assign(dialog.style, {
@@ -37,9 +42,14 @@ export function Prompt({ title, body, onClose, children, anchor }: PromptProps) 
   }, []);
   // After the dialog is shown, so that its size is known; again when the content changes its height
   useEffect(() => {
-    if (anchor && ref.current) {
-      placeAt(ref.current, anchor);
+    const dialog = ref.current;
+    if (!anchor || !dialog) {
+      return undefined;
     }
+    placeAt(dialog, anchor);
+    const observer = new ResizeObserver(() => placeAt(dialog, anchor));
+    observer.observe(dialog);
+    return () => observer.disconnect();
   });
   const attach = useCallback((node: HTMLDialogElement | null) => {
     ref.current = node;

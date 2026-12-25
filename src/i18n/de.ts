@@ -308,6 +308,7 @@ export const de: Messages = {
     removed: "Übung entfernt",
     replaced: "Übung getauscht",
     replace: "Übung tauschen",
+    targetsAndTimers: "Ziele und Timer",
     lighter: (step) => `${step} weniger`,
     heavier: (step) => `${step} mehr`,
     use: "Nehmen",

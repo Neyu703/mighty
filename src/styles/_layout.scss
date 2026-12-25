@@ -828,3 +828,14 @@ button.row:active {
     }
   }
 }
+
+// Inside a menu the fold looks like its buttons
+.prompt .group__fold {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+}
+
+.prompt .group:has(> [aria-expanded="true"]) {
+  gap: 10px;
+}
