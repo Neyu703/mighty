@@ -241,6 +241,7 @@ export const de: Messages = {
   },
   exercises: {
     favourites: "Favoriten",
+    perHand: "Gewicht pro Hand (Volumen zählt doppelt)",
     favourite: "Favorit",
     hide: "In Listen ausblenden",
     unhide: "Wieder anzeigen",

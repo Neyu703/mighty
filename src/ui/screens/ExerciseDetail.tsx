@@ -80,7 +80,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
       {tab === "records" && (
         <>
           <ExerciseGoal exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
-          <ExerciseRecords sessions={sessions} measurement={exercise.measurement} />
+          <ExerciseRecords exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
         </>
       )}
       {tab === "history" && (

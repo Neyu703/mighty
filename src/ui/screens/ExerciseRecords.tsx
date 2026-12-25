@@ -2,15 +2,24 @@ import { recordRows, type RecordRow } from "../../core/records";
 import type { Session } from "../../core/stats";
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
+import { useAppSelector } from "../../store";
+import { selectVolumeFactor } from "../../store/selectors";
 import { useRecordLabel } from "../useRecordLabel";
 import { useValueText } from "../useValueText";
 
-export function ExerciseRecords({ sessions, measurement }: { sessions: Session[]; measurement: Measurement }) {
+interface ExerciseRecordsProps {
+  exerciseId: string;
+  sessions: Session[];
+  measurement: Measurement;
+}
+
+export function ExerciseRecords({ exerciseId, sessions, measurement }: ExerciseRecordsProps) {
   const m = useMessages();
   const format = useFormat();
   const write = useValueText();
   const label = useRecordLabel();
-  const rows = recordRows(sessions, measurement);
+  const factor = useAppSelector(selectVolumeFactor)(exerciseId);
+  const rows = recordRows(sessions, measurement, factor);
   const repRows = rows.filter((row) => row.kind === "reps");
 
   const list = (items: RecordRow[]) => (

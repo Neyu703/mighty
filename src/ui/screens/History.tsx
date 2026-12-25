@@ -11,7 +11,7 @@ import { formatClock, fromKg } from "../../core/units";
 import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, historySlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { Prompt } from "../components/Prompt";
@@ -30,6 +30,7 @@ function useStats() {
   const unit = useAppSelector((state) => state.settings.unit);
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
+  const factorOf = useAppSelector(selectVolumeFactor);
   return {
     exercises,
     unit,
@@ -38,6 +39,7 @@ function useStats() {
         workout,
         (id) => exercises.get(id)?.measurement ?? "reps",
         bodyKgAt(workout.startedAt),
+        factorOf,
       );
       const seconds = ((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000;
       return [

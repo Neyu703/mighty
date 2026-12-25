@@ -54,3 +54,11 @@ export const selectBodyKgAt = createSelector(
     return (time: number): number => valueAt(weights, time);
   },
 );
+
+/** How often the logged weight of an exercise counts into the volume. */
+export const selectVolumeFactor = createSelector(
+  (state: RootState) => state.settings.perHandExercises,
+  (perHand) =>
+    (exerciseId: string): number =>
+      perHand.includes(exerciseId) ? 2 : 1,
+);

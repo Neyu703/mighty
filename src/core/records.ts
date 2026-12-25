@@ -17,14 +17,20 @@ export interface RecordRow {
 }
 
 /** Every record of an exercise: what the records tab lists and the summary announces. */
-export function recordRows(sessions: Session[], measurement: Measurement): RecordRow[] {
+export function recordRows(
+  sessions: Session[],
+  measurement: Measurement,
+  /** 2 where the logged weight is per hand; only the session total counts both. */
+  factor = 1,
+): RecordRow[] {
   const rows: RecordRow[] = recordsOf(sessions, measurement).map(({ key, value, startedAt }) => ({
     kind: key,
     value,
     unit: RECORD_UNITS[key],
     startedAt,
   }));
-  const bestSession = measurement === "weightReps" ? seriesOf(sessions, "volume") : [];
+  const bestSession =
+    measurement === "weightReps" ? seriesOf(sessions, "volume", (set) => (set.weight ?? 0) * factor) : [];
   if (bestSession.length > 0) {
     const best = bestSession.reduce((top, point) => (point.value > top.value ? point : top));
     rows.push({ kind: "bestSession", value: best.value, unit: "weight", startedAt: best.time });
@@ -51,6 +57,7 @@ export function summaryOf(
   workout: Workout,
   history: Workout[],
   measurementOf: (exerciseId: string) => Measurement,
+  factorOf: (exerciseId: string) => number = () => 1,
 ): ExerciseSummary[] {
   const upToNow = [...history.filter((item) => item.id !== workout.id && item.startedAt < workout.startedAt), workout];
   return [...new Set(workout.exercises.map((entry) => entry.exerciseId))].map((exerciseId) => {
@@ -64,7 +71,9 @@ export function summaryOf(
     return {
       exerciseId,
       firstTime: !previous,
-      records: previous ? recordRows(sessions, measurement).filter((row) => row.startedAt === workout.startedAt) : [],
+      records: previous
+        ? recordRows(sessions, measurement, factorOf(exerciseId)).filter((row) => row.startedAt === workout.startedAt)
+        : [],
       change:
         value === undefined || before === undefined
           ? null

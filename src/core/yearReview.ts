@@ -66,6 +66,7 @@ export function yearReviewOf(
   measurementOf: (exerciseId: string) => Measurement,
   year: number,
   bodyKgAt: (time: number) => number = () => 0,
+  factorOf?: (exerciseId: string) => number,
 ): YearReview {
   const inYear = workouts.filter((workout) => yearOf(workout.startedAt) === year);
   const months = Array<number>(12).fill(0);
@@ -76,7 +77,7 @@ export function yearReviewOf(
   let volume = 0;
   for (const workout of inYear) {
     const day = new Date(workout.startedAt);
-    const lifted = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt));
+    const lifted = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
     months[day.getMonth()]! += lifted;
     weekdays[(day.getDay() + 6) % 7]! += 1;
     seconds += secondsOf(workout);

@@ -148,6 +148,7 @@ export function weeksOf(
   count: number,
   now: number,
   bodyKgAt: (time: number) => number = () => 0,
+  factorOf?: (exerciseId: string) => number,
 ): Week[] {
   const weeks = Array.from({ length: count }, (_, index) => ({
     start: mondayOf(now, count - 1 - index),
@@ -162,7 +163,7 @@ export function weeksOf(
     if (week) {
       week.workouts++;
       week.sets += workout.exercises.reduce((total, entry) => total + working(entry.sets).length, 0);
-      week.volume += workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt));
+      week.volume += workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
       week.seconds += secondsOf(workout);
     }
   }

@@ -6,7 +6,7 @@ import { CHART_RANGES, CHARTS, DAYS_PER_MONTH, METRICS, type ChartRange, type Me
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor } from "../../store/selectors";
 import { Choice } from "../charts/Choice";
 import { TrendChart } from "../charts/TrendChart";
 import { useValueText } from "../useValueText";
@@ -29,11 +29,16 @@ export function ExerciseCharts({ exerciseId, sessions, measurement }: ExerciseCh
   const format = useFormat();
   const write = useValueText();
   const bodyKgAt = useAppSelector(selectBodyKgAt);
+  const factor = useAppSelector(selectVolumeFactor)(exerciseId);
   const [picked, setPicked] = useState<MetricKey | null>(null);
   const [range, setRange] = useState<ChartRange>("year");
   const [now] = useState(Date.now);
   const series = (key: MetricKey) =>
-    seriesOf(sessions, key, (set, startedAt) => movedWeight(set.weight, measurement, bodyKgAt(startedAt)));
+    seriesOf(sessions, key, (set, startedAt) => {
+      // Only totals count both hands; the weights themselves stay as logged
+      const hands = METRICS[key].value === "setVolume" ? factor : 1;
+      return movedWeight((set.weight ?? 0) * hands, measurement, bodyKgAt(startedAt));
+    });
   // Effort charts only for exercises that have an RPE logged
   const effort: MetricKey[] = measurement === "weightReps" ? ["effort1RM", "averageRpe"] : ["averageRpe"];
   const metrics = [...CHARTS[measurement], ...(series("averageRpe").length > 0 ? effort : [])];

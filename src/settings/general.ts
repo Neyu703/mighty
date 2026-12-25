@@ -46,6 +46,8 @@ export const general = defineSection(
     },
     favouriteExercises: hidden<string[]>([], parseIds),
     hiddenExercises: hidden<string[]>([], parseIds),
+    /** Exercises whose logged weight is per hand. */
+    perHandExercises: hidden<string[]>([], parseIds),
     lastBackupAt: hidden<number | null>(null, time),
     backupPostponedAt: hidden<number | null>(null, time),
   },

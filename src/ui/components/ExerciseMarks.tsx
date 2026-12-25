@@ -1,7 +1,9 @@
 import { toggledId } from "../../core/favourites";
 import { CATALOGUE } from "../../data/catalogue";
+import { MEASUREMENTS } from "../../data/measurements";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { selectExerciseMap } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { Icon } from "./Icon";
 
@@ -11,6 +13,9 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
   const dispatch = useAppDispatch();
   const favourites = useAppSelector((state) => state.settings.favouriteExercises);
   const hidden = useAppSelector((state) => state.settings.hiddenExercises);
+  const perHand = useAppSelector((state) => state.settings.perHandExercises);
+  const measurement = useAppSelector((state) => selectExerciseMap(state).get(exerciseId)?.measurement);
+  const isPerHand = perHand.includes(exerciseId);
   const isFavourite = favourites.includes(exerciseId);
   const builtIn = CATALOGUE.some((item) => item.id === exerciseId);
   return (
@@ -34,6 +39,18 @@ export function ExerciseMarks({ exerciseId }: { exerciseId: string }) {
           }
         >
           {hidden.includes(exerciseId) ? m.exercises.unhide : m.exercises.hide}
+        </button>
+      )}
+      {measurement && MEASUREMENTS[measurement].countsVolume && (
+        <button
+          type="button"
+          className={`button${isPerHand ? " button--primary" : ""}`}
+          aria-pressed={isPerHand}
+          onClick={() =>
+            dispatch(settingsSlice.actions.settingsChanged({ perHandExercises: toggledId(perHand, exerciseId) }))
+          }
+        >
+          {m.exercises.perHand}
         </button>
       )}
     </div>

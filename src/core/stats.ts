@@ -114,6 +114,8 @@ export function workoutVolume(
   workout: Workout,
   measurementOf: (exerciseId: string) => Measurement,
   bodyKg = 0,
+  /** 2 where the logged weight is per hand. */
+  factorOf: (exerciseId: string) => number = () => 1,
 ): number {
   let total = 0;
   for (const entry of workout.exercises) {
@@ -122,7 +124,8 @@ export function workoutVolume(
     if (countsVolume || (bodyKg > 0 && bodyShare !== 0)) {
       for (const set of entry.sets) {
         if (set.done && set.type !== "warmup") {
-          total += movedWeight(set.weight, measurement, bodyKg) * (set.reps ?? 0);
+          const logged = (set.weight ?? 0) * factorOf(entry.exerciseId);
+          total += movedWeight(logged, measurement, bodyKg) * (set.reps ?? 0);
         }
       }
     }

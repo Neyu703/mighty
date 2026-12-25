@@ -5,7 +5,7 @@ import { workoutVolume } from "../../core/stats";
 import { formatClock, fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { Sheet } from "../components/Sheet";
 import { useRecordLabel } from "../useRecordLabel";
@@ -25,12 +25,13 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
   const workouts = useAppSelector(selectWorkouts);
   const workout = useAppSelector((state) => state.history[workoutId]);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
+  const factorOf = useAppSelector(selectVolumeFactor);
   if (!workout) {
     return null;
   }
   const measurementOf = (id: string) => exercises.get(id)?.measurement ?? "reps";
-  const summary = summaryOf(workout, workouts, measurementOf);
-  const volume = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt));
+  const summary = summaryOf(workout, workouts, measurementOf, factorOf);
+  const volume = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
   const sets = workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.type !== "warmup").length;
   const records = summary.reduce((total, item) => total + item.records.length, 0);
   const close = () => dispatch(uiSlice.actions.uiChanged({ summaryId: null }));

@@ -6,7 +6,7 @@ import type { Muscle } from "../../data/muscles";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { Choice } from "../charts/Choice";
 import { RankedBars } from "../charts/RankedBars";
 import { TrendChart } from "../charts/TrendChart";
@@ -26,13 +26,14 @@ export function TrainingStats() {
   const workouts = useAppSelector(selectWorkouts);
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
+  const factorOf = useAppSelector(selectVolumeFactor);
   const [range, setRange] = useState<OverviewRange>("quarter");
   const [metric, setMetric] = useState<WeekMetric>("workouts");
   const [now] = useState(Date.now);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [year, setYear] = useState<number | null>(null);
   const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
-  const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt);
+  const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt, factorOf);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
   const write = (key: WeekMetric, value: number) => {
     if (key === "volume") {

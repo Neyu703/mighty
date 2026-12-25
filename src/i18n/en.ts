@@ -240,6 +240,7 @@ export const en = {
   },
   exercises: {
     favourites: "Favourites",
+    perHand: "Weight is per hand (volume counts twice)",
     favourite: "Favourite",
     hide: "Hide from lists",
     unhide: "Show in lists again",

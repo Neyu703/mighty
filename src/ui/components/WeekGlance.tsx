@@ -3,7 +3,7 @@ import { streakOf, weeksOf, type Streak } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 
 const METRICS = ["workouts", "sets", "volume"] as const;
 
@@ -17,11 +17,19 @@ export function WeekGlance() {
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const goal = useAppSelector((state) => Number(state.settings.weeklyGoal));
+  const factorOf = useAppSelector(selectVolumeFactor);
   const [now] = useState(Date.now);
   if (!shown || workouts.length === 0) {
     return null;
   }
-  const [last, current] = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", 2, now, bodyKgAt);
+  const [last, current] = weeksOf(
+    workouts,
+    (id) => exercises.get(id)?.measurement ?? "reps",
+    2,
+    now,
+    bodyKgAt,
+    factorOf,
+  );
   const write = (key: (typeof METRICS)[number], value: number) =>
     key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);
 

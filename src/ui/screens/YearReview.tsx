@@ -3,7 +3,7 @@ import type { Workout } from "../../core/types";
 import { yearReviewOf } from "../../core/yearReview";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt, selectExerciseMap } from "../../store/selectors";
+import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap } from "../../store/selectors";
 import { Sheet } from "../components/Sheet";
 
 interface YearReviewProps {
@@ -18,7 +18,8 @@ export function YearReview({ year, workouts, onClose }: YearReviewProps) {
   const unit = useAppSelector((state) => state.settings.unit);
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
-  const review = yearReviewOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", year, bodyKgAt);
+  const factorOf = useAppSelector(selectVolumeFactor);
+  const review = yearReviewOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", year, bodyKgAt, factorOf);
   const tiles = [
     [m.insights.weekMetrics.workouts, format.number(review.workouts, 0)],
     [m.insights.weekMetrics.seconds, `${format.number(review.seconds / 3600, 1)} h`],
