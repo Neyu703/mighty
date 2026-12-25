@@ -1,4 +1,8 @@
-import { choice, defineSection, hidden } from "./define";
+import { choice, count, defineSection, hidden } from "./define";
+
+const OFF = { en: "Off", de: "Aus" };
+
+const time = (stored: unknown) => (stored === null || typeof stored === "number" ? stored : undefined);
 
 export const PINNED_NOTE_LENGTH = 300;
 
@@ -28,8 +32,15 @@ export const general = defineSection(
       exercises: { en: "Exercises", de: "Übungen" },
     }),
     pinnedNotes: hidden<Record<string, string>>({}, parseNotes),
-    lastBackupAt: hidden<number | null>(null, (stored) =>
-      stored === null || typeof stored === "number" ? stored : undefined,
-    ),
+    backupWorkouts: {
+      ...count({ en: "Backup reminder after workouts", de: "Ans Backup erinnern nach Trainings" }, OFF),
+      initial: 10,
+    },
+    backupDays: {
+      ...count({ en: "Backup reminder after days", de: "Ans Backup erinnern nach Tagen" }, OFF),
+      initial: 30,
+    },
+    lastBackupAt: hidden<number | null>(null, time),
+    backupPostponedAt: hidden<number | null>(null, time),
   },
 );

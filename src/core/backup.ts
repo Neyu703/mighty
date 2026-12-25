@@ -60,6 +60,25 @@ export function readBackup(text: string): Backup {
   return { ...backup, body: backup.body ?? [] } as Backup;
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Whether it is time to offer a backup. Counting starts over with each backup and each postponement,
+ * and there is nothing to offer without a finished workout since then.
+ * @returns the number of workouts not backed up, or null while there is no reason to ask
+ */
+export function backupDue(settings: Settings, workouts: readonly Workout[], now: number): number | null {
+  const { backupWorkouts, backupDays, lastBackupAt, backupPostponedAt } = settings;
+  const since = Math.max(lastBackupAt ?? 0, backupPostponedAt ?? 0);
+  const times = workouts.map((workout) => workout.endedAt ?? workout.startedAt).filter((time) => time > since);
+  if (times.length === 0) {
+    return null;
+  }
+  const manyWorkouts = backupWorkouts > 0 && times.length >= backupWorkouts;
+  const longAgo = backupDays > 0 && now - (since || Math.min(...times)) >= backupDays * DAY_MS;
+  return manyWorkouts || longAgo ? times.length : null;
+}
+
 /** Adds the backup to the current data; entries with the same id are replaced, nothing is removed. */
 export function mergeData(current: AppData, incoming: AppData): AppData {
   const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry | Gym>(

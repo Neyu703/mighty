@@ -6,6 +6,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectTemplates, selectWorkouts } from "../../store/selectors";
 import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
+import { BackupReminder } from "../components/BackupReminder";
 import { Icon } from "../components/Icon";
 import { ImportButton } from "../components/ImportButton";
 import { Prompt } from "../components/Prompt";
@@ -50,6 +51,7 @@ export function Start() {
         </button>
       )}
       {!hasHistory && <ImportButton className="button" />}
+      <BackupReminder />
       <div className="listHeader">
         <h2 className="listTitle">{m.start.templates}</h2>
         <button

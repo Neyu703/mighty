@@ -16,6 +16,13 @@ export const de: Messages = {
     more: "Mehr",
     loading: "Lädt…",
   },
+  backupReminder: {
+    title: "Sichere deine Daten",
+    body: (workouts) =>
+      `${workouts} ${workouts === 1 ? "Training liegt" : "Trainings liegen"} bisher nur auf diesem Handy.`,
+    save: "Backup speichern",
+    later: "Später",
+  },
   start: {
     title: "Training",
     quickStart: "Leeres Training starten",

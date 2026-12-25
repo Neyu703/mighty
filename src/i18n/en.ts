@@ -14,6 +14,13 @@ export const en = {
     more: "More",
     loading: "Loading…",
   },
+  backupReminder: {
+    title: "Back up your data",
+    body: (workouts: number) =>
+      `${workouts} ${workouts === 1 ? "workout is" : "workouts are"} only on this phone so far.`,
+    save: "Save backup",
+    later: "Later",
+  },
   start: {
     title: "Workout",
     quickStart: "Start empty workout",
