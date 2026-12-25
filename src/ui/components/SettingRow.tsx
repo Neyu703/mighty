@@ -1,3 +1,4 @@
+import { useLanguage } from "../../i18n";
 import type { Input, Label, Row } from "../../settings/define";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";
@@ -5,7 +6,7 @@ import { ChoiceField } from "./ChoiceField";
 import { NumberField } from "./NumberDialog";
 
 export function useText(): (label: Label) => string {
-  const language = useAppSelector((state) => state.settings.language);
+  const language = useLanguage();
   return (label) => label[language];
 }
 

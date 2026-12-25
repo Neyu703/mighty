@@ -22,7 +22,8 @@ export const general = defineSection(
   "app",
   { en: "App", de: "App" },
   {
-    language: choice({ en: "Language", de: "Sprache" }, "en", {
+    language: choice({ en: "Language", de: "Sprache" }, "auto", {
+      auto: { en: "Like the phone", de: "Wie das Handy" },
       en: { en: "English", de: "English" },
       de: { en: "Deutsch", de: "Deutsch" },
     }),

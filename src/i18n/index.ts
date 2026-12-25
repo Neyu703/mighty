@@ -1,3 +1,4 @@
+import { resolveLanguage } from "../core/language";
 import { useAppSelector } from "../store";
 import { de } from "./de";
 import { en } from "./en";
@@ -5,12 +6,15 @@ import type { Language } from "../core/types";
 
 const MESSAGES = { en, de };
 
-export const useMessages = () => MESSAGES[useAppSelector((state) => state.settings.language)];
+export const useLanguage = (): Language =>
+  useAppSelector((state) => resolveLanguage(state.settings.language, navigator.language));
+
+export const useMessages = () => MESSAGES[useLanguage()];
 
 const LOCALES: Record<Language, string> = { en: "en-GB", de: "de-DE" };
 
 export function useFormat() {
-  const locale = LOCALES[useAppSelector((state) => state.settings.language)];
+  const locale = LOCALES[useLanguage()];
   return {
     number: (value: number, digits = 2) => value.toLocaleString(locale, { maximumFractionDigits: digits }),
     day: (time: number) =>

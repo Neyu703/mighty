@@ -5,7 +5,7 @@ import { newId } from "../../core/ids";
 import type { BodyEntry } from "../../core/types";
 import { BODY_KINDS, BODY_METRICS, type BodyKind } from "../../data/body";
 import { CHART_RANGES, type ChartRange } from "../../data/insights";
-import { useFormat, useMessages } from "../../i18n";
+import { useLanguage, useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { bodySlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
@@ -30,7 +30,7 @@ export function Body() {
   const format = useFormat();
   const dispatch = useAppDispatch();
   const [kind, setKind] = useState<BodyKind>("weight");
-  const language = useAppSelector((state) => state.settings.language);
+  const language = useLanguage();
   const unit = useAppSelector((state) => state.settings.unit);
   const all = useAppSelector((state) => state.body);
   const [range, setRange] = useState<ChartRange>("year");

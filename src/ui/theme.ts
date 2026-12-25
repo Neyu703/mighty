@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n";
 import { useEffect } from "react";
 import { isDark, resolveTheme, themeVariables } from "../core/theme";
 import { useAppSelector } from "../store";
@@ -5,7 +6,8 @@ import { useAppSelector } from "../store";
 /** Puts the chosen look onto the document as CSS variables and data attributes. */
 export function useLook(): void {
   const settings = useAppSelector((state) => state.settings);
-  const { themeId, customThemes, textSize, density, corners, buttons, typeface, motion, language } = settings;
+  const { themeId, customThemes, textSize, density, corners, buttons, typeface, motion } = settings;
+  const language = useLanguage();
   useEffect(() => {
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
