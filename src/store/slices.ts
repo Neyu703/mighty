@@ -199,6 +199,9 @@ export const editorSlice = createSlice({
         entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
       }
     },
+    setsAppended: (state, action: PayloadAction<EntryRef & { sets: SetEntry[] }>) => {
+      entryOf(state, action.payload)?.sets.push(...action.payload.sets);
+    },
     /** Puts warm-up sets first, in place of the warm-ups not yet done. */
     warmupAdded: (state, action: PayloadAction<EntryRef & { ramp: { weight: number; reps: number }[] }>) => {
       const entry = entryOf(state, action.payload);

@@ -1,0 +1,39 @@
+.interval {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  &__phase {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--label-secondary);
+    transition: color var(--dur) var(--ease);
+  }
+
+  &--work &__phase {
+    color: var(--tint);
+  }
+
+  &__time {
+    font-size: clamp(4.5rem, 30vw, 10rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  &__round {
+    color: var(--label-secondary);
+  }
+}
+
+/* Little height: keep the time and the button on one screen */
+@media (max-height: 480px) {
+  .interval__time {
+    font-size: 4rem;
+  }
+}
