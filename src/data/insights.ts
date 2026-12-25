@@ -6,9 +6,9 @@ import type { Measurement, SetField } from "./measurements";
  */
 interface MetricRule {
   /** What one set contributes; sets without it are skipped. */
-  value: "estimated1RM" | "setVolume" | "pace" | SetField;
+  value: "estimated1RM" | "effort1RM" | "setVolume" | "pace" | "rpe" | SetField;
   /** How the sets of one workout become one number. */
-  combine: "max" | "min" | "sum";
+  combine: "max" | "min" | "sum" | "mean";
   /** How the number is written. */
   unit: "weight" | "count" | "clock" | "distance" | "pace";
 }
@@ -24,6 +24,8 @@ export const METRICS = {
   totalTime: { value: "seconds", combine: "sum", unit: "clock" },
   totalDistance: { value: "distance", combine: "sum", unit: "distance" },
   bestPace: { value: "pace", combine: "min", unit: "pace" },
+  effort1RM: { value: "effort1RM", combine: "max", unit: "weight" },
+  averageRpe: { value: "rpe", combine: "mean", unit: "count" },
 } satisfies Record<string, MetricRule>;
 
 export type MetricKey = keyof typeof METRICS;
@@ -38,6 +40,9 @@ export const CHARTS: Record<Measurement, MetricKey[]> = {
   weightDuration: ["topWeight", "longestTime", "totalTime"],
   distanceDuration: ["totalDistance", "totalTime", "bestPace"],
 };
+
+/** RPE from which on the reps left in reserve count towards the estimated maximum. */
+export const EFFORT_RPE: [number, number] = [6, 10];
 
 /** Ways of tracking where "heaviest weight for n reps" means something. */
 export const REP_RECORDS: Measurement[] = ["weightReps", "weightedBodyweight"];

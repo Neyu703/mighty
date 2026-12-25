@@ -225,6 +225,8 @@ export const en = {
       totalTime: "Total time",
       totalDistance: "Distance",
       bestPace: "Best pace",
+      effort1RM: "1RM with RPE",
+      averageRpe: "Average RPE",
     },
     noPoints: "Nothing logged in this time span.",
     noRecords: "No records yet. They appear after your first working set.",

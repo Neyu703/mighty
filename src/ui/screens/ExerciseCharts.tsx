@@ -19,13 +19,13 @@ export function ExerciseCharts({ sessions, measurement }: { sessions: Session[];
   const [picked, setPicked] = useState<MetricKey | null>(null);
   const [range, setRange] = useState<ChartRange>("year");
   const [now] = useState(Date.now);
-  const metrics = CHARTS[measurement];
+  const series = (key: MetricKey) =>
+    seriesOf(sessions, key, (set, startedAt) => movedWeight(set.weight, measurement, bodyKgAt(startedAt)));
+  // Effort charts only for exercises that have an RPE logged
+  const effort: MetricKey[] = measurement === "weightReps" ? ["effort1RM", "averageRpe"] : ["averageRpe"];
+  const metrics = [...CHARTS[measurement], ...(series("averageRpe").length > 0 ? effort : [])];
   const metric = picked && metrics.includes(picked) ? picked : metrics[0]!;
-  const points = withinRange(
-    seriesOf(sessions, metric, (set, startedAt) => movedWeight(set.weight, measurement, bodyKgAt(startedAt))),
-    range,
-    now,
-  );
+  const points = withinRange(series(metric), range, now);
 
   const showTrend = useAppSelector((state) => state.settings.trendLines);
   const trend = showTrend ? fitTrend(points, "theil-sen") : null;

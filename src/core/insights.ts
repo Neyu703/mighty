@@ -1,5 +1,6 @@
 import {
   CHART_RANGES,
+  EFFORT_RPE,
   HEAT_LEVELS,
   METRICS,
   REP_RECORD_LIMIT,
@@ -35,6 +36,15 @@ function setValue(set: SetEntry, value: (typeof METRICS)[MetricKey]["value"], mo
   if (value === "estimated1RM") {
     return estimate1RM(set.weight ?? 0, set.reps ?? 0) || null;
   }
+  if (value === "rpe") {
+    return set.rpe;
+  }
+  if (value === "effort1RM") {
+    // Reps left in reserve count as done
+    const [lowest, highest] = EFFORT_RPE;
+    const usable = set.rpe !== null && set.rpe >= lowest && set.rpe <= highest;
+    return usable && moved > 0 && set.reps ? estimate1RM(moved, set.reps + highest - set.rpe!) : null;
+  }
   if (value === "setVolume") {
     return moved * (set.reps ?? 0) || null;
   }
@@ -61,7 +71,9 @@ export function seriesOf(
       if (values.length === 0) {
         return [];
       }
-      const combined = combine === "sum" ? values.reduce((total, next) => total + next, 0) : Math[combine](...values);
+      const total = () => values.reduce((sum, next) => sum + next, 0);
+      const combined =
+        combine === "sum" ? total() : combine === "mean" ? total() / values.length : Math[combine](...values);
       return [{ time: session.startedAt, value: combined }];
     })
     .sort((first, second) => first.time - second.time);

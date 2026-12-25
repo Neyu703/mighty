@@ -232,6 +232,8 @@ export const de: Messages = {
       totalTime: "Zeit gesamt",
       totalDistance: "Strecke",
       bestPace: "Beste Pace",
+      effort1RM: "1RM mit RPE",
+      averageRpe: "RPE im Schnitt",
     },
     noPoints: "In diesem Zeitraum nichts geloggt.",
     noRecords: "Noch keine Rekorde. Nach dem ersten Arbeitssatz stehen sie hier.",
