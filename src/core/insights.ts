@@ -1,0 +1,142 @@
+import {
+  CHART_RANGES,
+  METRICS,
+  REP_RECORD_LIMIT,
+  SECONDARY_SHARE,
+  type ChartRange,
+  type MetricKey,
+} from "../data/insights";
+import type { Muscle, MuscleUsage } from "../data/muscles";
+import { estimate1RM, workoutVolume, type Session } from "./stats";
+import type { Measurement } from "../data/measurements";
+import type { SetEntry, Workout } from "./types";
+
+const DAY_MS = 86_400_000;
+
+export interface Point {
+  time: number;
+  value: number;
+}
+
+export interface RepRecord {
+  reps: number;
+  weight: number;
+  startedAt: number;
+}
+
+const working = (sets: SetEntry[]): SetEntry[] => sets.filter((set) => set.type !== "warmup");
+
+function setValue(set: SetEntry, value: (typeof METRICS)[MetricKey]["value"]): number | null {
+  if (value === "estimated1RM") {
+    return estimate1RM(set.weight ?? 0, set.reps ?? 0) || null;
+  }
+  if (value === "setVolume") {
+    return (set.weight ?? 0) * (set.reps ?? 0) || null;
+  }
+  if (value === "pace") {
+    // Seconds per kilometre
+    return set.distance && set.seconds ? set.seconds / (set.distance / 1000) : null;
+  }
+  return set[value] || null;
+}
+
+/** One point per session that has the value, oldest first. Warm-ups never count. */
+export function seriesOf(sessions: Session[], metric: MetricKey): Point[] {
+  const { value, combine } = METRICS[metric];
+  return sessions
+    .flatMap((session) => {
+      const values = working(session.sets).flatMap((set) => setValue(set, value) ?? []);
+      if (values.length === 0) {
+        return [];
+      }
+      const combined = combine === "sum" ? values.reduce((total, next) => total + next, 0) : Math[combine](...values);
+      return [{ time: session.startedAt, value: combined }];
+    })
+    .sort((first, second) => first.time - second.time);
+}
+
+export function withinRange(points: Point[], range: ChartRange, now: number): Point[] {
+  const days = CHART_RANGES[range];
+  return days === null ? points : points.filter((point) => point.time >= now - days * DAY_MS);
+}
+
+/** Heaviest working set for every rep count, with the first day it was lifted. */
+export function repRecordsOf(sessions: Session[]): RepRecord[] {
+  const best = new Map<number, RepRecord>();
+  for (const session of [...sessions].sort((first, second) => first.startedAt - second.startedAt)) {
+    for (const { reps, weight } of working(session.sets)) {
+      if (reps && weight && reps <= REP_RECORD_LIMIT && weight > (best.get(reps)?.weight ?? 0)) {
+        best.set(reps, { reps, weight, startedAt: session.startedAt });
+      }
+    }
+  }
+  return [...best.values()].sort((first, second) => first.reps - second.reps);
+}
+
+export interface Week {
+  /** Monday, local midnight. */
+  start: number;
+  workouts: number;
+  sets: number;
+  volume: number;
+}
+
+function mondayOf(time: number, weeksBack: number): number {
+  const day = new Date(time);
+  day.setHours(0, 0, 0, 0);
+  // Calendar arithmetic, so a clock change does not move a week's start
+  day.setDate(day.getDate() - ((day.getDay() + 6) % 7) - weeksBack * 7);
+  return day.getTime();
+}
+
+/** The last `count` calendar weeks up to now, oldest first, empty weeks included. */
+export function weeksOf(
+  workouts: Workout[],
+  measurementOf: (exerciseId: string) => Measurement,
+  count: number,
+  now: number,
+): Week[] {
+  const weeks = Array.from({ length: count }, (_, index) => ({
+    start: mondayOf(now, count - 1 - index),
+    workouts: 0,
+    sets: 0,
+    volume: 0,
+  }));
+  const byStart = new Map(weeks.map((week) => [week.start, week]));
+  for (const workout of workouts) {
+    const week = byStart.get(mondayOf(workout.startedAt, 0));
+    if (week) {
+      week.workouts++;
+      week.sets += workout.exercises.reduce((total, entry) => total + working(entry.sets).length, 0);
+      week.volume += workoutVolume(workout, measurementOf);
+    }
+  }
+  return weeks;
+}
+
+export interface MuscleSets {
+  muscle: Muscle;
+  sets: number;
+}
+
+/** Working sets per muscle since a moment, most trained first. */
+export function muscleSetsOf(
+  workouts: Workout[],
+  usageOf: (exerciseId: string) => MuscleUsage | undefined,
+  since: number,
+): MuscleSets[] {
+  const totals = new Map<Muscle, number>();
+  const add = (muscles: Muscle[], sets: number) =>
+    muscles.forEach((muscle) => totals.set(muscle, (totals.get(muscle) ?? 0) + sets));
+  for (const workout of workouts.filter((item) => item.startedAt >= since)) {
+    for (const entry of workout.exercises) {
+      const usage = usageOf(entry.exerciseId);
+      const sets = working(entry.sets).length;
+      if (usage && sets > 0) {
+        add(usage.primary, sets);
+        add(usage.secondary, sets * SECONDARY_SHARE);
+      }
+    }
+  }
+  return [...totals].map(([muscle, sets]) => ({ muscle, sets })).sort((first, second) => second.sets - first.sets);
+}

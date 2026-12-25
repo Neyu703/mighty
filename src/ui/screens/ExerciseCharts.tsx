@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { seriesOf, withinRange } from "../../core/insights";
+import type { Session } from "../../core/stats";
+import { CHART_RANGES, CHARTS, METRICS, type ChartRange, type MetricKey } from "../../data/insights";
+import type { Measurement } from "../../data/measurements";
+import { useFormat, useMessages } from "../../i18n";
+import { Choice } from "../charts/Choice";
+import { TrendChart } from "../charts/TrendChart";
+import { useValueText } from "../useValueText";
+
+export function ExerciseCharts({ sessions, measurement }: { sessions: Session[]; measurement: Measurement }) {
+  const m = useMessages();
+  const format = useFormat();
+  const write = useValueText();
+  const [picked, setPicked] = useState<MetricKey | null>(null);
+  const [range, setRange] = useState<ChartRange>("year");
+  const [now] = useState(Date.now);
+  const metrics = CHARTS[measurement];
+  const metric = picked && metrics.includes(picked) ? picked : metrics[0]!;
+  const points = withinRange(seriesOf(sessions, metric), range, now);
+
+  return (
+    <>
+      <Choice
+        label={m.insights.chart}
+        options={metrics.map((key) => [key, m.insights.metrics[key]] as const)}
+        value={metric}
+        onPick={setPicked}
+      />
+      <section className="card">
+        {points.length === 0 ? (
+          <p className="empty">{m.insights.noPoints}</p>
+        ) : (
+          <TrendChart
+            key={`${metric}-${range}`}
+            kind="line"
+            title={m.insights.metrics[metric]}
+            data={points.map((point) => ({
+              key: point.time,
+              at: point.time,
+              label: format.day(point.time),
+              value: point.value,
+            }))}
+            format={(value) => write(value, METRICS[metric].unit)}
+          />
+        )}
+      </section>
+      <Choice
+        look="segments"
+        label={m.insights.range}
+        options={(Object.keys(CHART_RANGES) as ChartRange[]).map((key) => [key, m.insights.ranges[key]] as const)}
+        value={range}
+        onPick={setRange}
+      />
+    </>
+  );
+}

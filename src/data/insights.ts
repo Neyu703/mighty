@@ -1,0 +1,58 @@
+import type { Measurement, SetField } from "./measurements";
+
+/**
+ * One number per workout of an exercise, drawn as a chart. A new chart is a line here, a line in
+ * `CHARTS` below and a label in the messages.
+ */
+interface MetricRule {
+  /** What one set contributes; sets without it are skipped. */
+  value: "estimated1RM" | "setVolume" | "pace" | SetField;
+  /** How the sets of one workout become one number. */
+  combine: "max" | "min" | "sum";
+  /** How the number is written. */
+  unit: "weight" | "count" | "clock" | "distance" | "pace";
+}
+
+export const METRICS = {
+  best1RM: { value: "estimated1RM", combine: "max", unit: "weight" },
+  topWeight: { value: "weight", combine: "max", unit: "weight" },
+  leastAssist: { value: "weight", combine: "min", unit: "weight" },
+  volume: { value: "setVolume", combine: "sum", unit: "weight" },
+  bestReps: { value: "reps", combine: "max", unit: "count" },
+  totalReps: { value: "reps", combine: "sum", unit: "count" },
+  longestTime: { value: "seconds", combine: "max", unit: "clock" },
+  totalTime: { value: "seconds", combine: "sum", unit: "clock" },
+  totalDistance: { value: "distance", combine: "sum", unit: "distance" },
+  bestPace: { value: "pace", combine: "min", unit: "pace" },
+} satisfies Record<string, MetricRule>;
+
+export type MetricKey = keyof typeof METRICS;
+
+/** Charts offered per way of tracking, the first one selected. */
+export const CHARTS: Record<Measurement, MetricKey[]> = {
+  weightReps: ["best1RM", "topWeight", "volume", "totalReps"],
+  weightedBodyweight: ["topWeight", "bestReps", "totalReps", "volume"],
+  assisted: ["leastAssist", "bestReps", "totalReps"],
+  reps: ["bestReps", "totalReps"],
+  duration: ["longestTime", "totalTime"],
+  weightDuration: ["topWeight", "longestTime", "totalTime"],
+  distanceDuration: ["totalDistance", "totalTime", "bestPace"],
+};
+
+/** Ways of tracking where "heaviest weight for n reps" means something. */
+export const REP_RECORDS: Measurement[] = ["weightReps", "weightedBodyweight"];
+export const REP_RECORD_LIMIT = 12;
+
+/** Time spans of the exercise charts in days; null is everything. */
+export const CHART_RANGES = { quarter: 91, year: 365, all: null } as const;
+export type ChartRange = keyof typeof CHART_RANGES;
+
+/** Time spans of the overview in weeks. */
+export const OVERVIEW_WEEKS = { month: 4, quarter: 12, year: 52 } as const;
+export type OverviewRange = keyof typeof OVERVIEW_WEEKS;
+
+export const WEEK_METRICS = ["workouts", "sets", "volume"] as const;
+export type WeekMetric = (typeof WEEK_METRICS)[number];
+
+/** Share of a set that counts for a muscle that only assists. */
+export const SECONDARY_SHARE = 0.5;

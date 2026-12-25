@@ -7,10 +7,12 @@ import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { historySlice, templatesSlice, uiSlice } from "../../store/slices";
+import { Choice } from "../charts/Choice";
 import { Prompt } from "../components/Prompt";
 import { Sheet } from "../components/Sheet";
 import { setSummary } from "../setValues";
 import { startWorkout } from "../startWorkout";
+import { TrainingStats } from "./TrainingStats";
 
 const PAGE = 30;
 
@@ -43,6 +45,7 @@ export function History() {
   const { exercises, line } = useStats();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
+  const [view, setView] = useState<"log" | "stats">("log");
   const needle = query.trim().toLowerCase();
   const found = needle
     ? workouts.filter((workout) =>
@@ -57,46 +60,64 @@ export function History() {
   return (
     <>
       <h1 className="pageTitle">{m.history.title}</h1>
-      {workouts.length === 0 ? (
-        <p className="empty">{m.history.empty}</p>
-      ) : (
-        <input
-          type="search"
-          className="textInput"
-          aria-label={m.history.searchPlaceholder}
-          placeholder={m.history.searchPlaceholder}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
+      {workouts.length > 0 && (
+        <Choice
+          look="segments"
+          label={m.insights.view}
+          options={[
+            ["log", m.insights.views.log],
+            ["stats", m.insights.views.stats],
+          ]}
+          value={view}
+          onPick={setView}
         />
       )}
-      {needle && found.length === 0 && <p className="empty">{m.history.noMatch}</p>}
-      {found.slice(0, shown).map((workout) => {
-        const current = format.month(workout.startedAt);
-        const heading = current !== month;
-        month = current;
-        return (
-          <div key={workout.id}>
-            {heading && <h2 className="listTitle">{current}</h2>}
-            <button
-              type="button"
-              className="card card--button"
-              onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
-            >
-              <span className="card__title">{workout.name}</span>
-              <span className="hint">{line(workout)}</span>
-              {workout.exercises.map((entry) => (
-                <span key={entry.id} className="card__line">
-                  {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
-                </span>
-              ))}
+      {view === "stats" && workouts.length > 0 ? (
+        <TrainingStats />
+      ) : (
+        <>
+          {workouts.length === 0 ? (
+            <p className="empty">{m.history.empty}</p>
+          ) : (
+            <input
+              type="search"
+              className="textInput"
+              aria-label={m.history.searchPlaceholder}
+              placeholder={m.history.searchPlaceholder}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          )}
+          {needle && found.length === 0 && <p className="empty">{m.history.noMatch}</p>}
+          {found.slice(0, shown).map((workout) => {
+            const current = format.month(workout.startedAt);
+            const heading = current !== month;
+            month = current;
+            return (
+              <div key={workout.id}>
+                {heading && <h2 className="listTitle">{current}</h2>}
+                <button
+                  type="button"
+                  className="card card--button"
+                  onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
+                >
+                  <span className="card__title">{workout.name}</span>
+                  <span className="hint">{line(workout)}</span>
+                  {workout.exercises.map((entry) => (
+                    <span key={entry.id} className="card__line">
+                      {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
+                    </span>
+                  ))}
+                </button>
+              </div>
+            );
+          })}
+          {found.length > shown && (
+            <button type="button" className="button" onClick={() => setShown(shown + PAGE)}>
+              {m.history.showMore}
             </button>
-          </div>
-        );
-      })}
-      {found.length > shown && (
-        <button type="button" className="button" onClick={() => setShown(shown + PAGE)}>
-          {m.history.showMore}
-        </button>
+          )}
+        </>
       )}
     </>
   );

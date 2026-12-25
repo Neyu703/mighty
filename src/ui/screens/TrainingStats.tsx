@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { muscleSetsOf, weeksOf } from "../../core/insights";
+import { fromKg } from "../../core/units";
+import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
+import { useFormat, useMessages } from "../../i18n";
+import { useAppSelector } from "../../store";
+import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { Choice } from "../charts/Choice";
+import { RankedBars } from "../charts/RankedBars";
+import { TrendChart } from "../charts/TrendChart";
+
+/** Totals across all exercises. */
+export function TrainingStats() {
+  const m = useMessages();
+  const format = useFormat();
+  const unit = useAppSelector((state) => state.settings.unit);
+  const workouts = useAppSelector(selectWorkouts);
+  const exercises = useAppSelector(selectExerciseMap);
+  const [range, setRange] = useState<OverviewRange>("quarter");
+  const [metric, setMetric] = useState<WeekMetric>("workouts");
+  const [now] = useState(Date.now);
+  const count = OVERVIEW_WEEKS[range];
+  const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now);
+  const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
+  const write = (key: WeekMetric, value: number) =>
+    key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);
+  const muscles = muscleSetsOf(workouts, (id) => exercises.get(id), weeks[0]!.start);
+
+  return (
+    <>
+      <Choice
+        label={m.insights.range}
+        options={(Object.keys(OVERVIEW_WEEKS) as OverviewRange[]).map(
+          (key) => [key, m.insights.overviewRanges[key]] as const,
+        )}
+        value={range}
+        onPick={setRange}
+      />
+      <dl className="tiles">
+        {WEEK_METRICS.map((key) => (
+          <div key={key}>
+            <dt>
+              {m.insights.weekMetrics[key]}
+              {key === "volume" && ` (${unit})`}
+            </dt>
+            <dd>{format.number(key === "volume" ? fromKg(total(key), unit) : total(key), 0)}</dd>
+          </div>
+        ))}
+      </dl>
+      <h2 className="listTitle">{m.insights.perWeek}</h2>
+      <Choice
+        look="segments"
+        label={m.insights.perWeek}
+        options={WEEK_METRICS.map((key) => [key, m.insights.weekMetrics[key]] as const)}
+        value={metric}
+        onPick={setMetric}
+      />
+      <section className="card">
+        <TrendChart
+          key={`${metric}-${range}`}
+          kind="bar"
+          title={`${m.insights.weekMetrics[metric]}, ${m.insights.perWeek}`}
+          data={weeks.map((week) => ({
+            key: week.start,
+            label: format.day(week.start),
+            value: week[metric],
+          }))}
+          format={(value) => write(metric, value)}
+        />
+      </section>
+      {muscles.length > 0 && (
+        <>
+          <h2 className="listTitle">{m.insights.muscleSets}</h2>
+          <section className="card">
+            <RankedBars
+              items={muscles.map(({ muscle, sets }) => ({
+                key: muscle,
+                label: m.muscles[muscle],
+                value: sets,
+                text: format.number(sets / count, 1),
+              }))}
+            />
+            <p className="hint">{m.insights.muscleHint}</p>
+          </section>
+        </>
+      )}
+    </>
+  );
+}
