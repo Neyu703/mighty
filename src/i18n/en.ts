@@ -176,6 +176,8 @@ export const en = {
     perWeek: "Per week",
     muscleSets: "Sets per muscle per week",
     muscleHint: "Warm-ups not counted. Assisting muscles count half.",
+    heatScale: (most: string) => `Colour scale from 0 to ${most} sets per week`,
+    untrained: (muscles: string) => `No sets: ${muscles}`,
   },
   records: {
     maxWeight: "Heaviest weight",

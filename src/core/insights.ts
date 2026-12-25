@@ -1,9 +1,11 @@
 import {
   CHART_RANGES,
+  HEAT_LEVELS,
   METRICS,
   REP_RECORD_LIMIT,
   SECONDARY_SHARE,
   type ChartRange,
+  type HeatLevel,
   type MetricKey,
 } from "../data/insights";
 import type { Muscle, MuscleUsage } from "../data/muscles";
@@ -139,4 +141,17 @@ export function muscleSetsOf(
     }
   }
   return [...totals].map(([muscle, sets]) => ({ muscle, sets })).sort((first, second) => second.sets - first.sets);
+}
+
+/**
+ * Shade per trained muscle, relative to the most trained one. Muscles without sets are left out,
+ * so they stay unpainted.
+ */
+export function heatOf(muscles: MuscleSets[]): Partial<Record<Muscle, HeatLevel>> {
+  const max = Math.max(...muscles.map(({ sets }) => sets), 0);
+  return Object.fromEntries(
+    muscles
+      .filter(({ sets }) => sets > 0)
+      .map(({ muscle, sets }) => [muscle, HEAT_LEVELS[Math.ceil((sets / max) * HEAT_LEVELS.length) - 1]]),
+  );
 }

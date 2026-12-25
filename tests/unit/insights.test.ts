@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nearestIndex, niceScale } from "../../src/core/chartScale";
-import { muscleSetsOf, repRecordsOf, seriesOf, weeksOf, withinRange } from "../../src/core/insights";
+import { heatOf, muscleSetsOf, repRecordsOf, seriesOf, weeksOf, withinRange } from "../../src/core/insights";
 import { sessionsOf } from "../../src/core/stats";
 import { bench, entry, set, workout } from "./data";
 
@@ -86,6 +86,24 @@ describe("overview", () => {
       { muscle: "triceps", sets: 1.5 },
     ]);
     expect(muscleSetsOf(history, usage, NOW - 500 * DAY)[0]?.sets).toBe(4);
+  });
+});
+
+describe("heat map", () => {
+  it("shades muscles in four steps relative to the most trained one", () => {
+    expect(
+      heatOf([
+        { muscle: "chest", sets: 20 },
+        { muscle: "lats", sets: 15 },
+        { muscle: "quads", sets: 10.5 },
+        { muscle: "biceps", sets: 0.5 },
+        { muscle: "abs", sets: 0 },
+      ]),
+    ).toEqual({ chest: 4, lats: 3, quads: 3, biceps: 1 });
+  });
+
+  it("paints nothing without sets", () => {
+    expect(heatOf([])).toEqual({});
   });
 });
 

@@ -14,26 +14,31 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { muscleForModelMuscle } from "../../core/anatomy";
-import type { MuscleUsage } from "../../data/muscles";
+import type { Muscle } from "../../data/muscles";
+import { shadeMode, SHADES, type Shade } from "./muscleShades";
 import modelUrl from "../../assets/full-body-male-mobile.glb?url";
 
-const COLOURS = {
-  light: { idle: 0xc4c4cb, primary: 0xff3b30, secondary: 0xffb340 },
-  dark: { idle: 0x55555e, primary: 0xff453a, secondary: 0xffb340 },
-};
 const FIELD_OF_VIEW = 28;
 
+/** Muscles that are not listed stay idle. */
+export type MuscleShades = Partial<Record<Muscle, Shade>>;
+
 export interface BodyScene {
+  paint(shades: MuscleShades): void;
   setView(view: "front" | "back"): void;
   dispose(): void;
 }
 
 /**
- * Draws the anatomy figure with the muscles of one exercise highlighted.
+ * Draws the anatomy figure with its muscles painted.
  * Renders only on changes, so it costs no battery while standing still.
  * @throws Error when WebGL or the model is unavailable
  */
-export async function createBodyScene(host: HTMLElement, usage: MuscleUsage, signal: AbortSignal): Promise<BodyScene> {
+export async function createBodyScene(
+  host: HTMLElement,
+  shades: MuscleShades,
+  signal: AbortSignal,
+): Promise<BodyScene> {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl);
   signal.throwIfAborted();
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -48,28 +53,25 @@ export async function createBodyScene(host: HTMLElement, usage: MuscleUsage, sig
   backLight.position.set(-2, 2, -4);
   scene.add(keyLight, backLight, gltf.scene);
 
-  const palette = document.documentElement.dataset.theme !== "light" ? COLOURS.dark : COLOURS.light;
-  const materials = {
-    idle: new MeshStandardMaterial({ color: palette.idle, roughness: 0.7 }),
-    primary: new MeshStandardMaterial({ color: palette.primary, roughness: 0.6 }),
-    secondary: new MeshStandardMaterial({ color: palette.secondary, roughness: 0.6 }),
-  };
-  const meshes: Mesh[] = [];
+  const palette = SHADES[shadeMode()];
+  const materials = Object.fromEntries(
+    (Object.keys(palette) as Shade[]).map((shade) => [
+      shade,
+      new MeshStandardMaterial({ color: palette[shade], roughness: shade === "idle" ? 0.7 : 0.6 }),
+    ]),
+  ) as Record<Shade, MeshStandardMaterial>;
+  const meshes: { mesh: Mesh; muscle: Muscle | null }[] = [];
   gltf.scene.traverse((object) => {
-    if (!(object instanceof Mesh)) {
-      return;
+    if (object instanceof Mesh) {
+      (object.material as Material).dispose();
+      meshes.push({ mesh: object, muscle: muscleForModelMuscle(object.userData.group, object.userData.key) });
     }
-    (object.material as Material).dispose();
-    const muscle = muscleForModelMuscle(object.userData.group, object.userData.key);
-    const role =
-      muscle && usage.primary.includes(muscle)
-        ? "primary"
-        : muscle && usage.secondary.includes(muscle)
-          ? "secondary"
-          : "idle";
-    object.material = materials[role];
-    meshes.push(object);
   });
+  const assign = (next: MuscleShades) =>
+    meshes.forEach(({ mesh, muscle }) => {
+      mesh.material = materials[(muscle && next[muscle]) || "idle"];
+    });
+  assign(shades);
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 20);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -106,10 +108,14 @@ export async function createBodyScene(host: HTMLElement, usage: MuscleUsage, sig
 
   return {
     setView,
+    paint(next) {
+      assign(next);
+      render();
+    },
     dispose() {
       resize.disconnect();
       controls.dispose();
-      meshes.forEach((mesh) => mesh.geometry.dispose());
+      meshes.forEach(({ mesh }) => mesh.geometry.dispose());
       Object.values(materials).forEach((material) => material.dispose());
       renderer.dispose();
       renderer.forceContextLoss();

@@ -184,6 +184,8 @@ export const de: Messages = {
     perWeek: "Pro Woche",
     muscleSets: "Sätze je Muskel pro Woche",
     muscleHint: "Ohne Aufwärmsätze. Mithelfende Muskeln zählen halb.",
+    heatScale: (most) => `Farbskala von 0 bis ${most} Sätzen pro Woche`,
+    untrained: (muscles) => `Ohne Sätze: ${muscles}`,
   },
   records: {
     maxWeight: "Höchstes Gewicht",

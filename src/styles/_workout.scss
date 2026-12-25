@@ -498,6 +498,30 @@
   }
 }
 
+.heatScale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-secondary);
+
+  &__step {
+    width: 28px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  > span:first-child {
+    margin-right: 4px;
+  }
+
+  > span:last-child {
+    margin-left: 4px;
+  }
+}
+
 .exercise__image {
   width: 100%;
   aspect-ratio: 1;

@@ -8,6 +8,7 @@ import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { Choice } from "../charts/Choice";
 import { RankedBars } from "../charts/RankedBars";
 import { TrendChart } from "../charts/TrendChart";
+import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
 /** Totals across all exercises. */
 export function TrainingStats() {
@@ -68,22 +69,21 @@ export function TrainingStats() {
           format={(value) => write(metric, value)}
         />
       </section>
-      {muscles.length > 0 && (
-        <>
-          <h2 className="listTitle">{m.insights.muscleSets}</h2>
-          <section className="card">
-            <RankedBars
-              items={muscles.map(({ muscle, sets }) => ({
-                key: muscle,
-                label: m.muscles[muscle],
-                value: sets,
-                text: format.number(sets / count, 1),
-              }))}
-            />
-            <p className="hint">{m.insights.muscleHint}</p>
-          </section>
-        </>
-      )}
+      <h2 className="listTitle">{m.insights.muscleSets}</h2>
+      <section className="card">
+        <MuscleHeatMap muscles={muscles} weeks={count} />
+        {muscles.length > 0 && (
+          <RankedBars
+            items={muscles.map(({ muscle, sets }) => ({
+              key: muscle,
+              label: m.muscles[muscle],
+              value: sets,
+              text: format.number(sets / count, 1),
+            }))}
+          />
+        )}
+        <p className="hint">{m.insights.muscleHint}</p>
+      </section>
     </>
   );
 }
