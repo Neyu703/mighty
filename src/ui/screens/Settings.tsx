@@ -29,8 +29,10 @@ export function Settings() {
     settings.themeId === SYSTEM_THEME
       ? m.theme.system
       : resolveTheme(settings.themeId, settings.customThemes, true).name;
+  const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
+  const current = settings as unknown as Record<string, unknown>;
+  const differs = (key: string) => JSON.stringify(current[key]) !== JSON.stringify(defaults[key]);
   const reset = (keys: string[]) => {
-    const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
     const changes = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
     dispatch(settingsSlice.actions.settingsChanged(changes));
   };
@@ -81,10 +83,10 @@ export function Settings() {
                     {open ? m.prefs.less : m.prefs.more}
                   </button>
                 )}
-                {open && (
+                {all.some(({ name }) => differs(name)) && (
                   <button
                     type="button"
-                    className="button button--quiet button--small"
+                    className="button button--quiet button--small group__reset"
                     onClick={() => reset(all.map(({ name }) => name))}
                   >
                     {m.prefs.reset}

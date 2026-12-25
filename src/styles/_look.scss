@@ -201,6 +201,15 @@
   &__actions {
     display: flex;
     justify-content: space-between;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // Stays on the right, also where there is no "More options" beside it
+  &__reset {
+    margin-left: auto;
   }
 }
 
