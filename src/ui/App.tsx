@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ResumeBar } from "../features/resume/ResumeBar";
+import { Welcome } from "../features/welcome/Welcome";
 import { TemplateOffer } from "../features/templateOffer/TemplateOffer";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
@@ -59,7 +60,10 @@ export function App() {
     <>
       <RestWatcher />
       <StopwatchWatcher />
-      <main className={`page page--from-${side}`} key={ui.tab}>
+      <main
+        className={`page page--from-${side}${ui.tab === "history" || ui.tab === "exercises" ? " page--wide" : ""}`}
+        key={ui.tab}
+      >
         {update && !running && (
           <div className="banner">
             <span>{m.app.updateReady}</span>
@@ -105,6 +109,7 @@ export function App() {
       {ui.exerciseId && <ExerciseDetail exerciseId={ui.exerciseId} />}
       {ui.form && <ExerciseForm {...ui.form} />}
       {!ui.editor && <Toast />}
+      <Welcome />
     </>
   );
 }

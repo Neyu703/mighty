@@ -675,6 +675,54 @@ button.row:active {
   margin-left: 0.5rem;
 }
 
+// Tablets and phones held sideways. Narrower screens see no wrapper at all.
+.wide,
+.wide--blocks > div {
+  display: contents;
+}
+
+.wide > .listTitle {
+  margin-bottom: -12px;
+}
+
+@media (min-width: 720px) {
+  .page--wide {
+    max-width: 1100px;
+
+    .wide {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 12px;
+
+      > .listTitle {
+        grid-column: 1 / -1;
+        margin-bottom: 0;
+      }
+    }
+
+    .wide--blocks > div {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    > .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      // Every cell draws its top line, the first row's is pushed out of the card.
+      overflow: hidden;
+
+      > * {
+        margin-top: -1px;
+        border-top: 0.5px solid var(--separator);
+      }
+    }
+  }
+}
+
 // A tab comes in from the side it sits on in the bar
 .page--from-left {
   animation-name: slide-from-left;
