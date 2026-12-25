@@ -21,6 +21,7 @@ import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { SetTimer } from "./SetTimer";
+import { SwipeRow } from "../../shared/ui/SwipeRow";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
@@ -205,71 +206,73 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
           return (
             <SetBlock key={set.id} done={set.done} appear={settled.current} leaving={leaving === set.id}>
-              <div
-                className={`sets__row${shaken === set.id ? " sets__row--missing" : ""}`}
-                onAnimationEnd={() => setShaken(null)}
-              >
-                <button
-                  type="button"
-                  className={`sets__mark sets__mark--${set.type}${record ? " sets__mark--record" : ""}`}
-                  aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}${record ? `, ${m.editor.recordMark}` : ""}`}
-                  onClick={() => setSetMenuId(set.id)}
+              <SwipeRow label={m.editor.removeSet} onRemove={() => removeSet(set)}>
+                <div
+                  className={`sets__row${shaken === set.id ? " sets__row--missing" : ""}`}
+                  onAnimationEnd={() => setShaken(null)}
                 >
-                  {mark}
-                  {record && <small>{m.editor.recordMark}</small>}
-                  {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
-                  {set.rpe !== null && <small>{effortMark(set.rpe, settings.effortScale)}</small>}
-                </button>
-                {settings.showPrevious && (
                   <button
                     type="button"
-                    className="sets__previous"
-                    disabled={!last}
-                    onClick={() =>
-                      last &&
-                      change(
-                        set,
-                        filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last),
-                        true,
-                      )
-                    }
+                    className={`sets__mark sets__mark--${set.type}${record ? " sets__mark--record" : ""}`}
+                    aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}${record ? `, ${m.editor.recordMark}` : ""}`}
+                    onClick={() => setSetMenuId(set.id)}
                   >
-                    {last ? setSummary(last, unit) : "–"}
+                    {mark}
+                    {record && <small>{m.editor.recordMark}</small>}
+                    {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
+                    {set.rpe !== null && <small>{effortMark(set.rpe, settings.effortScale)}</small>}
                   </button>
-                )}
-                {fields.map((field) => {
-                  const editing = active?.setId === set.id && active.field === field;
-                  const text = fieldText(set, field, unit);
-                  return (
+                  {settings.showPrevious && (
                     <button
-                      key={field}
                       type="button"
-                      className={`cell${editing ? " cell--active" : ""}${text ? "" : " cell--empty"}`}
-                      aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
-                      aria-pressed={editing}
-                      onClick={(event) => {
-                        dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));
-                        const cell = event.currentTarget;
-                        // The pad covers the lower part of the screen
-                        setTimeout(() => cell.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
-                      }}
+                      className="sets__previous"
+                      disabled={!last}
+                      onClick={() =>
+                        last &&
+                        change(
+                          set,
+                          filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last),
+                          true,
+                        )
+                      }
                     >
-                      {text || (last ? fieldText(last, field, unit) : "")}
+                      {last ? setSummary(last, unit) : "–"}
                     </button>
-                  );
-                })}
-                {target !== "template" && (
-                  <button
-                    type="button"
-                    className="sets__tick"
-                    aria-pressed={set.done}
-                    aria-label={set.done ? m.editor.untick : m.editor.tick}
-                    onClick={() => tick(set)}
-                  >
-                    <Icon name="check" />
-                  </button>
-                )}
-              </div>
+                  )}
+                  {fields.map((field) => {
+                    const editing = active?.setId === set.id && active.field === field;
+                    const text = fieldText(set, field, unit);
+                    return (
+                      <button
+                        key={field}
+                        type="button"
+                        className={`cell${editing ? " cell--active" : ""}${text ? "" : " cell--empty"}`}
+                        aria-label={`${fieldLabel(field)}, ${m.editor.set} ${position + 1}`}
+                        aria-pressed={editing}
+                        onClick={(event) => {
+                          dispatch(uiSlice.actions.uiChanged({ field: { ...ref, setId: set.id, field } }));
+                          const cell = event.currentTarget;
+                          // The pad covers the lower part of the screen
+                          setTimeout(() => cell.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+                        }}
+                      >
+                        {text || (last ? fieldText(last, field, unit) : "")}
+                      </button>
+                    );
+                  })}
+                  {target !== "template" && (
+                    <button
+                      type="button"
+                      className="sets__tick"
+                      aria-pressed={set.done}
+                      aria-label={set.done ? m.editor.untick : m.editor.tick}
+                      onClick={() => tick(set)}
+                    >
+                      <Icon name="check" />
+                    </button>
+                  )}
+                </div>
+              </SwipeRow>
               {(set.id === timed || set.id === timing) && <SetTimer entryId={entry.id} set={set} />}
               {(restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
                 <RestLine

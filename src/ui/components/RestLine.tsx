@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { RestTimer, SetEntry } from "../../core/types";
+import type { SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -32,21 +32,50 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   const fallback = useAppSelector((state) => state.settings.restSeconds);
   const [typing, setTyping] = useState(false);
   const change = (value: number | null, all = false) => dispatch(changeRest(target, entryId, set.id, value, all));
+  const running = rest !== null;
+  const now = useNow(running);
+  const ref = useRef<HTMLButtonElement>(null);
+  const left = rest ? Math.max(0, (rest.endsAt - now) / 1000) : 0;
+  const shown = formatClock(rest ? Math.ceil(left) : seconds);
+
+  // Set before the first paint, so the bar at the bottom does not flash up next to this line
+  useLayoutEffect(() => {
+    if (!running) {
+      return undefined;
+    }
+    dispatch(uiSlice.actions.uiChanged({ restInView: true }));
+    return () => {
+      dispatch(uiSlice.actions.uiChanged({ restInView: false }));
+    };
+  }, [running, dispatch]);
+  useEffect(() => {
+    if (!running) {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (lines) => dispatch(uiSlice.actions.uiChanged({ restInView: lines.at(-1)!.intersectionRatio > 0.6 })),
+      { threshold: [0, 0.6, 1] },
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, [running, dispatch]);
   return (
     <>
-      {rest ? (
-        <Running rest={rest} open={open} onToggle={onToggle} />
-      ) : (
-        <button
-          type="button"
-          className={`restLine${set.done ? " restLine--done" : ""}`}
-          aria-label={m.rest.change(formatClock(seconds))}
-          aria-expanded={open}
-          onClick={onToggle}
-        >
-          <span className="restLine__time">{formatClock(seconds)}</span>
-        </button>
-      )}
+      <button
+        ref={ref}
+        type="button"
+        className={`restLine${rest ? " restLine--running" : set.done ? " restLine--done" : ""}`}
+        aria-label={m.rest.change(shown)}
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        {rest && (
+          <span className="restLine__fill" style={{ transform: `scaleX(${Math.min(1, left / rest.totalSeconds)})` }} />
+        )}
+        <span className="restLine__time" {...(rest && { role: "timer", "aria-label": m.rest.label })}>
+          {shown}
+        </span>
+      </button>
       <div className={`restEdit${open ? " restEdit--open" : ""}`} inert={!open}>
         <div className="restEdit__clip">
           <div className="restEdit__panel" role="group" aria-label={m.rest.after(number)}>
@@ -123,57 +152,5 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
         />
       )}
     </>
-  );
-}
-
-function Running({ rest, open, onToggle }: { rest: RestTimer; open: boolean; onToggle: () => void }) {
-  const m = useMessages();
-  const dispatch = useAppDispatch();
-  const now = useNow(true);
-  const ref = useRef<HTMLButtonElement>(null);
-  const left = formatClock(Math.max(0, Math.ceil((rest.endsAt - now) / 1000)));
-
-  // Set before the first paint, so the bar at the bottom does not flash up next to this line
-  useLayoutEffect(() => {
-    dispatch(uiSlice.actions.uiChanged({ restInView: true }));
-    return () => {
-      dispatch(uiSlice.actions.uiChanged({ restInView: false }));
-    };
-  }, [dispatch]);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (lines) => dispatch(uiSlice.actions.uiChanged({ restInView: lines.at(-1)!.intersectionRatio > 0.6 })),
-      { threshold: [0, 0.6, 1] },
-    );
-    observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, [dispatch]);
-
-  return (
-    <button
-      ref={ref}
-      type="button"
-      className="restLine restLine--running"
-      aria-label={m.rest.change(left)}
-      aria-expanded={open}
-      onClick={onToggle}
-    >
-      {/* Only the fill starts over when the pause changes, so the line itself does not blink */}
-      <Fill key={`${rest.endsAt}-${rest.totalSeconds}`} rest={rest} />
-      <span className="restLine__time" role="timer" aria-label={m.rest.label}>
-        {left}
-      </span>
-    </button>
-  );
-}
-
-function Fill({ rest }: { rest: RestTimer }) {
-  // Fixed at mount: the CSS animation runs on its own from there, without repainting per tick
-  const [elapsed] = useState(() => rest.totalSeconds - (rest.endsAt - Date.now()) / 1000);
-  return (
-    <span
-      className="restLine__fill"
-      style={{ animationDuration: `${rest.totalSeconds}s`, animationDelay: `${-elapsed}s` }}
-    />
   );
 }
