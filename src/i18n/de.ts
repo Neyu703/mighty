@@ -56,6 +56,12 @@ export const de: Messages = {
     next: "Übungen eintragen",
     defaultName: "Training",
   },
+  muscleCoverage: {
+    button: "Abgedeckte Muskeln",
+    none: "Noch keine Arbeitssätze mit bekannten Muskeln.",
+    sets: (count) => `${count} Sätze`,
+    scale: (most) => `Farbskala von 0 bis ${most} Sätzen`,
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

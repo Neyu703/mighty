@@ -9,6 +9,7 @@ import { editorSlice, historySlice, templatesSlice, uiSlice, type Target } from 
 import { ExerciseCard } from "../components/ExerciseCard";
 import { Keypad } from "../components/Keypad";
 import { Icon } from "../components/Icon";
+import { MuscleCoverage } from "../components/MuscleCoverage";
 import { Prompt } from "../components/Prompt";
 import { RestBar, useNow } from "../components/RestBar";
 import { Sheet } from "../components/Sheet";
@@ -173,6 +174,7 @@ export function Editor({ target }: { target: Target }) {
       {document.exercises.map((entry, index) => (
         <ExerciseCard key={entry.id} target={target} entry={entry} index={index} />
       ))}
+      {document.exercises.length > 0 && <MuscleCoverage exercises={document.exercises} />}
       <button
         type="button"
         className="button button--primary"

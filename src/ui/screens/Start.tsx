@@ -9,6 +9,7 @@ import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { BackupReminder } from "../components/BackupReminder";
 import { Icon } from "../components/Icon";
 import { ImportButton } from "../components/ImportButton";
+import { MuscleCoverage } from "../components/MuscleCoverage";
 import { LogPastWorkout } from "../components/LogPastWorkout";
 import { Prompt } from "../components/Prompt";
 import { startWorkout } from "../startWorkout";
@@ -95,6 +96,7 @@ export function Start() {
           >
             {m.start.start}
           </button>
+          <MuscleCoverage exercises={open.exercises} />
           <button type="button" className="button" onClick={() => edit(open)}>
             {m.common.edit}
           </button>

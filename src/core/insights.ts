@@ -15,7 +15,7 @@ import type { Muscle, MuscleUsage } from "../data/muscles";
 import { trendOf, type TrendMethod } from "./trend";
 import { estimate1RM, recordsOf, sessionsOf, workoutVolume, type PersonalRecord, type Session } from "./stats";
 import type { Measurement } from "../data/measurements";
-import type { Exercise, SetEntry, Workout } from "./types";
+import type { Exercise, SetEntry, Workout, WorkoutExercise } from "./types";
 
 const DAY_MS = 86_400_000;
 
@@ -210,6 +210,12 @@ export function muscleSetsOf(
   }
   return [...totals].map(([muscle, sets]) => ({ muscle, sets })).sort((first, second) => second.sets - first.sets);
 }
+
+/** Working sets per muscle of one workout or template, ticked or not. */
+export const coveredMuscles = (
+  plan: { exercises: WorkoutExercise[] },
+  usageOf: (exerciseId: string) => MuscleUsage | undefined,
+): MuscleSets[] => muscleSetsOf([{ id: "", name: "", notes: "", startedAt: 0, endedAt: null, ...plan }], usageOf, 0);
 
 /**
  * Shade per trained muscle, relative to the most trained one. Muscles without sets are left out,

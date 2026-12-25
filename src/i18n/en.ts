@@ -55,6 +55,12 @@ export const en = {
     next: "Add exercises",
     defaultName: "Workout",
   },
+  muscleCoverage: {
+    button: "Muscles covered",
+    none: "No working sets with known muscles yet.",
+    sets: (count: string) => `${count} sets`,
+    scale: (most: string) => `Colour scale from 0 to ${most} sets`,
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

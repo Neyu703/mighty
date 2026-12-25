@@ -7,7 +7,15 @@ import type { MuscleShades } from "./bodyScene";
 import { shadeMode, SHADES } from "./muscleShades";
 
 /** The sets per muscle on the figure: the stronger the colour, the more sets. */
-export function MuscleHeatMap({ muscles, weeks }: { muscles: MuscleSets[]; weeks: number }) {
+interface MuscleHeatMapProps {
+  muscles: MuscleSets[];
+  /** The sets are shown per week of this many. */
+  weeks: number;
+  /** Describes the colour scale when it is not about weeks. */
+  scaleLabel?: (most: string) => string;
+}
+
+export function MuscleHeatMap({ muscles, weeks, scaleLabel }: MuscleHeatMapProps) {
   const m = useMessages();
   const format = useFormat();
   const heat = heatOf(muscles);
@@ -21,7 +29,7 @@ export function MuscleHeatMap({ muscles, weeks }: { muscles: MuscleSets[]; weeks
   return (
     <div className="model">
       <BodyFigure shades={shades} />
-      <div className="heatScale" role="img" aria-label={m.insights.heatScale(most)}>
+      <div className="heatScale" role="img" aria-label={(scaleLabel ?? m.insights.heatScale)(most)}>
         <span>0</span>
         {(["idle", ...HEAT_LEVELS.map((level) => `heat${level}` as const)] as const).map((shade) => (
           <span key={shade} className="heatScale__step" style={{ background: palette[shade] }} />
