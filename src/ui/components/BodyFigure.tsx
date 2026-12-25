@@ -17,8 +17,9 @@ export function BodyFigure({ shades }: { shades: MuscleShades }) {
 
   useEffect(() => {
     const abort = new AbortController();
+    const lost = () => !abort.signal.aborted && setState("failed");
     import("./bodyScene")
-      .then(({ createBodyScene }) => createBodyScene(host.current!, sex, latest.current, abort.signal))
+      .then(({ createBodyScene }) => createBodyScene(host.current!, sex, latest.current, abort.signal, lost))
       .then((created) => {
         if (abort.signal.aborted) {
           created.dispose();

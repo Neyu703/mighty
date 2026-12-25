@@ -1,26 +1,12 @@
-import {
-  Box3,
-  DirectionalLight,
-  HemisphereLight,
-  Material,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from "three";
+import { Box3, Group, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { muscleForModelMuscle } from "../../core/anatomy";
-import type { Muscle } from "../../data/muscles";
-import { shadeMode, SHADES, type Shade } from "./muscleShades";
-import femaleUrl from "../../assets/full-body-female-mobile.glb?url";
-import maleUrl from "../../assets/full-body-male-mobile.glb?url";
 import type { Sex } from "../../data/health";
+import type { Muscle } from "../../data/muscles";
+import { loadFigure } from "../../shared/three/figure/figure";
+import { createStage } from "../../shared/three/stage";
+import { lightFigure } from "./figureLights";
+import { shadeMode, SHADES, type Shade } from "./muscleShades";
 
-const MODELS: Record<Sex, string> = { male: maleUrl, female: femaleUrl };
 const FIELD_OF_VIEW = 28;
 
 /** Muscles that are not listed stay idle. */
@@ -33,7 +19,7 @@ export interface BodyScene {
 }
 
 /**
- * Draws the anatomy figure with its muscles painted.
+ * Draws the figure with its muscles painted.
  * Renders only on changes, so it costs no battery while standing still.
  * @throws Error when WebGL or the model is unavailable
  */
@@ -42,92 +28,67 @@ export async function createBodyScene(
   sex: Sex,
   shades: MuscleShades,
   signal: AbortSignal,
+  onLost: () => void,
 ): Promise<BodyScene> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODELS[sex]);
-  signal.throwIfAborted();
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  host.appendChild(renderer.domElement);
-
-  const scene = new Scene();
-  scene.add(new HemisphereLight(0xffffff, 0x555555, 1.6));
-  const keyLight = new DirectionalLight(0xffffff, 1.8);
-  keyLight.position.set(2, 3, 4);
-  const backLight = new DirectionalLight(0xffffff, 1.4);
-  backLight.position.set(-2, 2, -4);
-  scene.add(keyLight, backLight, gltf.scene);
-
+  const figure = await loadFigure(sex, signal);
   const palette = SHADES[shadeMode()];
-  const materials = Object.fromEntries(
-    (Object.keys(palette) as Shade[]).map((shade) => [
-      shade,
-      new MeshStandardMaterial({ color: palette[shade], roughness: shade === "idle" ? 0.7 : 0.6 }),
-    ]),
-  ) as Record<Shade, MeshStandardMaterial>;
-  const meshes: { mesh: Mesh; muscle: Muscle | null }[] = [];
-  gltf.scene.traverse((object) => {
-    if (object instanceof Mesh) {
-      (object.material as Material).dispose();
-      // The female model lays breast tissue over the chest muscles; it takes their colour so they stay readable
-      const muscle = object.name.startsWith("breast_tissue")
-        ? "chest"
-        : muscleForModelMuscle(object.userData.group, object.userData.key);
-      meshes.push({ mesh: object, muscle });
-    }
-  });
   const assign = (next: MuscleShades) =>
-    meshes.forEach(({ mesh, muscle }) => {
-      mesh.material = materials[(muscle && next[muscle]) || "idle"];
-    });
+    figure.paint(
+      palette.idle,
+      Object.fromEntries(Object.entries(next).map(([muscle, shade]) => [muscle, palette[shade]])),
+    );
   assign(shades);
 
-  const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 20);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const box = new Box3().setFromObject(figure.mesh);
+  const centre = box.getCenter(new Vector3());
+  const height = box.getSize(new Vector3()).y;
+  const distance = (height / 2 / Math.tan((FIELD_OF_VIEW / 2) * (Math.PI / 180))) * 1.08;
+  let framed = false;
+  const stage = createStage(host, {
+    fieldOfView: FIELD_OF_VIEW,
+    // once: a later resize keeps the angle the figure is turned to
+    frame: (camera) => {
+      if (!framed) {
+        camera.position.set(centre.x, centre.y, centre.z + distance);
+        camera.lookAt(centre);
+        framed = true;
+      }
+    },
+    onLost,
+  });
+  // the lights ride on the camera, so the back is lit like the front
+  lightFigure(stage.scene, { x: 0, z: 1 });
+  const lights = [...stage.scene.children];
+  stage.scene.add(figure.mesh);
+
+  const controls = new OrbitControls(stage.camera, stage.canvas);
   controls.enablePan = false;
   controls.enableZoom = false;
-  // Vertical swipes keep scrolling the page, horizontal swipes turn the figure
-  renderer.domElement.style.touchAction = "pan-y";
-
-  const box = new Box3().setFromObject(gltf.scene);
-  const size = box.getSize(new Vector3());
-  controls.target.copy(box.getCenter(new Vector3()));
-  const distance = (size.y / 2 / Math.tan((FIELD_OF_VIEW / 2) * (Math.PI / 180))) * 1.08;
-
-  const render = () => renderer.render(scene, camera);
-  const setView = (view: "front" | "back") => {
-    camera.position.set(
-      controls.target.x,
-      controls.target.y,
-      controls.target.z + (view === "front" ? distance : -distance),
-    );
-    controls.update();
-    render();
+  stage.canvas.style.touchAction = "pan-y";
+  controls.target.copy(centre);
+  const rig = new Group();
+  rig.add(...lights);
+  stage.scene.add(rig);
+  const redraw = () => {
+    rig.rotation.y = controls.getAzimuthalAngle();
+    stage.render();
   };
-  const resize = new ResizeObserver(() => {
-    const { width, height } = host.getBoundingClientRect();
-    renderer.setSize(width, height);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    render();
-  });
-  resize.observe(host);
-  controls.addEventListener("change", render);
-  setView("front");
+  controls.addEventListener("change", redraw);
 
   return {
-    setView,
+    setView(view) {
+      framed = true;
+      stage.camera.position.set(centre.x, centre.y, centre.z + (view === "front" ? distance : -distance));
+      controls.update();
+      redraw();
+    },
     paint(next) {
       assign(next);
-      render();
+      stage.render();
     },
     dispose() {
-      resize.disconnect();
       controls.dispose();
-      meshes.forEach(({ mesh }) => mesh.geometry.dispose());
-      Object.values(materials).forEach((material) => material.dispose());
-      renderer.dispose();
-      renderer.forceContextLoss();
-      renderer.domElement.remove();
+      stage.dispose();
     },
   };
 }

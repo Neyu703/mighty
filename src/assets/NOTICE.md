@@ -10,3 +10,10 @@ The female model is, according to its author, an illustrative, anatomically unre
 | Derived from | Z-Anatomy (https://github.com/Z-Anatomy/Models-of-human-anatomy) and BodyParts3D (DBCLS)             |
 | Licence      | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)                                      |
 | Changes      | Losslessly re-encoded with `gltf-transform meshopt --level high`; materials are replaced at runtime. |
+
+## Figure shown in the app
+
+`figure-male.glb`, `figure-female.glb` and the matching `.json` files are written by `tools/figure`: the body, rig and
+weights of [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) (CC0), with the muscle shapes of the two
+anatomy models above transferred onto it. Because of those shapes they are licensed
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The `full-body-*` files are only their source.

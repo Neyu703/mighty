@@ -71,7 +71,8 @@ const en = {
   },
   about: "About",
   version: "Version",
-  credit: "3D anatomy model: fitmitwith-anatomy-atlas, based on Z-Anatomy and BodyParts3D, CC BY-SA 4.0.",
+  credit:
+    "Figure: MakeHuman body (CC0) with muscle shapes from fitmitwith-anatomy-atlas, based on Z-Anatomy and BodyParts3D, CC BY-SA 4.0.",
 };
 
 const de: typeof en = {
@@ -148,7 +149,8 @@ const de: typeof en = {
   },
   about: "Über",
   version: "Version",
-  credit: "3D-Anatomiemodell: fitmitwith-anatomy-atlas, basierend auf Z-Anatomy und BodyParts3D, CC BY-SA 4.0.",
+  credit:
+    "Figur: MakeHuman-Körper (CC0) mit Muskelformen aus fitmitwith-anatomy-atlas, basierend auf Z-Anatomy und BodyParts3D, CC BY-SA 4.0.",
 };
 
 export const settings = { en, de };
