@@ -158,3 +158,27 @@ export function nextInSuperset(exercises: WorkoutExercise[], index: number): Wor
     ) ?? null
   );
 }
+
+/** Exercises as the units that move: a superset stays together. */
+export function blocksOf(exercises: WorkoutExercise[]): WorkoutExercise[][] {
+  const blocks: WorkoutExercise[][] = [];
+  for (const entry of exercises) {
+    const block = blocks.at(-1);
+    if (block && entry.supersetId !== null && block[0]!.supersetId === entry.supersetId) {
+      block.push(entry);
+    } else {
+      blocks.push([entry]);
+    }
+  }
+  return blocks;
+}
+
+/** @returns the list with one block taken out and put back at another position */
+export function movedBlock(exercises: WorkoutExercise[], from: number, to: number): WorkoutExercise[] {
+  const blocks = blocksOf(exercises);
+  const [block] = blocks.splice(from, 1);
+  if (block) {
+    blocks.splice(to, 0, block);
+  }
+  return blocks.flat();
+}

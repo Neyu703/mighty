@@ -1,3 +1,4 @@
+import { DragReorder } from "../../features/dragReorder/DragReorder";
 import { useEffect, useRef, useState } from "react";
 import { changedFrom } from "../../core/templates";
 import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
@@ -196,9 +197,11 @@ export function Editor({ target }: { target: Target }) {
       )}
       {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
-      {document.exercises.map((entry, index) => (
-        <ExerciseCard key={entry.id} target={target} entry={entry} index={index} appear={settled.current} />
-      ))}
+      <DragReorder target={target}>
+        {document.exercises.map((entry, index) => (
+          <ExerciseCard key={entry.id} target={target} entry={entry} index={index} appear={settled.current} />
+        ))}
+      </DragReorder>
       {document.exercises.length > 0 && <MuscleCoverage exercises={document.exercises} />}
       <button
         type="button"

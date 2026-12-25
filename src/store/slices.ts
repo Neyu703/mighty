@@ -15,7 +15,7 @@ import type {
 } from "../core/types";
 import type { Stopwatch } from "../core/stopwatch";
 import type { Photo } from "../core/photos";
-import { createSet, toggleSuperset } from "../core/workout";
+import { createSet, movedBlock, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
 import { DEFAULT_SETTINGS } from "../core/settings";
 import type { SetField } from "../data/measurements";
@@ -157,6 +157,12 @@ export const editorSlice = createSlice({
       if (list && from >= 0 && to >= 0 && to < list.length) {
         const [moved] = list.splice(from, 1);
         list.splice(to, 0, moved!);
+      }
+    },
+    blockMoved: (state, action: PayloadAction<{ target: Target; from: number; to: number }>) => {
+      const document = state[action.payload.target];
+      if (document) {
+        document.exercises = movedBlock(document.exercises, action.payload.from, action.payload.to);
       }
     },
     entryChanged: (

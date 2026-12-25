@@ -1,0 +1,49 @@
+.dragReorder {
+  display: contents;
+
+  // A long press must not select text or open the system menu
+  .exercise__head {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  &__layer {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    background: var(--bg);
+    touch-action: none;
+  }
+
+  &__list {
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__row {
+    box-sizing: border-box;
+    display: -webkit-box;
+    height: 56px;
+    margin-bottom: 8px;
+    padding: 8px 16px;
+    overflow: hidden;
+    line-height: 20px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    &--held {
+      outline: 2px solid var(--tint);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+  }
+}
