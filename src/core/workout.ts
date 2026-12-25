@@ -135,9 +135,26 @@ export function toggleSuperset(exercises: WorkoutExercise[], index: number): Wor
 }
 
 /**
- * Decides whether ticking a set starts the rest timer: inside a superset only the last exercise rests.
+ * Decides whether ticking a set starts the rest timer: inside a superset only the end of a round
+ * rests, which is when no later exercise of the group has a set left.
  */
 export function restsAfter(exercises: WorkoutExercise[], index: number): boolean {
+  const next = nextInSuperset(exercises, index);
+  return next === null || exercises.indexOf(next) < index;
+}
+
+/**
+ * The exercise of the same superset that is up after this one: the next one with a set left, starting
+ * over at the top of the group. Null outside a superset or when the others are done.
+ */
+export function nextInSuperset(exercises: WorkoutExercise[], index: number): WorkoutExercise | null {
   const group = exercises[index]?.supersetId ?? null;
-  return group === null || exercises[index + 1]?.supersetId !== group;
+  if (group === null) {
+    return null;
+  }
+  return (
+    [...exercises.slice(index + 1), ...exercises.slice(0, index)].find(
+      (entry) => entry.supersetId === group && (entry.sets.length === 0 || entry.sets.some((set) => !set.done)),
+    ) ?? null
+  );
 }

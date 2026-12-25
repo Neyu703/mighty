@@ -57,6 +57,15 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const [restOpen, setRestOpen] = useState<string | null>(null);
   // Sets that are there when the screen opens must not animate
   const settled = useRef(false);
+  const jumpedAt = useAppSelector((state) => (state.ui.jump?.entryId === entry.id ? state.ui.jump.at : 0));
+  useEffect(() => {
+    // An old jump must not scroll again when the workout is reopened
+    if (Date.now() - jumpedAt < 1000) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      card.current?.animate?.([{ background: "var(--tint-wash)" }, { background: "transparent" }], 1200);
+    }
+  }, [jumpedAt]);
   useEffect(() => {
     settled.current = true;
   }, []);

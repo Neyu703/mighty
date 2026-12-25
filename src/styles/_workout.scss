@@ -825,3 +825,8 @@
     color: var(--label-secondary);
   }
 }
+
+// Keeps a jumped-to exercise clear of the top bar
+.exercise--superset {
+  scroll-margin-top: 72px;
+}

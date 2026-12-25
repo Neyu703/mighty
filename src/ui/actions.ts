@@ -5,7 +5,7 @@ import { measured } from "../core/stopwatch";
 import { MEASUREMENTS, type SetField } from "../data/measurements";
 import { previousSets, sessionsOf } from "../core/stats";
 import type { Exercise, SetEntry } from "../core/types";
-import { isLoggable, restOf, restsAfter } from "../core/workout";
+import { isLoggable, nextInSuperset, restOf, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../store/selectors";
@@ -83,6 +83,10 @@ export const toggleSet =
       if (records) {
         dispatch(uiSlice.actions.uiChanged({ toast: { kind: "record", records } }));
       }
+    }
+    const next = nextInSuperset(entries, index);
+    if (target === "workout" && state.settings.supersetJump && next) {
+      dispatch(uiSlice.actions.uiChanged({ jump: { entryId: next.id, at: Date.now() } }));
     }
     if (target === "workout" && state.settings.autoRest && restsAfter(entries, index)) {
       const seconds = restOf(state.settings, entry.restSeconds, set);

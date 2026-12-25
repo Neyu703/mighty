@@ -273,6 +273,8 @@ export interface UiState {
   field: ActiveField | null;
   /** Whether the line of the running rest is on screen; the bar at the bottom covers for it otherwise. */
   restInView: boolean;
+  /** Exercise to bring into view, e.g. the next one of a superset. */
+  jump: { entryId: string; at: number } | null;
 }
 
 export interface ActiveField {
@@ -304,6 +306,7 @@ const INITIAL_UI: UiState = {
   toast: null,
   field: null,
   restInView: false,
+  jump: null,
 };
 
 export const uiSlice = createSlice({

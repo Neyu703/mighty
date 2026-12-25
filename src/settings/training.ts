@@ -21,6 +21,10 @@ export const training = defineSection(
       "20": { en: "After 20 min", de: "Nach 20 min" },
       "45": { en: "After 45 min", de: "Nach 45 min" },
     }),
+    supersetJump: toggle(
+      { en: "Jump to the next superset exercise", de: "Zur nächsten Supersatz-Übung springen" },
+      true,
+    ),
     keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
     countBodyWeight: toggle({ en: "Count body weight into volume", de: "Körpergewicht zum Volumen zählen" }, false),
     showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),
