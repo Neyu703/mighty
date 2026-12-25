@@ -513,6 +513,19 @@ export const en = {
     same: "same as last time",
     against: (difference: string) => `${difference} since last time`,
   },
+  strength: {
+    title: "Strength level",
+    above: (percent: number) => `Stronger than ${percent} %`,
+    top: (percent: number) => `Stronger than over ${percent} %`,
+    lowest: "Below the weakest 1 %",
+    lifters: { male: "male", female: "female" },
+    basis: (max: string, body: string, lifters: string) =>
+      `Estimated 1RM ${max}, compared with ${lifters} lifters at ${body} body weight.`,
+    caveat: (source: string) =>
+      `The others are raw competition lifters (${source}), so this reads stricter than a gym average.`,
+    needsSet: "Log a working set of 10 reps or fewer to see where you stand.",
+    needsWeight: "Log your body weight under Body to see where you stand.",
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
 import { Instructions } from "../../features/instructions/Instructions";
+import { StrengthLevel } from "../../features/strength/StrengthLevel";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts, selectUnitOf } from "../../store/selectors";
@@ -13,6 +14,7 @@ import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
 import { CATALOGUE } from "../../data/catalogue";
 import { setSummary } from "../setValues";
+import { useValueText } from "../useValueText";
 import { ExerciseCharts } from "./ExerciseCharts";
 import { ExerciseGoal } from "./ExerciseGoal";
 import { ExerciseRecords } from "./ExerciseRecords";
@@ -24,6 +26,7 @@ type Tab = (typeof TABS)[number];
 export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   const m = useMessages();
   const format = useFormat();
+  const write = useValueText();
   const dispatch = useAppDispatch();
   const unit = useAppSelector(selectUnitOf)(exerciseId);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(exerciseId));
@@ -82,6 +85,11 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
       {tab === "records" && (
         <>
           <ExerciseGoal exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
+          <StrengthLevel
+            exerciseId={exercise.id}
+            sessions={sessions}
+            writeWeight={(kg) => write(kg, "weight", exercise.id)}
+          />
           <ExerciseRecords exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
         </>
       )}

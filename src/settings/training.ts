@@ -14,6 +14,7 @@ export const training = defineSection(
     restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
+    strengthLevel: toggle({ en: "Show strength level", de: "Kraftniveau anzeigen" }, true),
     showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
     idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Workout beenden anbieten" }, "20", {
       "0": { en: "Never", de: "Nie" },
