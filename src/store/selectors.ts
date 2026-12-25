@@ -30,13 +30,7 @@ export const selectTemplates = createSelector(
   (templates) => Object.values(templates).sort((first, second) => first.name.localeCompare(second.name)),
 );
 
-/** How often each exercise appears in the history. */
-export const selectUsage = createSelector(selectWorkouts, (workouts) => {
-  const usage = new Map<string, number>();
-  for (const workout of workouts) {
-    for (const entry of workout.exercises) {
-      usage.set(entry.exerciseId, (usage.get(entry.exerciseId) ?? 0) + 1);
-    }
-  }
-  return usage;
-});
+/** Exercises in the order they were last used, newest first. */
+export const selectRecent = createSelector(selectWorkouts, (workouts) => [
+  ...new Set(workouts.flatMap((workout) => workout.exercises.map((entry) => entry.exerciseId))),
+]);

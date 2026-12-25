@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExercises, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { applyImport, openFile, restoreBackup, type OpenedFile } from "../dataTransfer";
+import { ChoiceField } from "./ChoiceField";
 import { Sheet } from "./Sheet";
 
 /** One entry for everything that can come in: own backups and other trackers, previewed before saving. */
@@ -143,20 +144,17 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
           <h3 className="listTitle">{m.settings.unknownTitle}</h3>
           <p className="hint">{m.settings.unknownBody}</p>
           {plan.unknown.map((name) => (
-            <label key={name} className="field">
-              <span>{name}</span>
-              <select
-                value={mapping[name] ?? ""}
-                onChange={(event) => setMapping((current) => ({ ...current, [name]: event.target.value }))}
-              >
-                <option value="">{m.settings.createNew}</option>
-                {known.map((exercise) => (
-                  <option key={exercise.id} value={exercise.id}>
-                    {exercise.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ChoiceField
+              key={name}
+              stacked
+              label={name}
+              value={mapping[name] ?? ""}
+              options={[
+                { value: "", label: m.settings.createNew },
+                ...known.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+              onChange={(id) => setMapping((current) => ({ ...current, [name]: id }))}
+            />
           ))}
         </>
       )}

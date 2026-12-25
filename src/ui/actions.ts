@@ -1,4 +1,5 @@
-import { MEASUREMENTS, type SetField } from "../data/measurements";
+import { MEASUREMENTS, type SetField, type SetType } from "../data/measurements";
+import type { Settings } from "../core/settings";
 import { previousSets, sessionsOf } from "../core/stats";
 import type { SetEntry } from "../core/types";
 import { isLoggable, restsAfter } from "../core/workout";
@@ -6,6 +7,10 @@ import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectWorkouts } from "../store/selectors";
 import { editorSlice, type Target } from "../store/slices";
+
+/** An exercise's own rest wins over the rest of the set type, which wins over the default. */
+export const restFor = (settings: Settings, own: number | null, type: SetType): number =>
+  own ?? settings.restByType[type] ?? settings.restSeconds;
 
 /** Values for the fields a set still lacks, taken from last time. */
 export const filled = (fields: SetField[], set: Partial<SetEntry>, from: SetEntry | null | undefined) =>
@@ -41,8 +46,8 @@ export const toggleSet =
     }
     change({ ...values, done: true });
     unlockSound();
-    if (restsAfter(entries, index)) {
-      const seconds = entry.restSeconds ?? state.settings.restSeconds;
+    if (state.settings.autoRest && restsAfter(entries, index)) {
+      const seconds = restFor(state.settings, entry.restSeconds, set.type);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
     }
     return true;

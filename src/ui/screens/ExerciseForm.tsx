@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { MEASUREMENT_IDS, type Measurement } from "../../data/measurements";
-import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
+import { MEASUREMENT_IDS } from "../../data/measurements";
+import { EQUIPMENT, MUSCLES, type Muscle } from "../../data/muscles";
 import { newId } from "../../core/ids";
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExercises } from "../../store/selectors";
 import { exercisesSlice, uiSlice } from "../../store/slices";
+import { ChoiceField } from "../components/ChoiceField";
+import { NumberField } from "../components/NumberDialog";
 import { Sheet } from "../components/Sheet";
 
 /** Creates an own exercise or changes any exercise, including how it is tracked. */
@@ -100,30 +102,21 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
           {error}
         </p>
       )}
-      <label className="field">
-        <span>{m.exercises.measurement}</span>
-        <select
-          value={draft.measurement}
-          onChange={(event) => update({ measurement: event.target.value as Measurement })}
-        >
-          {MEASUREMENT_IDS.map((item) => (
-            <option key={item} value={item}>
-              {m.measurements[item]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ChoiceField
+        stacked
+        label={m.exercises.measurement}
+        value={draft.measurement}
+        options={MEASUREMENT_IDS.map((value) => ({ value, label: m.measurements[value] }))}
+        onChange={(measurement) => update({ measurement })}
+      />
       {id && <p className="hint">{m.exercises.measurementLocked}</p>}
-      <label className="field">
-        <span>{m.exercises.equipment}</span>
-        <select value={draft.equipment} onChange={(event) => update({ equipment: event.target.value as Equipment })}>
-          {EQUIPMENT.map((item) => (
-            <option key={item} value={item}>
-              {m.equipment[item]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ChoiceField
+        stacked
+        label={m.exercises.equipment}
+        value={draft.equipment}
+        options={EQUIPMENT.map((value) => ({ value, label: m.equipment[value] }))}
+        onChange={(equipment) => update({ equipment })}
+      />
       <label className="field field--switch">
         <span>{m.exercises.unilateral}</span>
         <input
@@ -136,17 +129,18 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
       </label>
       <div className="filters__pair">
         {([m.exercises.repMin, m.exercises.repMax] as const).map((label, position) => (
-          <label key={label} className="field">
-            <span>{label}</span>
-            <input
-              className="textInput"
-              inputMode="numeric"
-              value={range[position]}
-              onChange={(event) =>
-                setRange((current) => current.map((text, index) => (index === position ? event.target.value : text)))
-              }
-            />
-          </label>
+          <NumberField
+            key={label}
+            stacked
+            label={label}
+            kind="integer"
+            value={Number(range[position]) || null}
+            unset={m.prefs.auto}
+            clearLabel={m.prefs.auto}
+            onChange={(value) =>
+              setRange((current) => current.map((text, index) => (index === position ? String(value ?? "") : text)))
+            }
+          />
         ))}
       </div>
       <p className="hint">{m.exercises.repHint}</p>

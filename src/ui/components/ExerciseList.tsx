@@ -3,8 +3,9 @@ import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/musc
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExercises, selectUsage } from "../../store/selectors";
+import { selectExercises, selectRecent } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
+import { ChoiceField } from "./ChoiceField";
 import { Icon } from "./Icon";
 
 const FREQUENT = 8;
@@ -20,7 +21,7 @@ export function ExerciseList({ selected, onPick }: ExerciseListProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const exercises = useAppSelector(selectExercises);
-  const usage = useAppSelector(selectUsage);
+  const recent = useAppSelector(selectRecent);
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState<Muscle | "">("");
   const [equipment, setEquipment] = useState<Equipment | "">("");
@@ -34,10 +35,7 @@ export function ExerciseList({ selected, onPick }: ExerciseListProps) {
   );
   const unfiltered = words.length === 0 && muscle === "" && equipment === "";
   const frequent = unfiltered
-    ? found
-        .filter((exercise) => usage.has(exercise.id))
-        .sort((first, second) => usage.get(second.id)! - usage.get(first.id)!)
-        .slice(0, FREQUENT)
+    ? recent.flatMap((id) => found.filter((exercise) => exercise.id === id)).slice(0, FREQUENT)
     : [];
   const exactName = found.some((exercise) => exercise.name.toLowerCase() === query.trim().toLowerCase());
 
@@ -76,35 +74,31 @@ export function ExerciseList({ selected, onPick }: ExerciseListProps) {
           onChange={(event) => setQuery(event.target.value)}
         />
         <div className="filters__pair">
-          <select
-            aria-label={m.exercises.muscle}
+          <ChoiceField
+            stacked
+            label={m.exercises.muscle}
             value={muscle}
-            onChange={(event) => setMuscle(event.target.value as Muscle | "")}
-          >
-            <option value="">{m.exercises.allMuscles}</option>
-            {MUSCLES.map((item) => (
-              <option key={item} value={item}>
-                {m.muscles[item]}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={m.exercises.equipment}
+            options={[
+              { value: "", label: m.exercises.allMuscles },
+              ...MUSCLES.map((value) => ({ value, label: m.muscles[value] })),
+            ]}
+            onChange={(value) => setMuscle(value as Muscle | "")}
+          />
+          <ChoiceField
+            stacked
+            label={m.exercises.equipment}
             value={equipment}
-            onChange={(event) => setEquipment(event.target.value as Equipment | "")}
-          >
-            <option value="">{m.exercises.allEquipment}</option>
-            {EQUIPMENT.map((item) => (
-              <option key={item} value={item}>
-                {m.equipment[item]}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: m.exercises.allEquipment },
+              ...EQUIPMENT.map((value) => ({ value, label: m.equipment[value] })),
+            ]}
+            onChange={(value) => setEquipment(value as Equipment | "")}
+          />
         </div>
       </div>
       {frequent.length > 0 && (
         <>
-          <h3 className="listTitle">{m.exercises.frequent}</h3>
+          <h3 className="listTitle">{m.exercises.recent}</h3>
           {rows(frequent)}
           <h3 className="listTitle">{m.exercises.all}</h3>
         </>

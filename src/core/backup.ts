@@ -1,3 +1,5 @@
+import { upgradeSettings } from "./settings";
+import type { Theme } from "./theme";
 import type { AppData, Exercise, Settings, Template, Workout } from "./types";
 
 export const BACKUP_VERSION = 1;
@@ -57,10 +59,14 @@ export function readBackup(text: string): Backup {
 
 /** Adds the backup to the current data; entries with the same id are replaced, nothing is removed. */
 export function mergeData(current: AppData, incoming: AppData): AppData {
-  const merge = <Item extends Workout | Template | Exercise>(first: Item[], second: Item[]): Item[] => [
+  const merge = <Item extends Workout | Template | Exercise | Theme>(first: Item[], second: Item[]): Item[] => [
     ...new Map([...first, ...second].map((item) => [item.id, item])).values(),
   ];
-  const settings: Settings = { ...current.settings, ...incoming.settings };
+  const settings: Settings = upgradeSettings({
+    ...current.settings,
+    ...incoming.settings,
+    customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ?? []),
+  });
   return {
     settings,
     workouts: merge(current.workouts, incoming.workouts),

@@ -1,9 +1,10 @@
+import type { Settings } from "./settings";
 import type { Measurement, SetType } from "../data/measurements";
 import type { Equipment, Muscle } from "../data/muscles";
 
 export type WeightUnit = "kg" | "lb";
 export type Language = "en" | "de";
-export type Theme = "dark" | "light" | "auto";
+export type { Settings };
 
 export interface Exercise {
   id: string;
@@ -61,15 +62,6 @@ export interface Template {
   name: string;
   notes: string;
   exercises: WorkoutExercise[];
-}
-
-export interface Settings {
-  unit: WeightUnit;
-  language: Language;
-  theme: Theme;
-  restSeconds: number;
-  sound: boolean;
-  lastBackupAt: number | null;
 }
 
 export interface RestTimer {

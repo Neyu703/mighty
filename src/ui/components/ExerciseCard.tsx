@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { MEASUREMENTS, REST_CHOICES, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
+import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { suggest } from "../../core/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
@@ -9,9 +9,11 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
-import { filled, toggleSet } from "../actions";
+import { filled, restFor, toggleSet } from "../actions";
 import { fieldText, setSummary } from "../setValues";
+import { ChoiceField } from "./ChoiceField";
 import { Icon } from "./Icon";
+import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
 
@@ -27,7 +29,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const unit = useAppSelector((state) => state.settings.unit);
-  const defaultRest = useAppSelector((state) => state.settings.restSeconds);
+  const settings = useAppSelector((state) => state.settings);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
   const workouts = useAppSelector(selectWorkouts);
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
@@ -44,7 +46,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const fields: SetField[] = MEASUREMENTS[exercise.measurement].fields;
   const lastSession = sessionsOf(workouts, exercise.id)[0];
   const previous = previousSets(lastSession, entry.sets);
-  const rest = entry.restSeconds ?? defaultRest;
+  const rest = restFor(settings, entry.restSeconds, "normal");
   const ref = { target, entryId: entry.id };
   const inSuperset = entry.supersetId !== null;
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
@@ -73,7 +75,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
 
   const openSets = entry.sets.filter((set) => !set.done && set.type === "normal");
   const suggestion =
-    target === "workout" && openSets.length > 0
+    settings.suggestions && target === "workout" && openSets.length > 0
       ? suggest(
           exercise,
           lastSession?.sets,
@@ -192,10 +194,12 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           </button>
         </div>
       )}
-      <div className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}`}>
+      <div
+        className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}${settings.showPrevious ? "" : " sets--noPrevious"}`}
+      >
         <div className="sets__row sets__row--head" aria-hidden="true">
           <span>{m.editor.set}</span>
-          <span>{m.editor.previous}</span>
+          {settings.showPrevious && <span>{m.editor.previous}</span>}
           {fields.map((field) => (
             <span key={field}>{fieldLabel(field)}</span>
           ))}
@@ -227,17 +231,19 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                   {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
                   {set.rpe !== null && <small>@{set.rpe}</small>}
                 </button>
-                <button
-                  type="button"
-                  className="sets__previous"
-                  disabled={!last}
-                  onClick={() =>
-                    last &&
-                    change(set, filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last))
-                  }
-                >
-                  {last ? setSummary(last, unit) : "–"}
-                </button>
+                {settings.showPrevious && (
+                  <button
+                    type="button"
+                    className="sets__previous"
+                    disabled={!last}
+                    onClick={() =>
+                      last &&
+                      change(set, filled(fields, { weight: null, reps: null, distance: null, seconds: null }, last))
+                    }
+                  >
+                    {last ? setSummary(last, unit) : "–"}
+                  </button>
+                )}
                 {fields.map((field) => {
                   const editing = active?.setId === set.id && active.field === field;
                   const text = fieldText(set, field, unit);
@@ -271,7 +277,9 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                   </button>
                 )}
               </div>
-              {target === "workout" && rest > 0 && <RestLine setId={set.id} seconds={rest} done={set.done} />}
+              {target === "workout" && rest > 0 && (
+                <RestLine setId={set.id} seconds={restFor(settings, entry.restSeconds, set.type)} done={set.done} />
+              )}
             </div>
           );
         })}
@@ -300,29 +308,15 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               {m.editor.addNote}
             </button>
           )}
-          <label className="field">
-            <span>{m.editor.rest}</span>
-            <select
-              value={entry.restSeconds ?? ""}
-              onChange={(event) =>
-                dispatch(
-                  editorSlice.actions.entryChanged({
-                    ...ref,
-                    changes: { restSeconds: event.target.value === "" ? null : Number(event.target.value) },
-                  }),
-                )
-              }
-            >
-              <option value="">
-                {m.editor.restDefault} ({formatClock(defaultRest)})
-              </option>
-              {REST_CHOICES.map((seconds) => (
-                <option key={seconds} value={seconds}>
-                  {seconds === 0 ? m.editor.restOff : formatClock(seconds)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <NumberField
+            stacked
+            label={m.editor.rest}
+            kind="duration"
+            value={entry.restSeconds}
+            unset={`${m.editor.restDefault} (${formatClock(settings.restSeconds)})`}
+            clearLabel={m.editor.restDefault}
+            onChange={(restSeconds) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { restSeconds } }))}
+          />
           {(linkedBelow || index < entries.length - 1) && (
             <button
               type="button"
@@ -395,22 +389,16 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
             </div>
           )}
           {target === "workout" && (
-            <label className="field">
-              <span>{m.editor.rpe}</span>
-              <select
-                value={openSet.rpe ?? ""}
-                onChange={(event) =>
-                  change(openSet, { rpe: event.target.value === "" ? null : Number(event.target.value) })
-                }
-              >
-                <option value="">{m.editor.rpeNone}</option>
-                {RPE_VALUES.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ChoiceField
+              stacked
+              label={m.editor.rpe}
+              value={openSet.rpe ?? 0}
+              options={[
+                { value: 0, label: m.editor.rpeNone },
+                ...RPE_VALUES.map((value) => ({ value, label: String(value) })),
+              ]}
+              onChange={(rpe) => change(openSet, { rpe: rpe || null })}
+            />
           )}
           <button type="button" className="button button--danger" onClick={() => removeSet(openSet)}>
             {m.editor.removeSet}
