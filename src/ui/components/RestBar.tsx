@@ -3,13 +3,11 @@ import { useEffect, useState } from "react";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
-import { beep } from "../../platform/sound";
+import { scheduleAlarm } from "../../features/alarm/alarm";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
 
 const TICK_MS = 250;
-/** A timer that ended longer ago (app was closed) is cleared silently. */
-const LATE_MS = 5000;
 
 /** Current time, refreshed while something on screen counts. */
 export function useNow(active: boolean): number {
@@ -23,26 +21,15 @@ export function useNow(active: boolean): number {
   return now;
 }
 
-/** Ends the running rest timer and beeps; mounted once, so it also works while the workout is minimised. */
+/** Ends the running rest timer with the alarm; mounted once, so it also works while the workout is minimised. */
 export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
-  const sound = useAppSelector((state) => state.settings.sound);
-  useEffect(() => {
-    if (!rest) {
-      return undefined;
-    }
-    const timer = setTimeout(
-      () => {
-        if (sound && Date.now() - rest.endsAt < LATE_MS) {
-          beep();
-        }
-        dispatch(editorSlice.actions.restStopped());
-      },
-      Math.max(0, rest.endsAt - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [rest, sound, dispatch]);
+  const settings = useAppSelector((state) => state.settings);
+  useEffect(
+    () => (rest ? scheduleAlarm(settings, rest.endsAt, () => dispatch(editorSlice.actions.restStopped())) : undefined),
+    [rest, settings, dispatch],
+  );
   return null;
 }
 

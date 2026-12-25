@@ -701,6 +701,7 @@ export const en = {
     move: "The installed app does not see the data of this tab. Save a backup here and restore it there.",
   },
   prefs: {
+    testAlarm: "Try the rest signal",
     search: "Search settings",
     more: "More options",
     less: "Fewer options",

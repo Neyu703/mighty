@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { scheduleAlarm } from "../../features/alarm/alarm";
+import { unlockSound } from "../../platform/sound";
 import { FORMATS, lossesOf } from "../../core/formats";
 import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
 import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
@@ -36,6 +38,10 @@ export function Settings() {
   const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
   const current = settings as unknown as Record<string, unknown>;
   const differs = (key: string) => JSON.stringify(current[key]) !== JSON.stringify(defaults[key]);
+  const previewAlarm = () => {
+    unlockSound();
+    scheduleAlarm(settings, Date.now() + (settings.countdownBeeps ? 3100 : 0), () => undefined);
+  };
   const reset = (keys: string[]) => {
     const changes = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
     dispatch(settingsSlice.actions.settingsChanged(changes));
@@ -81,6 +87,11 @@ export function Settings() {
               {shown.map(({ name, row }) => (
                 <SettingRow key={`${name}-${row.id}`} name={name} row={row} />
               ))}
+              {id === "training" && !needle && (
+                <button type="button" className="row row--action" onClick={previewAlarm}>
+                  {m.prefs.testAlarm}
+                </button>
+              )}
             </div>
             {!needle && (
               <div className="group__actions">

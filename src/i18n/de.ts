@@ -703,6 +703,7 @@ export const de: Messages = {
     move: "Die installierte App sieht die Daten aus diesem Tab nicht. Sichere hier ein Backup und spiel es dort ein.",
   },
   prefs: {
+    testAlarm: "Pausensignal testen",
     search: "Einstellungen suchen",
     more: "Mehr Optionen",
     less: "Weniger Optionen",

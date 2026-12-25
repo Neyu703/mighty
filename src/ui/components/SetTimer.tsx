@@ -3,34 +3,22 @@ import { msUntilEnd, shownSeconds } from "../../core/stopwatch";
 import type { SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
-import { beep } from "../../platform/sound";
+import { scheduleAlarm } from "../../features/alarm/alarm";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
 import { startStopwatch, stopStopwatch } from "../actions";
 import { Icon } from "./Icon";
 import { useNow } from "./RestBar";
 
-/** A countdown that ended longer ago is written silently. */
-const LATE_MS = 5000;
-
 /** Ends a countdown when its time is up; mounted once, so it also works while the workout is minimised. */
 export function StopwatchWatcher() {
   const dispatch = useAppDispatch();
   const watch = useAppSelector((state) => state.editor.stopwatch);
-  const sound = useAppSelector((state) => state.settings.sound);
+  const settings = useAppSelector((state) => state.settings);
   useEffect(() => {
     const wait = watch ? msUntilEnd(watch, Date.now()) : null;
-    if (!watch || wait === null) {
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      if (sound && Date.now() - watch.startedAt - (watch.goal ?? 0) * 1000 < LATE_MS) {
-        beep();
-      }
-      dispatch(stopStopwatch());
-    }, wait);
-    return () => clearTimeout(timer);
-  }, [watch, sound, dispatch]);
+    return wait === null ? undefined : scheduleAlarm(settings, Date.now() + wait, () => dispatch(stopStopwatch()));
+  }, [watch, settings, dispatch]);
   return null;
 }
 

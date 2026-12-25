@@ -1,3 +1,5 @@
+import type { Tone } from "../data/sounds";
+
 let context: AudioContext | null = null;
 
 /** iOS only plays audio after a user gesture, so call this from a tap before the sound is needed. */
@@ -15,20 +17,21 @@ export function unlockSound(): void {
   }
 }
 
-/** Two short beeps. */
-export function beep(): void {
+/** @param volume 0 to 1 */
+export function play(tones: Tone[], volume: number): void {
   if (!context) {
     return;
   }
-  for (const offset of [0, 0.22]) {
-    const start = context.currentTime + offset;
+  for (const { wave, frequency, at, length } of tones) {
+    const start = context.currentTime + at;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(0.4, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+    oscillator.type = wave;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.4 * volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + length);
     oscillator.connect(gain).connect(context.destination);
     oscillator.start(start);
-    oscillator.stop(start + 0.18);
+    oscillator.stop(start + length);
   }
 }
