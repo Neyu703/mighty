@@ -168,6 +168,23 @@ export const en = {
       easy: (muscle: string) => `${muscle} had recovered and found it easy.`,
     },
   },
+  block: {
+    ramp: "Ramp volume and effort",
+    week: (week: number) => `Week ${week}`,
+    deload: "Deload",
+    deloadWeek: "Deload week: half the sets, lighter weights",
+    setsLabel: "sets",
+    rirLabel: "effort",
+    sets: (change: number) =>
+      change === 0
+        ? "± 0 sets"
+        : `${change > 0 ? "+" : "−"}${Math.abs(change)} set${Math.abs(change) === 1 ? "" : "s"}`,
+    rir: (rir: number) => `${rir} RIR`,
+    less: (what: string) => `${what}: less`,
+    more: (what: string) => `${what}: more`,
+    aim: (effort: string) => `This week: aim for ${effort}.`,
+    deloadAim: "Deload week. Stay well short of failure.",
+  },
   programmes: {
     title: "Programmes",
     add: "New programme",

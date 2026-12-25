@@ -11,10 +11,12 @@ export function VolumeHint({ entry }: { entry: WorkoutExercise }) {
   const dispatch = useAppDispatch();
   const asked = useAppSelector((state) => state.settings.volumeFeedback);
   const entries = useAppSelector((state) => state.editor.workout?.exercises);
+  // A block already says how many sets this week has
+  const planned = useAppSelector((state) => state.editor.workout?.programme?.target !== undefined);
   const exercises = useAppSelector(selectExerciseMap);
   const workouts = useAppSelector(selectWorkouts);
   const index = entries?.findIndex((item) => item.id === entry.id) ?? -1;
-  if (!asked || !entries || index < 0) {
+  if (!asked || planned || !entries || index < 0) {
     return null;
   }
   const hint = volumeHint({ entries, index, exerciseOf: (id) => exercises.get(id), workouts });

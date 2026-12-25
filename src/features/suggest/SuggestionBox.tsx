@@ -71,6 +71,8 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
   const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   const bars: Settings["bars"] = inUnit(ownBars, unit, appUnit);
   const workouts = useAppSelector(selectWorkouts);
+  // The weights of a block deload come with the template
+  const blockDeload = useAppSelector((state) => state.editor.workout?.programme?.target?.deload);
   const openSets = sets.filter((set) => !set.done && set.type === "normal");
   const history = sessionsOf(workouts, exercise.id);
   const now = Date.now();
@@ -80,12 +82,15 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
     now,
   );
   // Light weeks are no basis for what comes next
-  const normal = history.filter((session) => !light.has(mondayOf(session.startedAt, 0)));
+  const eased = new Set(workouts.filter((workout) => workout.programme?.target?.deload).map((workout) => workout.id));
+  const normal = history.filter(
+    (session) => !light.has(mondayOf(session.startedAt, 0)) && !eased.has(session.workoutId),
+  );
   const deload = light.has(mondayOf(now, 0)) ? deloadEvery : 0;
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
   const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
   const suggestion =
-    suggestions && openSets.length > 0 && !limitOf(exercise, { excludedExercises, excludedMuscles })
+    suggestions && !blockDeload && openSets.length > 0 && !limitOf(exercise, { excludedExercises, excludedMuscles })
       ? suggest({
           exercise,
           scheme: schemes[exercise.id] ?? scheme,

@@ -1,3 +1,4 @@
+import type { BlockWeek } from "./block";
 import type { Settings } from "./settings";
 import type { BodyKind } from "../data/body";
 import type { Feedback } from "../data/feedback";
@@ -115,6 +116,8 @@ export interface ProgrammeSlot {
   id: string;
   /** Sessions of the programme before this one. */
   position: number;
+  /** What the block week asks for; absent without a block. */
+  target?: Pick<BlockWeek, "rir" | "deload">;
 }
 
 /** Templates trained in a weekly order over several weeks. */
@@ -124,6 +127,8 @@ export interface Programme {
   weeks: number;
   /** Load added per week in percent of the template weights. */
   step: number;
+  /** Sets and effort per week; absent for a plain programme. */
+  block?: BlockWeek[];
   /** Template ids of one week, in order. */
   sessions: string[];
   /** Null while it is not running. */

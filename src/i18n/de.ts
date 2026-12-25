@@ -169,6 +169,23 @@ export const de: Messages = {
       easy: (muscle: string) => `${muscle} war erholt und hat sich gelangweilt.`,
     },
   },
+  block: {
+    ramp: "Umfang und Anstrengung steigern",
+    week: (week: number) => `Woche ${week}`,
+    deload: "Deload",
+    deloadWeek: "Deload-Woche: halbe Sätze, leichtere Gewichte",
+    setsLabel: "Sätze",
+    rirLabel: "Anstrengung",
+    sets: (change: number) =>
+      change === 0
+        ? "± 0 Sätze"
+        : `${change > 0 ? "+" : "−"}${Math.abs(change)} ${Math.abs(change) === 1 ? "Satz" : "Sätze"}`,
+    rir: (rir: number) => `${rir} RIR`,
+    less: (what: string) => `${what}: weniger`,
+    more: (what: string) => `${what}: mehr`,
+    aim: (effort: string) => `Diese Woche: Ziel ${effort}.`,
+    deloadAim: "Deload-Woche. Deutlich vor dem Versagen aufhören.",
+  },
   programmes: {
     title: "Programme",
     add: "Neues Programm",
