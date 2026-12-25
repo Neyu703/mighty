@@ -14,6 +14,14 @@ export function Toast() {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const toast = useAppSelector((state) => state.ui.toast);
+  const announcement = useAppSelector((state) => state.ui.announcement);
+  useEffect(() => {
+    if (!announcement) {
+      return undefined;
+    }
+    const timer = setTimeout(() => dispatch(uiSlice.actions.uiChanged({ announcement: null })), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [announcement, dispatch]);
   useEffect(() => {
     if (!toast) {
       return undefined;
@@ -24,58 +32,64 @@ export function Toast() {
     );
     return () => clearTimeout(timer);
   }, [toast, dispatch]);
-  if (!toast) {
-    return null;
-  }
+  const text = !toast
+    ? ""
+    : toast.kind === "templateRemoved"
+      ? m.start.templateRemoved
+      : toast.kind === "programmeRemoved"
+        ? m.programmes.removed
+        : toast.kind === "merged"
+          ? m.merge.done(toast.name)
+          : toast.kind === "record"
+            ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
+            : toast.kind === "message"
+              ? toast.text
+              : toast.kind === "setRemoved"
+                ? m.editor.setRemoved
+                : m.editor[toast.change];
   return (
-    <div ref={leavesAsToast} className="toast" role="status">
-      <span>
-        {toast.kind === "templateRemoved"
-          ? m.start.templateRemoved
-          : toast.kind === "programmeRemoved"
-            ? m.programmes.removed
-            : toast.kind === "merged"
-              ? m.merge.done(toast.name)
-              : toast.kind === "record"
-                ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
-                : toast.kind === "message"
-                  ? toast.text
-                  : toast.kind === "setRemoved"
-                    ? m.editor.setRemoved
-                    : m.editor[toast.change]}
-      </span>
-      {toast.kind === "merged" && (
-        <button
-          type="button"
-          className="toast__action"
-          onClick={() => dispatch(undoMerge(toast.exercise, toast.before))}
-        >
-          {m.common.undo}
-        </button>
+    <>
+      {/* Always in the page: a region that arrives together with its text is often not read out */}
+      <p className="visuallyHidden" role="status">
+        {text || announcement}
+      </p>
+      {toast && (
+        <div ref={leavesAsToast} className="toast">
+          <span>{text}</span>
+          {toast.kind === "merged" && (
+            <button
+              type="button"
+              className="toast__action"
+              onClick={() => dispatch(undoMerge(toast.exercise, toast.before))}
+            >
+              {m.common.undo}
+            </button>
+          )}
+          {(toast.kind === "setRemoved" ||
+            toast.kind === "entryChanged" ||
+            toast.kind === "templateRemoved" ||
+            toast.kind === "programmeRemoved") && (
+            <button
+              type="button"
+              className="toast__action"
+              onClick={() => {
+                dispatch(
+                  toast.kind === "templateRemoved"
+                    ? templatesSlice.actions.saved([toast.template])
+                    : toast.kind === "programmeRemoved"
+                      ? programmesSlice.actions.saved([toast.programme])
+                      : toast.kind === "setRemoved"
+                        ? editorSlice.actions.setRestored(toast)
+                        : editorSlice.actions.entryRestored(toast),
+                );
+                dispatch(uiSlice.actions.uiChanged({ toast: null }));
+              }}
+            >
+              {m.common.undo}
+            </button>
+          )}
+        </div>
       )}
-      {(toast.kind === "setRemoved" ||
-        toast.kind === "entryChanged" ||
-        toast.kind === "templateRemoved" ||
-        toast.kind === "programmeRemoved") && (
-        <button
-          type="button"
-          className="toast__action"
-          onClick={() => {
-            dispatch(
-              toast.kind === "templateRemoved"
-                ? templatesSlice.actions.saved([toast.template])
-                : toast.kind === "programmeRemoved"
-                  ? programmesSlice.actions.saved([toast.programme])
-                  : toast.kind === "setRemoved"
-                    ? editorSlice.actions.setRestored(toast)
-                    : editorSlice.actions.entryRestored(toast),
-            );
-            dispatch(uiSlice.actions.uiChanged({ toast: null }));
-          }}
-        >
-          {m.common.undo}
-        </button>
-      )}
-    </div>
+    </>
   );
 }

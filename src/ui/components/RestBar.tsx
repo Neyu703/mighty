@@ -5,7 +5,7 @@ import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { beep } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { editorSlice } from "../../store/slices";
+import { editorSlice, uiSlice } from "../../store/slices";
 
 const TICK_MS = 250;
 /** A timer that ended longer ago (app was closed) is cleared silently. */
@@ -28,21 +28,25 @@ export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
   const sound = useAppSelector((state) => state.settings.sound);
+  const over = useMessages().rest.over;
   useEffect(() => {
     if (!rest) {
       return undefined;
     }
     const timer = setTimeout(
       () => {
-        if (sound && Date.now() - rest.endsAt < LATE_MS) {
-          beep();
+        if (Date.now() - rest.endsAt < LATE_MS) {
+          if (sound) {
+            beep();
+          }
+          dispatch(uiSlice.actions.uiChanged({ announcement: over }));
         }
         dispatch(editorSlice.actions.restStopped());
       },
       Math.max(0, rest.endsAt - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [rest, sound, dispatch]);
+  }, [rest, sound, over, dispatch]);
   return null;
 }
 
