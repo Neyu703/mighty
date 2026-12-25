@@ -1,3 +1,4 @@
+import { withRestorePoint, type RestorePoint } from "../core/restorePoints";
 import type { MergeData } from "../core/mergeExercises";
 import type { RecordKey } from "../core/stats";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
@@ -289,3 +290,12 @@ export const dataLoaded = (data: AppData) => [
   exercisesSlice.actions.replaced(data.customExercises),
   bodySlice.actions.replaced(data.body),
 ];
+
+export const restorePointsSlice = createSlice({
+  name: "restorePoints",
+  initialState: [] as RestorePoint[],
+  reducers: {
+    taken: (state, action: PayloadAction<RestorePoint>) => withRestorePoint(state, action.payload),
+    loaded: (_state, action: PayloadAction<RestorePoint[]>) => action.payload,
+  },
+});

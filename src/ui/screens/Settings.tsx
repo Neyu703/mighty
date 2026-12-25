@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { ImportButton } from "../components/ImportButton";
+import { RestorePoints } from "../components/RestorePoints";
 import { Icon } from "../components/Icon";
 import { Prompt } from "../components/Prompt";
 import { SettingRow, useText } from "../components/SettingRow";
@@ -123,6 +124,7 @@ export function Settings() {
         {settings.lastBackupAt ? m.settings.lastBackup(format.day(settings.lastBackupAt)) : m.settings.neverBackedUp}.{" "}
         {m.settings.dataNote}
       </p>
+      <RestorePoints />
       <h2 className="listTitle">{m.settings.about}</h2>
       <p className="hint">
         {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}

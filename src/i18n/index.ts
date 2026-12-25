@@ -23,6 +23,7 @@ export function useFormat() {
     /** A difference with its sign, e.g. "+0.5 kg". */
     change: (value: number, unit: string) =>
       `${value.toLocaleString(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" })} ${unit}`,
+    clockTime: (time: number) => new Date(time).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
     weekday: (time: number) => new Date(time).toLocaleDateString(locale, { weekday: "short" }),
 
     /** 0 is January. */

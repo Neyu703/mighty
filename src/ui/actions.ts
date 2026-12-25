@@ -1,3 +1,4 @@
+import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
@@ -113,6 +114,7 @@ export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppD
     from.id,
     into.id,
   );
+  dispatch(takeRestorePoint("merge"));
   dispatch(applyMerge(after));
   dispatch(exercisesSlice.actions.removed(from.id));
   dispatch(

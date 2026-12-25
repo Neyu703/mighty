@@ -34,6 +34,19 @@ export const de: Messages = {
     confirm: "Zusammenführen",
     done: (from) => `${from} überführt`,
   },
+  restorePoints: {
+    title: "Wiederherstellungspunkte",
+    reasons: {
+      import: "Vor einem Import",
+      restore: "Vor dem Einspielen eines Backups",
+      merge: "Vor dem Zusammenführen",
+      rollback: "Vor dem Zurücksetzen",
+    },
+    workouts: (count) => `${count} ${count === 1 ? "Training" : "Trainings"}`,
+    confirmTitle: "Auf diesen Stand zurück?",
+    confirmBody: (moment) => `Alles wird wie am ${moment}. Der jetzige Stand bleibt als Punkt erhalten.`,
+    confirm: "Zurücksetzen",
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

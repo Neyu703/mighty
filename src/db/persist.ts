@@ -1,4 +1,4 @@
-import { dataLoaded, editorSlice } from "../store/slices";
+import { dataLoaded, editorSlice, restorePointsSlice } from "../store/slices";
 import { upgradeSettings } from "../core/settings";
 import type { AppStore, RootState } from "../store";
 import type { Change, Collection, Database } from "./database";
@@ -36,6 +36,9 @@ export function diffState(previous: RootState, next: RootState): Change[] {
   if (previous.editor !== next.editor) {
     changes.push({ key: "editor", value: next.editor });
   }
+  if (previous.restorePoints !== next.restorePoints) {
+    changes.push({ key: "restorePoints", value: next.restorePoints });
+  }
   return changes;
 }
 
@@ -55,6 +58,9 @@ export async function connectDatabase(
   }
   if (data.editor) {
     store.dispatch(editorSlice.actions.editorRestored(data.editor));
+  }
+  if (data.restorePoints) {
+    store.dispatch(restorePointsSlice.actions.loaded(data.restorePoints));
   }
   let previous = store.getState();
   let queue = Promise.resolve();

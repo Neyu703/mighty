@@ -32,6 +32,20 @@ export const en = {
     confirm: "Merge",
     done: (from: string) => `${from} merged`,
   },
+  restorePoints: {
+    title: "Restore points",
+    reasons: {
+      import: "Before an import",
+      restore: "Before restoring a backup",
+      merge: "Before merging exercises",
+      rollback: "Before going back",
+    },
+    workouts: (count: number) => `${count} ${count === 1 ? "workout" : "workouts"}`,
+    confirmTitle: "Go back to this point?",
+    confirmBody: (moment: string) =>
+      `Everything goes back to how it was on ${moment}. What you have now stays as a restore point.`,
+    confirm: "Go back",
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

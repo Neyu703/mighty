@@ -2,22 +2,14 @@ import { BackupError, mergeData, readBackup, writeBackup, type Backup } from "..
 import { FORMATS, ImportError, readTrackerCsv, writeTrackerCsv } from "../core/formats";
 import type { Format, FormatId } from "../core/formats/types";
 import type { ImportPlan } from "../core/importing";
-import type { AppData } from "../core/types";
 import type { Messages } from "../i18n/en";
 import { saveFile } from "../platform/files";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap } from "../store/selectors";
+import { dataOf, takeRestorePoint } from "./restorePoints";
 import { dataLoaded, exercisesSlice, historySlice, settingsSlice } from "../store/slices";
 
 type Thunk<Result> = (dispatch: AppDispatch, getState: () => RootState) => Result;
-
-const dataOf = (state: RootState): AppData => ({
-  settings: state.settings,
-  workouts: Object.values(state.history),
-  templates: Object.values(state.templates),
-  customExercises: Object.values(state.exercises),
-  body: Object.values(state.body),
-});
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -64,6 +56,7 @@ export function openFile(text: string, messages: Messages): OpenedFile {
 export const restoreBackup =
   (backup: Backup, messages: Messages): Thunk<string> =>
   (dispatch, getState) => {
+    dispatch(takeRestorePoint("restore"));
     for (const action of dataLoaded(mergeData(dataOf(getState()), backup))) {
       dispatch(action);
     }
@@ -74,6 +67,7 @@ export const restoreBackup =
 export const applyImport =
   (plan: ImportPlan, messages: Messages): Thunk<string> =>
   (dispatch) => {
+    dispatch(takeRestorePoint("import"));
     dispatch(exercisesSlice.actions.saved(plan.exercises));
     dispatch(historySlice.actions.saved([...plan.added, ...plan.completed]));
     return messages.settings.importDone(plan.added.length, plan.exercises.length, plan.completed.length);
