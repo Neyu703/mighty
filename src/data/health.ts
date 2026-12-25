@@ -48,3 +48,19 @@ export const IDEAL_WEIGHT = {
   devine: { male: [50, 2.3], female: [45.5, 2.3] },
   hamwi: { male: [48, 2.7], female: [45.5, 2.2] },
 } as const;
+
+/** Factors on the resting energy, by how active the week is. */
+export const ACTIVITY_FACTORS = {
+  sedentary: 1.2,
+  light: 1.375,
+  moderate: 1.465,
+  active: 1.55,
+  veryActive: 1.725,
+  extreme: 1.9,
+} as const;
+export type Activity = keyof typeof ACTIVITY_FACTORS;
+
+export const KCAL_PER_KG = 7700;
+export const KJ_PER_KCAL = 4.184;
+/** Weekly weight changes the calorie table lists, kg. */
+export const WEEKLY_CHANGES = [-1, -0.5, -0.25, 0, 0.25, 0.5] as const;

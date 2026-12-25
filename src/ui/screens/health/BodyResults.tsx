@@ -1,11 +1,8 @@
 import { bodyReport } from "../../../core/health/composition";
-import { SETTING_SECTIONS } from "../../../core/settings";
 import { useFormat, useMessages } from "../../../i18n";
-import { SettingRow } from "../../components/SettingRow";
 import { Facts } from "./Facts";
+import { ProfileRows } from "./ProfileRows";
 import { useBody } from "./useBody";
-
-const PROFILE = SETTING_SECTIONS.find((section) => section.id === "profile")!;
 
 export function BodyResults() {
   const m = useMessages();
@@ -18,11 +15,7 @@ export function BodyResults() {
 
   return (
     <>
-      <div className="list">
-        {Object.entries(PROFILE.fields).flatMap(([name, field]) =>
-          field.rows.map((row) => <SettingRow key={name} name={name} row={row} />),
-        )}
-      </div>
+      <ProfileRows names={["sex", "birthYear", "heightCm"]} />
       <p className="hint">{m.health.source}</p>
       <Facts
         title={m.health.weight}

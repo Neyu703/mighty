@@ -13,5 +13,51 @@ export const profile = defineSection(
     }),
     birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET),
     heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET),
+    activity: choice({ en: "Activity", de: "Aktivität" }, "moderate", {
+      sedentary: { en: "Mostly sitting", de: "Fast nur sitzen" },
+      light: { en: "Light, 1-2 workouts", de: "Leicht, 1-2 Trainings" },
+      moderate: { en: "Moderate, 3 workouts", de: "Mittel, 3 Trainings" },
+      active: { en: "Active, 4-5 workouts", de: "Aktiv, 4-5 Trainings" },
+      veryActive: { en: "Very active, daily", de: "Sehr aktiv, täglich" },
+      extreme: { en: "Physical job and daily", de: "Körperlicher Job und täglich" },
+    }),
+    bmrFormula: choice(
+      { en: "Formula", de: "Formel" },
+      "mifflin",
+      {
+        mifflin: { en: "Mifflin", de: "Mifflin" },
+        harris: { en: "Harris", de: "Harris" },
+        katch: { en: "Katch", de: "Katch" },
+      },
+      { advanced: true },
+    ),
+    proteinPerKg: choice(
+      { en: "Protein per kg", de: "Eiweiß pro kg" },
+      "1.8",
+      {
+        "1.4": { en: "1.4 g", de: "1,4 g" },
+        "1.6": { en: "1.6 g", de: "1,6 g" },
+        "1.8": { en: "1.8 g", de: "1,8 g" },
+        "2.2": { en: "2.2 g", de: "2,2 g" },
+      },
+      { advanced: true },
+    ),
+    fatShare: choice(
+      { en: "Energy from fat", de: "Energie aus Fett" },
+      "25",
+      {
+        "20": { en: "20 %", de: "20 %" },
+        "25": { en: "25 %", de: "25 %" },
+        "30": { en: "30 %", de: "30 %" },
+        "35": { en: "35 %", de: "35 %" },
+      },
+      { advanced: true },
+    ),
+    energyUnit: choice(
+      { en: "Energy unit", de: "Energieeinheit" },
+      "kcal",
+      { kcal: { en: "kcal", de: "kcal" }, kj: { en: "kJ", de: "kJ" } },
+      { advanced: true },
+    ),
   },
 );
