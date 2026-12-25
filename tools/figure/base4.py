@@ -6,7 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
-MH = Path("/tmp/body/mpfb2/src/mpfb/data")
+from paths import OUT, REPO, WORK
+
+os.chdir(OUT)
+MH = WORK / "mpfb2/src/mpfb/data"
 
 verts: list[list[float]] = []
 faces: list[list[int]] = []
