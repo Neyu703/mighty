@@ -90,7 +90,7 @@ Pendlay Row (Barbell)|bb|wr|ub|la bi lb
 One Arm Row (Dumbbell)|db|wr|ub la|bi|1
 Seated Row (Cable)|ca|wr|ub|la bi
 Seated Row (Machine)|ma|wr|ub|la bi
-Seated Wide Grip Row (Cable)|ca|wr|ub|la bi
+Seated Wide-Grip Row (Cable)|ca|wr|ub|la bi
 T Bar Row|pl|wr|ub|la bi
 Chest Supported Row (Dumbbell)|db|wr|ub|la bi
 Chest Supported Row (Machine)|ma|wr|ub|la bi
@@ -100,7 +100,7 @@ Inverted Row|bw|br|ub|la bi
 Deadlift (Barbell)|bb|wr|lb gl ha|tp fo qu
 Deadlift (Dumbbell)|db|wr|lb gl ha|tp fo
 Deadlift (Smith Machine)|sm|wr|lb gl ha|tp
-Deadlift (Trap Bar)|ot|wr|gl qu lb|ha tp
+Trap Bar Deadlift|ot|wr|gl qu lb|ha tp
 Sumo Deadlift (Barbell)|bb|wr|gl ad|ha lb qu
 Romanian Deadlift (Barbell)|bb|wr|ha gl|lb
 Romanian Deadlift (Dumbbell)|db|wr|ha gl|lb
@@ -207,6 +207,12 @@ Box Jump|bw|br|qu gl|ca
 Jump Rope|ot|du|ca|
 Battle Ropes|ot|du|sh|ab
 Sled Push|ot|wd|qu gl|ca
+Chest Fly|db|wr|ch|sh
+Chest Fly (Cable)|ca|wr|ch|sh
+Upright Row|bb|wr|sh tp|bi
+Spider Curl|db|wr|bi|
+V Squat|ma|wr|qu|gl
+Seated Leg Press (Machine)|ma|wr|qu|gl
 Running|ot|dd||
 Running (Treadmill)|ma|dd||
 Walking|ot|dd||

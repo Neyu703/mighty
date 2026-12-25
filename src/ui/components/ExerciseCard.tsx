@@ -83,17 +83,33 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   };
 
   const openSets = entry.sets.filter((set) => !set.done && set.type === "normal");
-  const suggestion = target === "workout" && openSets.length > 0 ? suggest(exercise, lastSession?.sets, unit) : null;
+  const suggestion =
+    target === "workout" && openSets.length > 0
+      ? suggest(
+          exercise,
+          lastSession?.sets,
+          unit,
+          Math.floor((Date.now() - (lastSession?.startedAt ?? 0)) / 86_400_000),
+        )
+      : null;
+  /** The target is a floor: a set that had more reps last time keeps them. */
+  const targetFor = (set: SetEntry): Partial<SetEntry> => {
+    const before = previous[entry.sets.indexOf(set)];
+    const sameLoad = suggestion!.weight === null || before?.weight === suggestion!.weight;
+    const keeps = sameLoad && suggestion!.reason.kind !== "afterBreak";
+    return {
+      reps: keeps ? Math.max(suggestion!.reps, before?.reps ?? 0) : suggestion!.reps,
+      ...(suggestion!.weight === null ? {} : { weight: suggestion!.weight }),
+    };
+  };
   const applied =
     suggestion !== null &&
-    openSets.every(
-      (set) => set.reps === suggestion.reps && (suggestion.weight === null || set.weight === suggestion.weight),
-    );
-  const useSuggestion = () => {
-    for (const set of openSets) {
-      change(set, { reps: suggestion!.reps, ...(suggestion!.weight === null ? {} : { weight: suggestion!.weight }) });
-    }
-  };
+    openSets.every((set) => {
+      const wanted = targetFor(set);
+      return set.reps === wanted.reps && (wanted.weight === undefined || set.weight === wanted.weight);
+    });
+  const useSuggestion = () =>
+    openSets.map((set) => [set, targetFor(set)] as const).forEach(([set, to]) => change(set, to));
 
   /** The set that is up next gets one-tap weight steps. */
   const nextSet = target === "workout" ? entry.sets.find((set) => !set.done) : undefined;
@@ -162,7 +178,9 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
             <small>
               {suggestion.reason.kind === "moreReps"
                 ? m.editor.moreReps(suggestion.reason.top)
-                : m.editor[suggestion.reason.kind](suggestion.reason.sets, suggestion.reason.reps)}
+                : suggestion.reason.kind === "afterBreak"
+                  ? m.editor.afterBreak(suggestion.reason.days)
+                  : m.editor[suggestion.reason.kind](suggestion.reason.sets, suggestion.reason.reps)}
             </small>
           </p>
           <button type="button" className="chip" aria-pressed={applied} onClick={useSuggestion}>

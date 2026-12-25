@@ -8,8 +8,15 @@ export function useUpdate(): (() => void) | null {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   useEffect(() => {
     if (!("serviceWorker" in navigator) || import.meta.env.DEV) {
-      return;
+      return undefined;
     }
+    // An installed app is resumed for days without loading anew, so look for updates on every return
+    const look = () => {
+      if (document.visibilityState === "visible") {
+        void navigator.serviceWorker.getRegistration().then((registration) => registration?.update());
+      }
+    };
+    document.addEventListener("visibilitychange", look);
     void navigator.serviceWorker.register("sw.js").then((registration) => {
       const check = () => {
         // Without a controller this is the first install, not an update
@@ -22,6 +29,7 @@ export function useUpdate(): (() => void) | null {
         registration.installing?.addEventListener("statechange", check);
       });
     });
+    return () => document.removeEventListener("visibilitychange", look);
   }, []);
   if (!waiting) {
     return null;

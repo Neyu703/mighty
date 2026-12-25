@@ -49,6 +49,11 @@ describe("suggest", () => {
     expect(suggest(as({ measurement: "duration" }), sets(1, 1), "kg")).toBeNull();
   });
 
+  it("repeats after a break and judges the range by the best set", () => {
+    expect(suggest(bench, sets(80, 10, 7, 5), "kg", 40)).toMatchObject({ weight: 80, reps: 5, reason: { days: 40 } });
+    expect(suggest(bench, sets(80, 10, 7, 5), "kg", 3)).toMatchObject({ reps: 6, reason: { top: 12 } });
+  });
+
   it("picks a range", () => {
     expect([repRange(bench, 5), repRange(bench, 8), repRange(bench, 12), repRange(bench, 30)]).toEqual([
       [5, 8],

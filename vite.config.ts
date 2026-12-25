@@ -49,7 +49,7 @@ export default defineConfig({
   // Relative paths, so the build runs under any GitHub Pages sub-path
   base: "./",
   plugins: [react(), installable()],
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __BUILD_TIME__: JSON.stringify(Date.now()) },
   build: { chunkSizeWarningLimit: 700 },
   test: {
     environment: "node",

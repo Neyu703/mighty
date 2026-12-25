@@ -1,50 +1,24 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { REST_CHOICES } from "../../data/measurements";
-import type { StrongFile } from "../../core/strong";
+import { FORMATS, lossesOf } from "../../core/formats";
 import type { Language, WeightUnit } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
+import { ImportButton } from "../components/ImportButton";
 import { Prompt } from "../components/Prompt";
-import { exportCsv, importStrong, openStrongFile, restoreBackup, saveBackup } from "../dataTransfer";
-
-function FileButton({ label, accept, onText }: { label: string; accept: string; onText: (text: string) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <button type="button" className="row row--action" onClick={() => input.current?.click()}>
-        {label}
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept={accept}
-        hidden
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) {
-            onText(await file.text().catch(() => ""));
-          }
-        }}
-      />
-    </>
-  );
-}
+import { exportCsv, saveBackup } from "../dataTransfer";
 
 export function Settings() {
   const m = useMessages();
   const format = useFormat();
   const dispatch = useAppDispatch();
   const settings = useAppSelector((state) => state.settings);
-  const [message, setMessage] = useState("");
-  const [pending, setPending] = useState<StrongFile | null>(null);
+  const workouts = useAppSelector(selectWorkouts);
+  const [exporting, setExporting] = useState<"strong" | "hevy" | null>(null);
   const change = (changes: Partial<typeof settings>) => dispatch(settingsSlice.actions.settingsChanged(changes));
-  const runImport = (file: StrongFile, unit: WeightUnit) => {
-    setPending(null);
-    setMessage(dispatch(importStrong(file, unit, m)));
-  };
 
   return (
     <>
@@ -94,51 +68,47 @@ export function Settings() {
         <button type="button" className="row row--action" onClick={() => void dispatch(saveBackup())}>
           {m.settings.backup}
         </button>
-        <FileButton
-          label={m.settings.restore}
-          accept=".json,application/json"
-          onText={(text) => setMessage(dispatch(restoreBackup(text, m)))}
-        />
-        <FileButton
-          label={m.settings.importStrong}
-          accept=".csv,text/csv"
-          onText={(text) => {
-            const file = openStrongFile(text, m);
-            if (typeof file === "string") {
-              setMessage(file);
-            } else if (file.unit === null) {
-              setPending(file);
-            } else {
-              runImport(file, file.unit);
-            }
-          }}
-        />
-        <button type="button" className="row row--action" onClick={() => void dispatch(exportCsv())}>
-          {m.settings.exportCsv}
-        </button>
+        <ImportButton className="row row--action" />
+        {(["strong", "hevy"] as const).map((format) => (
+          <button key={format} type="button" className="row row--action" onClick={() => setExporting(format)}>
+            {m.settings.exportFor(FORMATS[format].name)}
+          </button>
+        ))}
       </div>
-      {message && (
-        <p className="notes" role="status">
-          {message}
-        </p>
-      )}
       <p className="hint">
         {settings.lastBackupAt ? m.settings.lastBackup(format.day(settings.lastBackupAt)) : m.settings.neverBackedUp}.{" "}
         {m.settings.dataNote}
       </p>
       <h2 className="listTitle">{m.settings.about}</h2>
       <p className="hint">
-        {m.settings.version} {__APP_VERSION__}
+        {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}
       </p>
       <p className="hint">{m.settings.credit}</p>
-      {pending && (
-        <Prompt title={m.settings.unitTitle} body={m.settings.unitBody} onClose={() => setPending(null)}>
-          {(["kg", "lb"] as const).map((unit) => (
-            <button key={unit} type="button" className="button" onClick={() => runImport(pending, unit)}>
-              {unit}
-            </button>
-          ))}
-          <button type="button" className="button button--quiet" onClick={() => setPending(null)}>
+      {exporting && (
+        <Prompt
+          title={m.settings.exportFor(FORMATS[exporting].name)}
+          body={
+            lossesOf(workouts, FORMATS[exporting]).length > 0
+              ? m.settings.exportLoses(
+                  lossesOf(workouts, FORMATS[exporting])
+                    .map((loss) => m.settings.losses[loss])
+                    .join(", "),
+                )
+              : m.settings.exportComplete
+          }
+          onClose={() => setExporting(null)}
+        >
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              void dispatch(exportCsv(exporting));
+              setExporting(null);
+            }}
+          >
+            {m.settings.export}
+          </button>
+          <button type="button" className="button" onClick={() => setExporting(null)}>
             {m.common.cancel}
           </button>
         </Prompt>
