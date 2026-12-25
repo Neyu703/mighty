@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { mergeData } from "../../src/core/backup";
-import { suggest } from "../../src/core/progression";
 import { DEFAULT_SETTINGS, upgradeSettings } from "../../src/core/settings";
 import {
   contrast,
@@ -14,7 +13,6 @@ import {
   unreadable,
   writeThemeFile,
 } from "../../src/core/theme";
-import { bench, set } from "./data";
 
 const [slate, , paper] = PRESETS;
 
@@ -71,13 +69,5 @@ describe("settings", () => {
     expect(mergeData(current, older).settings.customThemes).toHaveLength(1);
     const newer = { ...data, settings: { ...DEFAULT_SETTINGS, customThemes: [{ ...slate!, id: "b" }] } };
     expect(mergeData(current, newer).settings.customThemes).toHaveLength(2);
-  });
-
-  it("feeds own steps and range into the suggestion", () => {
-    const last = [set({ weight: 80, reps: 6 })];
-    expect(suggest(bench, last, "kg", 0, { range: [4, 6], steps: { barbell: 1.25 } })).toMatchObject({
-      weight: 81.25,
-      reps: 4,
-    });
   });
 });

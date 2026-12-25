@@ -2,7 +2,7 @@ import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectWorkouts } from "../../store/selectors";
+import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { ExerciseList } from "../components/ExerciseList";
 import { Sheet } from "../components/Sheet";
@@ -14,6 +14,8 @@ export function Picker({ target }: { target: Target }) {
   const [selected, setSelected] = useState<string[]>([]);
   const replacing = useAppSelector((state) => state.ui.replacing);
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
+  const replacedId = entries?.find((entry) => entry.id === replacing)?.exerciseId;
+  const replaced = useAppSelector((state) => selectExerciseMap(state).get(replacedId ?? ""));
   const close = () => dispatch(uiSlice.actions.uiChanged({ picker: null, replacing: null }));
   const replace = (exerciseId: string) => {
     const index = entries?.findIndex((entry) => entry.id === replacing) ?? -1;
@@ -47,6 +49,7 @@ export function Picker({ target }: { target: Target }) {
     >
       <ExerciseList
         selected={replacing ? undefined : selected}
+        similarTo={replaced}
         onPick={({ id }) =>
           replacing
             ? replace(id)

@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
-import { suggest } from "../../core/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
-import { formatClock, fromKg } from "../../core/units";
+import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -16,6 +15,7 @@ import { Icon } from "./Icon";
 import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
+import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 
 const LEAVE_MS = 180;
 
@@ -72,35 +72,6 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
       setShaken(set.id);
     }
   };
-
-  const openSets = entry.sets.filter((set) => !set.done && set.type === "normal");
-  const suggestion =
-    settings.suggestions && target === "workout" && openSets.length > 0
-      ? suggest(
-          exercise,
-          lastSession?.sets,
-          unit,
-          Math.floor((Date.now() - (lastSession?.startedAt ?? 0)) / 86_400_000),
-        )
-      : null;
-  /** The target is a floor: a set that had more reps last time keeps them. */
-  const targetFor = (set: SetEntry): Partial<SetEntry> => {
-    const before = previous[entry.sets.indexOf(set)];
-    const sameLoad = suggestion!.weight === null || before?.weight === suggestion!.weight;
-    const keeps = sameLoad && suggestion!.reason.kind !== "afterBreak";
-    return {
-      reps: keeps ? Math.max(suggestion!.reps, before?.reps ?? 0) : suggestion!.reps,
-      ...(suggestion!.weight === null ? {} : { weight: suggestion!.weight }),
-    };
-  };
-  const applied =
-    suggestion !== null &&
-    openSets.every((set) => {
-      const wanted = targetFor(set);
-      return set.reps === wanted.reps && (wanted.weight === undefined || set.weight === wanted.weight);
-    });
-  const useSuggestion = () =>
-    openSets.map((set) => [set, targetFor(set)] as const).forEach(([set, to]) => change(set, to));
 
   /** Lets a row or block collapse before it is taken out. */
   const leaveThen = (id: string, remove: () => void) => {
@@ -174,26 +145,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           }
         />
       )}
-      {suggestion && (
-        <div className="suggestion">
-          <p>
-            <strong>
-              {m.editor.suggestion}: {suggestion.weight === null ? "" : `${fromKg(suggestion.weight, unit)} ${unit} `}×{" "}
-              {suggestion.reps}
-            </strong>
-            <small>
-              {suggestion.reason.kind === "moreReps"
-                ? m.editor.moreReps(suggestion.reason.top)
-                : suggestion.reason.kind === "afterBreak"
-                  ? m.editor.afterBreak(suggestion.reason.days)
-                  : m.editor[suggestion.reason.kind](suggestion.reason.sets, suggestion.reason.reps)}
-            </small>
-          </p>
-          <button type="button" className="chip" aria-pressed={applied} onClick={useSuggestion}>
-            {applied ? <Icon name="check" /> : m.editor.use}
-          </button>
-        </div>
-      )}
+      {target === "workout" && <SuggestionBox exercise={exercise} sets={entry.sets} onApply={change} />}
       <div
         className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}${settings.showPrevious ? "" : " sets--noPrevious"}`}
       >
