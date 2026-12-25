@@ -129,6 +129,7 @@ export const de: Messages = {
     replaceRunning: "Es läuft schon ein Training. Erst beenden oder verwerfen.",
     emptyTemplate: "Keine Übungen",
     daysAgo: (days) => (days === 0 ? "heute" : days === 1 ? "gestern" : `vor ${days} Tagen`),
+    takes: (minutes: number) => `≈ ${minutes} min`,
     templateOptions: "Vorlagen-Menü",
     templateRemoved: "Vorlage gelöscht",
     duplicate: "Duplizieren",

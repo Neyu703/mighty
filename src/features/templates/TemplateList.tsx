@@ -10,7 +10,7 @@ import { MuscleCoverage } from "../../ui/components/MuscleCoverage";
 import { ShareTemplate } from "../../ui/components/ShareTemplate";
 import { Prompt } from "../../ui/components/Prompt";
 import { startWorkout } from "../../ui/startWorkout";
-import { daysBetween, folderSections, lastTrained } from "./logic";
+import { daysBetween, estimatedMinutes, folderSections, lastTrained } from "./logic";
 
 type Open = { template: Template; view: "preview" | "menu" | "folder" } | null;
 
@@ -21,6 +21,7 @@ export function TemplateList() {
   const templates = useAppSelector(selectTemplates);
   const exercises = useAppSelector(selectExerciseMap);
   const workouts = useAppSelector(selectWorkouts);
+  const settings = useAppSelector((state) => state.settings);
   const [open, setOpen] = useState<Open>(null);
   const [folded, setFolded] = useState<string[]>([]);
   const [newFolder, setNewFolder] = useState("");
@@ -63,6 +64,11 @@ export function TemplateList() {
   const ago = (template: Template) => {
     const trained = lastTrained(template, workouts);
     return trained === null ? null : m.start.daysAgo(daysBetween(trained, Date.now()));
+  };
+
+  const facts = (template: Template) => {
+    const minutes = estimatedMinutes(template, workouts, settings);
+    return [minutes === null ? null : m.start.takes(minutes), ago(template)].filter(Boolean).join(" · ");
   };
 
   return (
@@ -116,9 +122,9 @@ export function TemplateList() {
                   >
                     <span className="templateCard__name">{template.name}</span>
                     <span className="templateCard__exercises">{names(template)}</span>
-                    {ago(template) && (
+                    {facts(template) && (
                       <span className="templateCard__ago">
-                        <Icon name="history" /> {ago(template)}
+                        <Icon name="history" /> {facts(template)}
                       </span>
                     )}
                   </button>

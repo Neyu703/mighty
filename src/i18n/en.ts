@@ -128,6 +128,7 @@ export const en = {
     replaceRunning: "A workout is already running. Finish or discard it first.",
     emptyTemplate: "No exercises",
     daysAgo: (days: number) => (days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`),
+    takes: (minutes: number) => `≈ ${minutes} min`,
     templateOptions: "Template options",
     templateRemoved: "Template deleted",
     duplicate: "Duplicate",
