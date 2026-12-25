@@ -1,0 +1,80 @@
+// A sentence and two controls; on narrow phones the sentence takes its own line
+.backupNotice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  p {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+
+  .button {
+    justify-self: start;
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > .hint {
+    padding-inline: 16px;
+  }
+
+  &__head,
+  &__fold {
+    margin: 8px 0 0;
+    padding-inline: 16px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--label-secondary);
+  }
+
+  &__fold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    margin: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--label);
+    font-size: 1rem;
+    font-weight: 400;
+    text-align: left;
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      color: var(--label-tertiary);
+      transition: rotate var(--dur) var(--ease);
+    }
+
+    &[aria-expanded="true"] .icon {
+      rotate: 90deg;
+    }
+
+    &:active {
+      background: var(--fill);
+    }
+  }
+}
+
+// Inside a menu the fold looks like its buttons
+.prompt .group__fold {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+}
+
+.prompt .group:has(> [aria-expanded="true"]) {
+  gap: 10px;
+}

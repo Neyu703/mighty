@@ -1,0 +1,131 @@
+// Small phones: last time's values stay on one line
+@media (max-width: 360px) {
+  .sets__previous {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+}
+
+// Pressed looks for what had none
+.sets__mark:active,
+.sets__previous:active:not(:disabled),
+.restEdit__value:active {
+  transform: scale(0.94);
+  opacity: 0.6;
+}
+
+.restLine:active {
+  opacity: 0.7;
+}
+
+.keypad__effort {
+  font-size: 1rem;
+  color: var(--tint);
+}
+
+.keypad__value[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--on-tint);
+}
+
+.restButton {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  color: var(--tint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+
+  &--running {
+    background: var(--rest-wash);
+    color: var(--label);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+// Both buttons sit side by side in the top bar
+.sheet__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.restRing {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  align-self: center;
+  width: min(240px, 60vw, 36dvh);
+  aspect-ratio: 1;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  &__track {
+    stroke: var(--fill);
+  }
+
+  &__left {
+    stroke: var(--rest);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+  }
+
+  &__time {
+    font-size: 3rem;
+    font-weight: 700;
+  }
+
+  &__total {
+    color: var(--label-secondary);
+  }
+}
+
+// Keeps a jumped-to exercise clear of the top bar
+.exercise--superset {
+  scroll-margin-top: 72px;
+}
+
+// A time never breaks between its digits
+.restEdit__value {
+  white-space: nowrap;
+}
+
+// Narrowest phones: the rest bar and the workout header keep everything on one line
+@media (max-width: 360px) {
+  .restBar {
+    gap: 4px;
+  }
+
+  .restBar__button {
+    min-width: 44px;
+    font-size: 0.875rem;
+  }
+
+  .restBar__time {
+    font-size: 1.5rem;
+  }
+
+  .sheet--handle .sheet__bar {
+    gap: 2px;
+  }
+}

@@ -1,0 +1,85 @@
+.setLines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    color: var(--label-secondary);
+  }
+}
+
+.model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__stage {
+    position: relative;
+    height: min(360px, 46dvh);
+  }
+
+  &__status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--label-secondary);
+  }
+
+  &__legend {
+    font-size: 0.875rem;
+
+    div {
+      display: flex;
+      gap: 8px;
+    }
+
+    dt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 4rem;
+      font-weight: 600;
+
+      &::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+    }
+  }
+
+  &__primary::before {
+    background: #ff3b30;
+  }
+
+  &__secondary::before {
+    background: #ffb340;
+  }
+}
+
+.heatScale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-secondary);
+
+  &__step {
+    width: 28px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  > span:first-child {
+    margin-right: 4px;
+  }
+
+  > span:last-child {
+    margin-left: 4px;
+  }
+}

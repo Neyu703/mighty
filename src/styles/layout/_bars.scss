@@ -1,0 +1,87 @@
+.tabBar {
+  display: flex;
+  max-width: 640px;
+  height: var(--tab-bar);
+  margin: 0 auto;
+
+  &__tab {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: min(0.6875rem, 3.6vw);
+    white-space: nowrap;
+    color: var(--label-secondary);
+
+    &[aria-current="page"] {
+      color: var(--tint);
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+  }
+}
+
+.resumeBar {
+  // Rises into place when the workout is minimised
+  animation: rise-in var(--dur) var(--ease);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 640px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 14px 16px 6px;
+  touch-action: none;
+  font-variant-numeric: tabular-nums;
+  animation: rise-in var(--dur) var(--ease);
+
+  // The grabber says it can be pulled up
+  &::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--fill-strong);
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  &__time {
+    color: var(--label-secondary);
+  }
+
+  &__rest {
+    color: var(--rest);
+    font-weight: 600;
+  }
+
+  &__progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--rest);
+    transform-origin: left;
+    transition: transform 250ms linear;
+  }
+}

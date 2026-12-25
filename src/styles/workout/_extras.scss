@@ -1,0 +1,101 @@
+.exercise__image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--radius-card);
+  background: #ffffff;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  font-variant-numeric: tabular-nums;
+
+  p {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  small {
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+  }
+
+  .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.template {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 8px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  .card {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+  }
+}
+
+.button--note {
+  width: auto;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-block: -12px -8px;
+  padding: 0;
+}
+
+.sets--noPrevious .sets__row {
+  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr)) 44px;
+}
+
+.sets--noPrevious.sets--template .sets__row {
+  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr));
+}
+
+.setTimer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+
+  &--start {
+    width: 100%;
+    color: var(--tint);
+    font-weight: 600;
+
+    &:active {
+      opacity: 0.7;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &__time {
+    flex: 1;
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Has to win over the faded look of a ticked row
+.sets .set .sets__mark--record {
+  background: var(--orange);
+  color: var(--surface);
+}

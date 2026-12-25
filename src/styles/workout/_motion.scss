@@ -1,0 +1,28 @@
+@keyframes pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sink-out {
+  to {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+
+  75% {
+    transform: translateX(5px);
+  }
+}

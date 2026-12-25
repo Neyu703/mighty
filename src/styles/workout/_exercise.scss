@@ -1,0 +1,66 @@
+.exercise {
+  display: flex;
+  flex-direction: column;
+  // Clipped cards must not be squeezed when the number pad takes height; the sheet scrolls instead
+  flex-shrink: 0;
+  gap: 8px;
+  padding-block: 4px 8px;
+  overflow: hidden;
+
+  &--superset {
+    margin-left: -16px;
+    padding-left: 13px;
+    border-left: 3px solid var(--tint);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__name {
+    min-height: 44px;
+    text-align: left;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--tint);
+    transition: opacity var(--dur-fast);
+
+    &:active {
+      opacity: 0.6;
+    }
+  }
+
+  &__more {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--tint-wash);
+    color: var(--tint);
+    transition: transform var(--dur-fast) var(--ease);
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  &__meta {
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+  }
+
+  &__warning {
+    font-size: 0.875rem;
+    color: var(--red);
+  }
+}
+
+.button--add {
+  min-height: 44px;
+  background: var(--field);
+}

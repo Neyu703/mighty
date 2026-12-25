@@ -16,6 +16,7 @@ Every feature has its own place and a small interface. Numbers and content are d
 
 - Use another feature only through what it exports for that purpose.
 - Texts of a feature live in `src/i18n/sections/<feature>.ts`, English and German side by side (`de: typeof en`, so a missing text is a type error). A new feature adds its file and one line to each list in `src/i18n/sections.ts`, in alphabetical order. `en.ts` and `de.ts` hold no texts.
+- State lives in one file per slice under `src/store/slices/`. Global styles are partials in `src/styles/workout/` and `src/styles/layout/`; their order in `_index.scss` is the cascade order. Styles of a new feature live next to its component.
 - Components in `src/ui/components/` that share a name with one in `src/shared/ui/` only add translated texts.
 - Styles of shared widgets use the CSS variables of the theme, never fixed colours.
 - A 3D view builds on `src/shared/three/`: `useScene` loads it on first use and keeps a flat fallback (no WebGL, reduced motion, lost context), `createStage` draws on demand and frees everything.

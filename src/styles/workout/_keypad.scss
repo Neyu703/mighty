@@ -1,0 +1,71 @@
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+  animation: rise-in var(--dur) var(--ease);
+
+  button {
+    min-height: 48px;
+    border-radius: var(--radius-control);
+    font-size: 1.375rem;
+    font-weight: 600;
+    transition:
+      transform 80ms var(--ease),
+      background-color var(--dur-fast);
+
+    &:active {
+      transform: scale(0.94);
+      background: var(--fill-strong);
+    }
+  }
+
+  &__key {
+    display: grid;
+    place-items: center;
+  }
+
+  &__side,
+  &__steps button {
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+  }
+
+  &__steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .keypad__next {
+    background: var(--tint);
+    color: var(--on-tint);
+    font-size: 1.0625rem;
+  }
+
+  // The keys of the fourth column; digits flow into the other three
+  .keypad__side,
+  .keypad__steps,
+  .keypad__next {
+    grid-column: 4;
+  }
+
+  .keypad__side {
+    grid-row: 1;
+  }
+
+  .keypad__steps {
+    grid-row: 2;
+  }
+
+  .keypad__next {
+    grid-row: 3 / span 2;
+  }
+
+  @media (max-height: 480px) {
+    button {
+      min-height: 34px;
+    }
+  }
+}

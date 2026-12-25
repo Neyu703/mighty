@@ -1,0 +1,222 @@
+.sets {
+  display: flex;
+  flex-direction: column;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
+    align-items: center;
+    gap: 8px;
+    padding: var(--row-pad) 0;
+
+    &--head {
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-align: center;
+
+      .icon {
+        width: 1.125rem;
+        vertical-align: middle;
+      }
+    }
+
+    &--missing {
+      animation: nudge 0.3s ease;
+    }
+  }
+
+  &--1 {
+    --fields: 1;
+  }
+
+  &--2 {
+    --fields: 2;
+  }
+
+  &--template &__row {
+    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr));
+  }
+
+  &__mark,
+  .cell {
+    background: var(--field);
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--dur) var(--ease),
+      box-shadow var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .cell {
+    min-width: 0;
+    min-height: var(--field-height);
+    font-size: 1.0625rem;
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &--empty {
+      color: var(--label-secondary);
+    }
+
+    &--active {
+      box-shadow: inset 0 0 0 2px var(--label);
+    }
+  }
+
+  &__mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+
+    small {
+      font-size: 0.625rem;
+      line-height: 1;
+    }
+
+    &--warmup {
+      color: var(--orange);
+    }
+
+    &--drop {
+      color: var(--tint);
+    }
+
+    &--failure {
+      color: var(--red);
+    }
+
+    &--partial,
+    &--myo {
+      color: var(--label-secondary);
+    }
+  }
+
+  &__previous {
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--label-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tick {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--field);
+    color: var(--label-tertiary);
+    transition:
+      transform var(--dur-fast) var(--ease),
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+
+    .icon {
+      stroke-width: 3;
+    }
+
+    &:active {
+      transform: scale(0.88);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--green);
+      color: var(--on-green);
+      animation: pop 0.35s var(--ease-spring);
+    }
+  }
+}
+
+// Machine readings of a cardio set, on their own line so the columns keep their width
+.sets__extras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 8px;
+
+  .cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: var(--field-height);
+    border-radius: var(--radius-control);
+    background: var(--field);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    small {
+      color: var(--label-secondary);
+      font-weight: 400;
+    }
+
+    &--empty {
+      color: var(--label-tertiary);
+    }
+
+    &--active {
+      box-shadow: inset 0 0 0 2px var(--label);
+    }
+  }
+}
+
+// A set and the pause after it; a ticked row is a green band across the screen
+.set {
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow: hidden;
+
+  .sets__row {
+    margin: 0 -16px;
+    padding-inline: 16px;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  &--done {
+    .sets__row {
+      background: var(--green-wash);
+    }
+
+    .cell,
+    .sets__mark {
+      background: transparent;
+    }
+
+    .cell--active {
+      background: var(--field);
+    }
+  }
+}
+
+.swipeRow {
+  position: relative;
+
+  &__content {
+    // Up and down stays native scrolling, sideways belongs to the swipe
+    touch-action: pan-y;
+  }
+
+  &__under {
+    position: absolute;
+    inset: 0 -16px 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    overflow: hidden;
+    background: var(--red);
+    color: var(--bg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
