@@ -142,6 +142,7 @@ export const de: Messages = {
     templateTitle: "Vorlage",
     notes: "Notizen",
     exerciseNotes: "Notiz zu dieser Übung",
+    addWarmup: (weights) => `Aufwärmsätze: ${weights}`,
     addNote: "Notiz hinzufügen",
     pinnedNote: "Feste Notiz",
     pinnedHint: "Steht jedes Mal da, z. B. Sitzhöhe oder Griff",

@@ -141,6 +141,7 @@ export const en = {
     templateTitle: "Template",
     notes: "Notes",
     exerciseNotes: "Notes for this exercise",
+    addWarmup: (weights: string) => `Add warm-up: ${weights}`,
     addNote: "Add note",
     pinnedNote: "Pinned note",
     pinnedHint: "Shows every time, e.g. seat height or grip",

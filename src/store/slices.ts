@@ -180,6 +180,14 @@ export const editorSlice = createSlice({
         entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
       }
     },
+    /** Puts warm-up sets first, in place of the warm-ups not yet done. */
+    warmupAdded: (state, action: PayloadAction<EntryRef & { ramp: { weight: number; reps: number }[] }>) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        const added = action.payload.ramp.map((values) => createSet({ ...values, type: "warmup" }));
+        entry.sets = [...added, ...entry.sets.filter((set) => set.type !== "warmup" || set.done)];
+      }
+    },
     setChanged: (
       state,
       /** `keep` leaves later sets alone, for values that only repeat what was done last time. */

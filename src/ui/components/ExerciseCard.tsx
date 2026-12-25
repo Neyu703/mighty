@@ -22,6 +22,7 @@ import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNo
 import { SetTimer } from "./SetTimer";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
+import { WarmupButton } from "../../features/warmup/WarmupButton";
 
 const LEAVE_MS = 180;
 
@@ -299,6 +300,13 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
 
       {menu && (
         <Prompt title={exercise.name} onClose={() => setMenu(false)}>
+          <WarmupButton
+            target={target}
+            entryId={entry.id}
+            exercise={exercise}
+            sets={entry.sets}
+            onAdded={() => setMenu(false)}
+          />
           {!entry.notes && (
             <button
               type="button"
