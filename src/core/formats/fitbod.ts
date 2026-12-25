@@ -1,6 +1,6 @@
 import { toKg } from "../units";
 import { groupRows } from "./exchange";
-import { columnsOf, measured, parseNumber, writeCsv } from "./shared";
+import { baseName, columnsOf, measured, parseNumber, writeCsv } from "./shared";
 import type { Format, FlatSet } from "./types";
 
 /** Parses "2025-01-31 18:04:05 +0000"; without an offset the time is local. NaN when unreadable. */
@@ -23,8 +23,11 @@ function fitbodDate(time: number): string {
 export const fitbod: Format = {
   id: "fitbod",
   name: "Fitbod",
-  detect: (headers) => headers.includes("Exercise") && headers.includes("isWarmup"),
-  read(rows) {
+  detect({ headers }) {
+    const names = headers.map(baseName);
+    return names.includes("Exercise") && names.includes("isWarmup");
+  },
+  read({ rows }) {
     const { cell } = columnsOf(rows);
     const sets = rows.map((row): FlatSet => ({
       workout: "Fitbod",

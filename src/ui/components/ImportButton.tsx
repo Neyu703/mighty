@@ -97,6 +97,9 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
     >
       <section className="card">
         <h3 className="card__title">{opened.kind === "backup" ? m.settings.backupFile : opened.format.name}</h3>
+        {opened.kind === "tracker" && opened.format.experimental && (
+          <p className="hint">{m.settings.experimentalImport}</p>
+        )}
         {plan ? (
           <>
             <p>

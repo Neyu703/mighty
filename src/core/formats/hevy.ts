@@ -32,8 +32,8 @@ function hevyDate(time: number): string {
 export const hevy: Format = {
   id: "hevy",
   name: "Hevy",
-  detect: (headers) => headers.includes("exercise_title") && headers.includes("start_time"),
-  read(rows) {
+  detect: ({ headers }) => headers.includes("exercise_title") && headers.includes("start_time"),
+  read({ rows }) {
     const { cell, header } = columnsOf(rows);
     const pounds = header("weight_lbs") !== "";
     const miles = header("distance_miles") !== "";

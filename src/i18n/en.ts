@@ -751,6 +751,7 @@ export const en = {
       cardioExtras: "level, incline and calories",
       calories: "calories",
     },
+    experimentalImport: "Experimental: never tried with a real export of this app. Please check the preview.",
     previewNew: (workouts: number, sets: number) =>
       `${workouts} new ${workouts === 1 ? "workout" : "workouts"} with ${sets} ${sets === 1 ? "set" : "sets"}`,
     previewCompleted: (count: number) => `${count} stored ${count === 1 ? "workout gains" : "workouts gain"} details`,
@@ -774,7 +775,8 @@ export const en = {
     unitTitle: "Which unit is this file in?",
     unitBody: "It does not say.",
     errors: {
-      unknownFormat: "Unknown file. Strong, Hevy, FitNotes and Fitbod exports and Mighty backups work.",
+      unknownFormat:
+        "Unknown file. Exports from Strong, Hevy, FitNotes, Fitbod, StrongLifts, JEFIT and Liftosaur and Mighty backups work.",
       noData: "The file has no logged sets.",
       notBackup: "That is not a Mighty backup.",
       tooNew: "This backup comes from a newer app version. Update the app first.",
@@ -792,7 +794,7 @@ export const en = {
     start: "Start training",
     language: "Language",
     unit: "Weight unit",
-    data: "Bring your history along: a backup, or an export from Strong, Hevy, FitNotes or Fitbod. You can also do this later in the settings.",
+    data: "Bring your history along: a backup, or an export from another tracker such as Strong or Hevy. You can also do this later in the settings.",
     imported: (count: number) => `${count} ${count === 1 ? "workout" : "workouts"} on this device.`,
   },
   install: {

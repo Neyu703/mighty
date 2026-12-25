@@ -180,7 +180,10 @@ export const PAGE_GROUPS: readonly (readonly Page[])[] = [
     {
       id: "data",
       title: { en: "Backup and data", de: "Backup und Daten" },
-      keywords: { en: "export import restore Strong Hevy", de: "Export Import wiederherstellen Strong Hevy" },
+      keywords: {
+        en: "export import restore Strong Hevy StrongLifts JEFIT Liftosaur",
+        de: "Export Import wiederherstellen Strong Hevy StrongLifts JEFIT Liftosaur",
+      },
       value: "backup",
       groups: [
         { widget: "backup" },

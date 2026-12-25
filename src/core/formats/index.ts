@@ -3,11 +3,16 @@ import { parseCsv } from "../csv";
 import { fitbod } from "./fitbod";
 import { fitnotes } from "./fitnotes";
 import { hevy } from "./hevy";
-import { baseName } from "./shared";
+import { jefit } from "./jefit";
+import { liftosaur } from "./liftosaur";
 import { strong } from "./strong";
-import type { ExchangeLog, Format, FormatId, Loss } from "./types";
+import { stronglifts } from "./stronglifts";
+import type { ExchangeLog, Format, FormatId, Loss, Reader, SourceFile } from "./types";
 
 export const FORMATS: Record<FormatId, Format> = { strong, hevy, fitnotes, fitbod };
+
+/** Every app a file can come from. */
+export const READERS: Reader[] = [...Object.values(FORMATS), stronglifts, jefit, liftosaur];
 
 /** A place an export can go: which adapter writes the file, and in which unit the place needs it. */
 export interface Target {
@@ -37,17 +42,17 @@ export class ImportError extends Error {
 }
 
 /**
- * Recognises the app a CSV came from and reads it.
+ * Recognises the app an export came from and reads it.
  * @throws ImportError for unknown files and files without sets
  */
-export function readTrackerCsv(text: string): { format: Format; log: ExchangeLog } {
+export function readTrackerCsv(text: string): { format: Reader; log: ExchangeLog } {
   const rows = parseCsv(text);
-  const headers = Object.keys(rows[0] ?? {}).map(baseName);
-  const format = Object.values(FORMATS).find((candidate) => candidate.detect(headers));
+  const file: SourceFile = { text, rows, headers: Object.keys(rows[0] ?? {}) };
+  const format = READERS.find((candidate) => candidate.detect(file));
   if (!format) {
     throw new ImportError(rows.length === 0 ? "noData" : "unknownFormat");
   }
-  const log = format.read(rows);
+  const log = format.read(file);
   if (log.workouts.length === 0) {
     throw new ImportError("noData");
   }

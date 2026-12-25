@@ -1,0 +1,5 @@
+Workout DateTime,Program,Day Name,Exercise,Is Warmup Set?,Completed Reps,Completed RPE,Completed Weight Value,Completed Weight Unit,Notes,Completed Set Time Seconds
+2025-03-03T18:05:00.000Z,Own,Day 1,Squat,1,5,,40,kg,deep,
+2025-03-03T18:05:00.000Z,Own,Day 1,Squat,0,5,8,100,lb,deep,
+2025-03-03T18:05:00.000Z,Own,Day 1,Squat,0,,,60,kg,deep,
+2025-03-03T18:05:00.000Z,Own,Day 1,Plank,0,,,,,,45

@@ -752,6 +752,8 @@ export const de: Messages = {
       cardioExtras: "Stufe, Steigung und Kalorien",
       calories: "Kalorien",
     },
+    experimentalImport:
+      "Experimentell: nie mit einem echten Export dieser App geprüft. Bitte schau dir die Vorschau an.",
     previewNew: (workouts, sets) =>
       `${workouts} ${workouts === 1 ? "neues Training" : "neue Trainings"} mit ${sets} ${sets === 1 ? "Satz" : "Sätzen"}`,
     previewCompleted: (count) =>
@@ -776,7 +778,8 @@ export const de: Messages = {
     unitTitle: "In welcher Einheit ist die Datei?",
     unitBody: "Sie sagt es nicht.",
     errors: {
-      unknownFormat: "Unbekannte Datei. Es gehen Exporte aus Strong, Hevy, FitNotes, Fitbod und Mighty-Backups.",
+      unknownFormat:
+        "Unbekannte Datei. Es gehen Exporte aus Strong, Hevy, FitNotes, Fitbod, StrongLifts, JEFIT, Liftosaur und Mighty-Backups.",
       noData: "Die Datei enthält keine Sätze.",
       notBackup: "Das ist kein Mighty-Backup.",
       tooNew: "Dieses Backup stammt von einer neueren App-Version. Aktualisiere zuerst die App.",
@@ -794,7 +797,7 @@ export const de: Messages = {
     start: "Los geht’s",
     language: "Sprache",
     unit: "Gewichtseinheit",
-    data: "Nimm deinen Verlauf mit: ein Backup oder einen Export aus Strong, Hevy, FitNotes oder Fitbod. Geht auch später in den Einstellungen.",
+    data: "Nimm deinen Verlauf mit: ein Backup oder einen Export aus einem anderen Tracker wie Strong oder Hevy. Geht auch später in den Einstellungen.",
     imported: (count: number) => `${count} ${count === 1 ? "Training" : "Trainings"} auf diesem Gerät.`,
   },
   install: {

@@ -83,7 +83,7 @@ describe("reading", () => {
     const old = "Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time";
     expect(read(`${old}\n2025-01-01,Squat,Legs,100,5,1,,`).unit).toBe("kg");
     expect(read(`${old.replace(" (kgs)", "")}\n2025-01-01,Squat,Legs,100,5,,,`).unit).toBeNull();
-    expect(FORMATS.fitnotes.read([]).workouts).toEqual([]);
+    expect(FORMATS.fitnotes.read({ text: "", rows: [], headers: [] }).workouts).toEqual([]);
   });
 
   it("ignores a rest timer without a set before it", () => {

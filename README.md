@@ -13,7 +13,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 - Body weight, body fat and circumferences with history and charts; weight is counted into the volume of body-weight exercises if you like
 - A short how-to for every built-in exercise, one tap from the workout; the texts are written for this project
 - Progress photos that stay on the device, compared side by side
-- Import from Strong, Hevy, FitNotes and Fitbod; one export that asks which app it is for; backup and restore ([details](docs/formats.md))
+- Import from Strong, Hevy, FitNotes and Fitbod, experimentally also from StrongLifts 5x5, JEFIT and Liftosaur; one export that asks which app it is for; backup and restore ([details](docs/formats.md))
 - Works offline; English and German
 
 ## Install on an iPhone

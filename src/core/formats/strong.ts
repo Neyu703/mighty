@@ -1,6 +1,6 @@
 import type { SetType } from "../../data/measurements";
 import { groupRows } from "./exchange";
-import { columnsOf, localStamp, measured, optionalNumber, parseNumber, parseStamp, writeCsv } from "./shared";
+import { baseName, columnsOf, localStamp, measured, optionalNumber, parseNumber, parseStamp, writeCsv } from "./shared";
 import type { ExchangeExercise, Format, FlatSet } from "./types";
 
 const REST_TIMER_MARKER = "Rest Timer";
@@ -25,8 +25,11 @@ export function parseDuration(text: string): number {
 export const strong: Format = {
   id: "strong",
   name: "Strong",
-  detect: (headers) => headers.includes("Exercise Name") && headers.includes("Set Order"),
-  read(rows) {
+  detect({ headers }) {
+    const names = headers.map(baseName);
+    return names.includes("Exercise Name") && names.includes("Set Order");
+  },
+  read({ rows }) {
     const { header, cell } = columnsOf(rows);
     // The new export gives metres, the old one kilometres
     const metresPerUnit = /meter/i.test(header("Distance")) ? 1 : 1000;

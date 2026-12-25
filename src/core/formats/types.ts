@@ -82,13 +82,30 @@ export type Loss =
   | "calories";
 
 export type FormatId = "strong" | "hevy" | "fitnotes" | "fitbod";
+export type ReaderId = FormatId | "stronglifts" | "jefit" | "liftosaur";
 
-/** The adapter of one app. A further tracker is added by writing its adapter and listing it. */
-export interface Format {
-  id: FormatId;
+/** A file as adapters get it: not every app writes a single table, so the text comes along. */
+export interface SourceFile {
+  text: string;
+  /** Records of the file read as one CSV table. */
+  rows: CsvRow[];
+  /** Header names of that table as written, unit suffixes included. */
+  headers: string[];
+}
+
+/** Reads the export of one app. A further tracker is added by writing its adapter and listing it. */
+export interface Reader {
+  id: ReaderId;
   name: string;
-  detect(headers: string[]): boolean;
-  read(rows: CsvRow[]): ExchangeLog;
+  /** The layout was never checked against a real export of the app. */
+  experimental?: boolean;
+  detect(file: SourceFile): boolean;
+  read(file: SourceFile): ExchangeLog;
+}
+
+/** An adapter that writes files too. */
+export interface Format extends Reader {
+  id: FormatId;
   cannot: Loss[];
   write(log: ExchangeLog): string;
 }

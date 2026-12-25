@@ -1,0 +1,9 @@
+### WORKOUT SESSIONS ########
+_id,starttime,total_time
+11,1741021500,2700
+########################
+### EXERCISE LOGS ###
+_id,belongsession,ename,mydate,logs
+1,11,Barbell Squat,2025-03-03,"60x5,62.5x5"
+2,11,Pull Up,2025-03-03,"x8,0x6,bad,50x0"
+3,99,Barbell Deadlift,2025-03-05,80x5

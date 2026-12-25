@@ -1,6 +1,6 @@
 import { parseClock } from "../units";
 import { groupRows } from "./exchange";
-import { columnsOf, localDay, measured, pad, parseNumber, parseStamp, writeCsv } from "./shared";
+import { baseName, columnsOf, localDay, measured, pad, parseNumber, parseStamp, writeCsv } from "./shared";
 import type { Format, FlatSet } from "./types";
 
 const METRES: Record<string, number> = { km: 1000, m: 1, mi: 1609.344, ft: 0.3048 };
@@ -12,8 +12,11 @@ const clock = (seconds: number): string =>
 export const fitnotes: Format = {
   id: "fitnotes",
   name: "FitNotes",
-  detect: (headers) => headers.includes("Exercise") && headers.includes("Category") && headers.includes("Date"),
-  read(rows) {
+  detect({ headers }) {
+    const names = headers.map(baseName);
+    return names.includes("Exercise") && names.includes("Category") && names.includes("Date");
+  },
+  read({ rows }) {
     const { cell, header } = columnsOf(rows);
     const sets = rows.map((row): FlatSet => ({
       workout: "FitNotes",
