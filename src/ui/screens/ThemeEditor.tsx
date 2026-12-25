@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { newId } from "../../core/ids";
+import { DEFAULT_SETTINGS } from "../../core/settings";
 import {
   makeReadable,
   PRESETS,
@@ -16,6 +17,7 @@ import { saveFile } from "../../platform/files";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice, uiSlice } from "../../store/slices";
 import { Icon } from "../components/Icon";
+import { Prompt } from "../components/Prompt";
 import { Sheet } from "../components/Sheet";
 
 /** A real set block, so every colour is seen where it is used. */
@@ -50,6 +52,7 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
   const themeId = useAppSelector((state) => state.settings.themeId);
   const custom = useAppSelector((state) => state.settings.customThemes);
   const input = useRef<HTMLInputElement>(null);
+  const [removing, setRemoving] = useState(false);
   const active = resolveTheme(themeId, custom, window.matchMedia("(prefers-color-scheme: dark)").matches);
   const own = custom.find((theme) => theme.id === themeId);
   const problems = unreadable(active.colours);
@@ -153,18 +156,29 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
         }}
       />
       {own && (
-        <button
-          type="button"
-          className="button button--danger"
-          onClick={() =>
-            select(
-              "slate",
-              custom.filter((theme) => theme.id !== own.id),
-            )
-          }
-        >
+        <button type="button" className="button button--danger" onClick={() => setRemoving(true)}>
           {m.theme.remove}
         </button>
+      )}
+      {own && removing && (
+        <Prompt title={`${m.theme.remove}: ${own.name}`} onClose={() => setRemoving(false)}>
+          <button
+            type="button"
+            className="button button--danger"
+            onClick={() => {
+              select(
+                DEFAULT_SETTINGS.themeId,
+                custom.filter((theme) => theme.id !== own.id),
+              );
+              setRemoving(false);
+            }}
+          >
+            {m.common.delete}
+          </button>
+          <button type="button" className="button" onClick={() => setRemoving(false)}>
+            {m.common.cancel}
+          </button>
+        </Prompt>
       )}
     </Sheet>
   );
