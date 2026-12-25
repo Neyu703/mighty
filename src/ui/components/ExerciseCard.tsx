@@ -5,7 +5,6 @@ import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/m
 import { effortMark, effortValue } from "../../core/effort";
 import { loadingFor } from "../../core/plates";
 import { runningRecords } from "../../core/runningRecords";
-import { secondsOfPairs } from "../../core/sides";
 import { dropWeight } from "../../core/suggest/load";
 import { previousSets, sessionsOf } from "../../core/stats";
 import { rangeText, repTarget } from "../../core/targets";
@@ -117,7 +116,6 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
   const openSet = entry.sets.find((set) => set.id === setMenuId);
   let working = 0;
-  const second = secondsOfPairs(entry.sets);
   // Only the set that is up next offers the stopwatch, plus the one it is running on
   const timed =
     target === "workout" && fields.includes("seconds") ? entry.sets.find((set) => !set.done)?.id : undefined;
@@ -278,7 +276,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         </div>
         {entry.sets.map((set, position) => {
           const last = previous[position];
-          if (set.type !== "warmup" && !second[position]) {
+          if (set.type !== "warmup") {
             working++;
           }
           const record = records?.has(set.id) ?? false;
@@ -340,21 +338,20 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                 <div className="sets__extras">{extras.map((field) => cell(set, position, last, field))}</div>
               )}
               {(set.id === timed || set.id === timing) && <SetTimer entryId={entry.id} set={set} />}
-              {(settings.restPerSide || !second[position + 1]) &&
-                (restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
-                  <RestLine
-                    target={target}
-                    entryId={entry.id}
-                    set={set}
-                    number={position + 1}
-                    seconds={restOf(settings, entry.restSeconds, set)}
-                    open={restOpen === set.id}
-                    onToggle={() => {
-                      dispatch(uiSlice.actions.uiChanged({ field: null }));
-                      setRestOpen(restOpen === set.id ? null : set.id);
-                    }}
-                  />
-                )}
+              {(restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
+                <RestLine
+                  target={target}
+                  entryId={entry.id}
+                  set={set}
+                  number={position + 1}
+                  seconds={restOf(settings, entry.restSeconds, set)}
+                  open={restOpen === set.id}
+                  onToggle={() => {
+                    dispatch(uiSlice.actions.uiChanged({ field: null }));
+                    setRestOpen(restOpen === set.id ? null : set.id);
+                  }}
+                />
+              )}
             </SetBlock>
           );
         })}
@@ -364,11 +361,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           {m.editor.missing}
         </p>
       )}
-      <button
-        type="button"
-        className="button button--add"
-        onClick={() => dispatch(editorSlice.actions.setAdded({ ...ref, paired: exercise.unilateral }))}
-      >
+      <button type="button" className="button button--add" onClick={() => dispatch(editorSlice.actions.setAdded(ref))}>
         <Icon name="plus" /> {m.editor.addSet}
         {nextRest > 0 && ` (${formatClock(nextRest)})`}
       </button>
