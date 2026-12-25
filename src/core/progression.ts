@@ -32,6 +32,7 @@ export function suggest(
   last: SetEntry[] | undefined,
   unit: WeightUnit,
   daysSince = 0,
+  own: { steps?: Partial<Record<Exercise["equipment"], number>>; range?: [number, number] } = {},
 ): Suggestion | null {
   const { measurement } = exercise;
   const weighted = measurement === "weightReps" || measurement === "weightedBodyweight" || measurement === "assisted";
@@ -48,7 +49,8 @@ export function suggest(
   const load = measurement === "assisted" ? Math.min(...loads) : Math.max(...loads);
   const top = done.filter((set) => (set.weight ?? 0) === load);
   const lowest = Math.min(...top.map((set) => set.reps!));
-  const [bottom, ceiling] = repRange(exercise, Math.max(...top.map((set) => set.reps!)));
+  const [bottom, ceiling] =
+    exercise.repRange ?? own.range ?? repRange(exercise, Math.max(...top.map((set) => set.reps!)));
   const weight = weighted ? load : null;
 
   if (daysSince >= BREAK_DAYS) {
@@ -62,7 +64,7 @@ export function suggest(
     const reps = Math.min(lowest + 1, ceiling);
     return { weight, reps, reason: { kind: "moreReps", reps, top: ceiling } };
   }
-  const step = WEIGHT_STEPS[exercise.equipment][unit];
+  const step = own.steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
   const assisted = measurement === "assisted";
   const next = Math.max(0, fromKg(load, unit) + (assisted ? -step : step));
   return {

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { formatClock } from "../core/units";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
@@ -8,6 +7,7 @@ import { uiSlice, type UiState } from "../store/slices";
 import { Icon } from "./components/Icon";
 import { InstallHint } from "./components/InstallHint";
 import { Toast } from "./components/Toast";
+import { useLook } from "./theme";
 import { RestWatcher, useNow } from "./components/RestBar";
 import { Editor } from "./screens/Editor";
 import { ExerciseDetail } from "./screens/ExerciseDetail";
@@ -52,20 +52,10 @@ export function App() {
   const ui = useAppSelector((state) => state.ui);
   const running = useAppSelector((state) => state.editor.workout !== null);
   const hasData = useAppSelector((state) => Object.keys(state.history).length > 0);
-  const language = useAppSelector((state) => state.settings.language);
-  const theme = useAppSelector((state) => state.settings.theme);
   const update = useUpdate();
-  useWakeLock(running);
-  useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    const dark = theme === "dark" || (theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-      meta.setAttribute("content", dark ? "#22272d" : "#f2f2f7");
-    });
-  }, [theme]);
+  const keepAwake = useAppSelector((state) => state.settings.keepAwake);
+  useWakeLock(running && keepAwake);
+  useLook();
 
   return (
     <>

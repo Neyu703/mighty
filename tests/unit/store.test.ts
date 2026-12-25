@@ -7,7 +7,7 @@ import {
   selectExerciseMap,
   selectExercises,
   selectTemplates,
-  selectUsage,
+  selectRecent,
   selectWorkouts,
 } from "../../src/store/selectors";
 import {
@@ -110,7 +110,7 @@ describe("selectors", () => {
     expect(selectExerciseMap(state).get("bench")).toEqual(bench);
     expect(selectWorkouts(state).map((item) => item.id)).toEqual(["b", "a"]);
     expect(selectTemplates(state)[0]!.name).toBe("A");
-    expect(selectUsage(state).get("bench")).toBe(2);
+    expect(selectRecent(state)).toEqual(["bench"]);
     store.dispatch(uiSlice.actions.uiChanged({ tab: "history" }));
     expect(store.getState().ui.tab).toBe("history");
   });

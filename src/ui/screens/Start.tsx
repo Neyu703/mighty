@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { newId } from "../../core/ids";
+import { toTemplate } from "../../core/workout";
 import type { Template } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectTemplates } from "../../store/selectors";
+import { selectExerciseMap, selectTemplates, selectWorkouts } from "../../store/selectors";
 import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Icon } from "../components/Icon";
 import { ImportButton } from "../components/ImportButton";
@@ -15,7 +16,8 @@ export function Start() {
   const dispatch = useAppDispatch();
   const templates = useAppSelector(selectTemplates);
   const exercises = useAppSelector(selectExerciseMap);
-  const hasHistory = useAppSelector((state) => Object.keys(state.history).length > 0);
+  const last = useAppSelector(selectWorkouts)[0];
+  const hasHistory = last !== undefined;
   const [open, setOpen] = useState<Template | null>(null);
   const [removing, setRemoving] = useState(false);
   const close = () => {
@@ -38,6 +40,15 @@ export function Start() {
       <button type="button" className="button button--primary button--large" onClick={() => dispatch(startWorkout(m))}>
         {m.start.quickStart}
       </button>
+      {last && (
+        <button
+          type="button"
+          className="button button--large"
+          onClick={() => dispatch(startWorkout(m, toTemplate(last)))}
+        >
+          {m.start.repeat(last.name)}
+        </button>
+      )}
       {!hasHistory && <ImportButton className="button" />}
       <div className="listHeader">
         <h2 className="listTitle">{m.start.templates}</h2>

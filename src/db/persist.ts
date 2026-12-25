@@ -1,4 +1,5 @@
-import { DEFAULT_SETTINGS, dataLoaded, editorSlice } from "../store/slices";
+import { dataLoaded, editorSlice } from "../store/slices";
+import { upgradeSettings } from "../core/settings";
 import type { AppStore, RootState } from "../store";
 import type { Change, Collection, Database } from "./database";
 
@@ -47,7 +48,7 @@ export async function connectDatabase(
   onError: (error: unknown) => void,
 ): Promise<void> {
   const data = await database.load();
-  for (const action of dataLoaded({ ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings } })) {
+  for (const action of dataLoaded({ ...data, settings: upgradeSettings(data.settings) })) {
     store.dispatch(action);
   }
   if (data.editor) {

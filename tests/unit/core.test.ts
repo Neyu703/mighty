@@ -19,7 +19,7 @@ import {
 } from "../../src/core/workout";
 import { CATALOGUE } from "../../src/data/catalogue";
 import { MUSCLES } from "../../src/data/muscles";
-import { DEFAULT_SETTINGS } from "../../src/store/slices";
+import { DEFAULT_SETTINGS } from "../../src/core/settings";
 import { bench, entry, set, workout } from "./data";
 
 describe("catalogue", () => {

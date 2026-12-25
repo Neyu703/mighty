@@ -1,0 +1,213 @@
+// Choices from the settings, applied as data attributes on the root element
+:root {
+  --row-pad: 4px;
+  --field-height: 40px;
+
+  &[data-text-size="small"] {
+    font-size: 87.5%;
+  }
+
+  &[data-text-size="large"] {
+    font-size: 112.5%;
+  }
+
+  &[data-text-size="huge"] {
+    font-size: 125%;
+  }
+
+  &[data-density="compact"] {
+    --row-pad: 1px;
+    --field-height: 36px;
+  }
+
+  &[data-density="roomy"] {
+    --row-pad: 8px;
+    --field-height: 48px;
+  }
+
+  &[data-corners="square"] {
+    --radius-card: 2px;
+    --radius-control: 2px;
+  }
+
+  &[data-corners="round"] {
+    --radius-card: 24px;
+    --radius-control: 18px;
+  }
+
+  &[data-buttons="pill"] :is(.button, .chip) {
+    border-radius: 999px;
+  }
+
+  &[data-buttons="square"] :is(.button, .chip) {
+    border-radius: 2px;
+  }
+
+  &[data-typeface="rounded"] body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  }
+
+  &[data-typeface="serif"] body {
+    font-family: ui-serif, "New York", Georgia, serif;
+  }
+
+  &[data-typeface="mono"] body {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  &[data-motion="calm"] {
+    --dur: 140ms;
+    --ease-spring: var(--ease);
+  }
+
+  &[data-motion="off"] *,
+  &[data-motion="off"] *::before,
+  &[data-motion="off"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  // The rest countdown is information, not decoration
+  &[data-motion="off"] .restLine__fill {
+    animation-duration: inherit;
+  }
+}
+
+.segmented {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--field);
+
+  button {
+    min-height: 40px;
+    min-width: 52px;
+    padding: 0 10px;
+    border-radius: calc(var(--radius-control) - 2px);
+    font-size: 0.9375rem;
+    transition: background-color var(--dur) var(--ease);
+
+    &[aria-checked="true"] {
+      background: var(--tint);
+      color: var(--on-tint);
+      font-weight: 600;
+    }
+  }
+}
+
+.pickerButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 72px;
+  max-width: 60%;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--field);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .field & {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+.row--static {
+  flex-wrap: wrap;
+}
+
+.list--scroll {
+  max-height: 50dvh;
+  overflow-y: auto;
+  background: var(--field);
+}
+
+.numberDialog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &__value {
+    flex: 1;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.keypad--plain {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.swatch {
+  width: 52px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--separator);
+  border-radius: var(--radius-control);
+  background: none;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--radius-control) - 2px);
+  }
+}
+
+.themeDots {
+  display: flex;
+  gap: 4px;
+
+  span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--separator);
+  }
+}
+
+// The preview stays in view while colours are changed below it
+.themePreview {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  overflow: hidden;
+  padding: 8px 16px;
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  border: 1px solid var(--separator);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+// The preview's cells are not buttons, so they centre their text themselves
+.themePreview :is(.cell, .sets__previous, .sets__mark) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--field-height);
+}

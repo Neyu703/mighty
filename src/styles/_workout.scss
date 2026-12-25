@@ -77,7 +77,7 @@
     grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
     align-items: center;
     gap: 8px;
-    padding: 4px 0;
+    padding: var(--row-pad) 0;
 
     &--head {
       font-size: 0.875rem;
@@ -121,7 +121,7 @@
 
   .cell {
     min-width: 0;
-    min-height: 40px;
+    min-height: var(--field-height);
     font-size: 1.0625rem;
 
     &:active {
@@ -231,7 +231,7 @@
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--tint);
+  color: var(--rest);
 
   &::before,
   &::after {
@@ -263,7 +263,7 @@
   &__fill {
     position: absolute;
     inset: 0;
-    background: var(--tint-wash);
+    background: var(--rest-wash);
     transform-origin: left;
     animation: drain linear forwards;
   }
@@ -529,4 +529,12 @@
   align-self: flex-start;
   min-height: 44px;
   padding: 0;
+}
+
+.sets--noPrevious .sets__row {
+  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr)) 44px;
+}
+
+.sets--noPrevious.sets--template .sets__row {
+  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr));
 }

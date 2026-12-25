@@ -22,6 +22,7 @@ openDatabase(DB_NAME)
     );
     // Asks the browser not to evict the data when storage runs low
     void navigator.storage?.persist?.();
+    store.dispatch(uiSlice.actions.uiChanged({ tab: store.getState().settings.startTab }));
     if (store.getState().editor.workout) {
       store.dispatch(uiSlice.actions.uiChanged({ editor: "workout" }));
     } else if (store.getState().editor.template) {

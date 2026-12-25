@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { REST_CHOICES } from "../../data/measurements";
+import { SETTING_GROUPS, SETTINGS_LIST, type SettingEntry, type SettingGroup } from "../../data/settingsList";
 import { FORMATS, lossesOf } from "../../core/formats";
-import type { Language, Theme, WeightUnit } from "../../core/types";
-import { formatClock } from "../../core/units";
+import { DEFAULT_SETTINGS } from "../../core/settings";
+import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { ImportButton } from "../components/ImportButton";
+import { Icon } from "../components/Icon";
 import { Prompt } from "../components/Prompt";
+import { SettingRow, useSettingLabel } from "../components/SettingRow";
+import { ThemeEditor } from "./ThemeEditor";
 import { exportCsv, saveBackup } from "../dataTransfer";
 
 export function Settings() {
@@ -18,61 +21,76 @@ export function Settings() {
   const settings = useAppSelector((state) => state.settings);
   const workouts = useAppSelector(selectWorkouts);
   const [exporting, setExporting] = useState<"strong" | "hevy" | null>(null);
-  const change = (changes: Partial<typeof settings>) => dispatch(settingsSlice.actions.settingsChanged(changes));
-
+  const [query, setQuery] = useState("");
+  const [advanced, setAdvanced] = useState<SettingGroup[]>([]);
+  const [theming, setTheming] = useState(false);
+  const labelOf = useSettingLabel();
+  const needle = query.trim().toLowerCase();
+  const themeName =
+    settings.themeId === SYSTEM_THEME
+      ? m.theme.system
+      : resolveTheme(settings.themeId, settings.customThemes, true).name;
+  const reset = (entries: SettingEntry[]) => {
+    const changes = Object.fromEntries(entries.map((entry) => [entry.key, DEFAULT_SETTINGS[entry.key]]));
+    dispatch(settingsSlice.actions.settingsChanged(changes));
+  };
   return (
     <>
       <h1 className="pageTitle">{m.settings.title}</h1>
-      <h2 className="listTitle">{m.settings.training}</h2>
-      <div className="list">
-        <label className="row row--static">
-          <span className="row__text">{m.settings.unit}</span>
-          <select value={settings.unit} onChange={(event) => change({ unit: event.target.value as WeightUnit })}>
-            <option value="kg">kg</option>
-            <option value="lb">lb</option>
-          </select>
-        </label>
-        <label className="row row--static">
-          <span className="row__text">{m.settings.restDefault}</span>
-          <select
-            value={settings.restSeconds}
-            onChange={(event) => change({ restSeconds: Number(event.target.value) })}
-          >
-            {REST_CHOICES.map((seconds) => (
-              <option key={seconds} value={seconds}>
-                {seconds === 0 ? m.editor.restOff : formatClock(seconds)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="row row--static">
-          <span className="row__text">{m.settings.sound}</span>
-          <input
-            type="checkbox"
-            role="switch"
-            className="switch"
-            checked={settings.sound}
-            onChange={(event) => change({ sound: event.target.checked })}
-          />
-        </label>
-        <label className="row row--static">
-          <span className="row__text">{m.settings.theme}</span>
-          <select value={settings.theme} onChange={(event) => change({ theme: event.target.value as Theme })}>
-            {(["dark", "light", "auto"] as const).map((theme) => (
-              <option key={theme} value={theme}>
-                {m.settings.themes[theme]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="row row--static">
-          <span className="row__text">{m.settings.language}</span>
-          <select value={settings.language} onChange={(event) => change({ language: event.target.value as Language })}>
-            <option value="en">English</option>
-            <option value="de">Deutsch</option>
-          </select>
-        </label>
-      </div>
+      <input
+        type="search"
+        className="textInput"
+        aria-label={m.prefs.search}
+        placeholder={m.prefs.search}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {SETTING_GROUPS.map((group) => {
+        const all = SETTINGS_LIST.filter((entry) => entry.group === group);
+        const open = advanced.includes(group);
+        const shown = all.filter((entry) =>
+          needle ? labelOf(entry).toLowerCase().includes(needle) : open || !entry.advanced,
+        );
+        if (shown.length === 0) {
+          return null;
+        }
+        return (
+          <section key={group} className="group">
+            <h2 className="listTitle">{m.prefs.groups[group]}</h2>
+            <div className="list">
+              {group === "look" && !needle && (
+                <button type="button" className="row" onClick={() => setTheming(true)}>
+                  <span className="row__text">{m.theme.title}</span>
+                  <span className="hint">{themeName}</span>
+                  <Icon name="chevron" />
+                </button>
+              )}
+              {shown.map((entry, index) => (
+                <SettingRow key={`${entry.key}-${index}`} entry={entry} />
+              ))}
+            </div>
+            {!needle && (
+              <div className="group__actions">
+                {all.some((entry) => entry.advanced) && (
+                  <button
+                    type="button"
+                    className="button button--quiet button--small"
+                    aria-expanded={open}
+                    onClick={() => setAdvanced(open ? advanced.filter((item) => item !== group) : [...advanced, group])}
+                  >
+                    {open ? m.prefs.less : m.prefs.more}
+                  </button>
+                )}
+                {open && (
+                  <button type="button" className="button button--quiet button--small" onClick={() => reset(all)}>
+                    {m.prefs.reset}
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
       <h2 className="listTitle">{m.settings.data}</h2>
       <div className="list">
         <button type="button" className="row row--action" onClick={() => void dispatch(saveBackup())}>
@@ -94,6 +112,7 @@ export function Settings() {
         {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}
       </p>
       <p className="hint">{m.settings.credit}</p>
+      {theming && <ThemeEditor onClose={() => setTheming(false)} />}
       {exporting && (
         <Prompt
           title={m.settings.exportFor(FORMATS[exporting].name)}

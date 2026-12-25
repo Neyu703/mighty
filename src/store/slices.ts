@@ -11,16 +11,8 @@ import type {
 } from "../core/types";
 import { createSet, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
+import { DEFAULT_SETTINGS } from "../core/settings";
 import type { SetField } from "../data/measurements";
-
-export const DEFAULT_SETTINGS: Settings = {
-  unit: "kg",
-  language: "en",
-  theme: "dark",
-  restSeconds: 120,
-  sound: true,
-  lastBackupAt: null,
-};
 
 export const settingsSlice = createSlice({
   name: "settings",

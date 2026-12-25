@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MEASUREMENTS, type SetField } from "../../data/measurements";
 import { WEIGHT_STEPS } from "../../data/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
-import type { Exercise, SetEntry, WeightUnit } from "../../core/types";
+import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -11,8 +11,13 @@ import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
 import { Icon } from "./Icon";
 
-const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit): number =>
-  ({ weight: WEIGHT_STEPS[exercise.equipment][unit], reps: 1, distance: 0.5, seconds: 15 })[field];
+const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Settings["steps"]): number =>
+  ({
+    weight: own[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit],
+    reps: 1,
+    distance: 0.5,
+    seconds: 15,
+  })[field];
 
 /** Number pad for set values: loadable steps, one "next" key that ends by ticking the set off. */
 export function Keypad() {
@@ -20,6 +25,8 @@ export function Keypad() {
   const dispatch = useAppDispatch();
   const active = useAppSelector((state) => state.ui.field);
   const unit = useAppSelector((state) => state.settings.unit);
+  const steps = useAppSelector((state) => state.settings.steps);
+  const nextAtEnd = useAppSelector((state) => state.settings.nextAtEnd);
   const entry = useAppSelector((state) =>
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
   );
@@ -58,7 +65,7 @@ export function Keypad() {
     const shown = set![field] !== null ? set! : { ...set!, [field]: last()?.[field] ?? 0 };
     const text = fieldText(shown, field, unit);
     const value = field === "seconds" ? (shown[field] ?? 0) : Number(text || 0);
-    const next = Math.max(0, Math.round((value + direction * stepOf(field, exercise!, unit)) * 100) / 100);
+    const next = Math.max(0, Math.round((value + direction * stepOf(field, exercise!, unit, steps)) * 100) / 100);
     setDraft(null);
     apply({ [field]: field === "seconds" ? next : parseField(String(next), field, unit) });
   };
@@ -72,7 +79,7 @@ export function Keypad() {
       dispatch(uiSlice.actions.uiChanged({ field: { ...active!, field: following } }));
       return;
     }
-    if (active!.target === "workout" && !set!.done) {
+    if (nextAtEnd === "tick" && active!.target === "workout" && !set!.done) {
       dispatch(toggleSet(active!.target, active!.entryId, active!.setId));
     }
     close();
@@ -117,12 +124,16 @@ export function Keypad() {
       <div className="keypad__steps">
         <button
           type="button"
-          aria-label={m.keypad.less(stepOf(active.field, exercise, unit))}
+          aria-label={m.keypad.less(stepOf(active.field, exercise, unit, steps))}
           onClick={() => nudge(-1)}
         >
           −
         </button>
-        <button type="button" aria-label={m.keypad.more(stepOf(active.field, exercise, unit))} onClick={() => nudge(1)}>
+        <button
+          type="button"
+          aria-label={m.keypad.more(stepOf(active.field, exercise, unit, steps))}
+          onClick={() => nudge(1)}
+        >
           +
         </button>
       </div>

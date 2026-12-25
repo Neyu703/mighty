@@ -174,6 +174,26 @@ check(await page.getByRole("button", { name: "Seated Row (Cable)" }).isVisible()
 await button("Minimise").click();
 await shot("15-resume");
 
+await button("Settings").click();
+await button("Default rest: 2:00").click();
+for (const key of ["1", "3", "0"]) await button(key).click();
+await shot("17-time-input");
+await button("Done").click();
+check(await button("Default rest: 1:30").isVisible(), "digits fill a duration from the right");
+await page.getByRole("button", { name: "Colours and themes" }).click();
+await step();
+await shot("18-themes");
+await button("Paper").click();
+await step();
+check(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "theme applied at once");
+await shot("19-theme-paper");
+await button("Back").click();
+await step();
+await shot("20-settings-light");
+await page.reload();
+await step();
+check(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "theme survives a restart");
+
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();
 await server.close();
