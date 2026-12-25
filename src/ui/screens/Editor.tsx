@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { changedFrom } from "../../core/templates";
-import { finishEdited, finishWorkout } from "../../core/workout";
+import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { formatClock } from "../../core/units";
-import { useMessages } from "../../i18n";
+import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, historySlice, templatesSlice, uiSlice, type Target } from "../../store/slices";
 import { ExerciseCard } from "../components/ExerciseCard";
@@ -15,11 +15,12 @@ import { RestBar, useNow } from "../components/RestBar";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
 
-type Ask = "finish" | "discard" | "nothing" | "save" | "emptied" | "abandon" | null;
+type Ask = "finish" | "discard" | "nothing" | "save" | "emptied" | "abandon" | "forgotten" | null;
 
 /** Logs the running workout, or edits a template or a finished workout with the same controls. */
 export function Editor({ target }: { target: Target }) {
   const m = useMessages();
+  const format = useFormat();
   const dispatch = useAppDispatch();
   const document = useAppSelector((state) => state.editor[target]);
   const workout = useAppSelector((state) => state.editor.workout);
@@ -33,6 +34,8 @@ export function Editor({ target }: { target: Target }) {
   const gym = useAppSelector((state) =>
     state.settings.gyms.length > 1 ? state.settings.gyms.find((item) => item.id === state.settings.gymId) : undefined,
   );
+  const idleMinutes = useAppSelector((state) => Number(state.settings.idleMinutes));
+  const [lastSetAt, setLastSetAt] = useState(0);
   const running = target === "workout";
   const past = target === "past";
   const keypad = useAppSelector((state) => state.ui.field !== null);
@@ -43,8 +46,14 @@ export function Editor({ target }: { target: Target }) {
   const close = () => dispatch(uiSlice.actions.uiChanged({ editor: null, field: null }));
   const open = document.exercises.flatMap((entry) => entry.sets).filter((set) => !set.done).length;
 
-  const finish = () => {
-    const finished = workout && finishWorkout(workout, Date.now());
+  const finish = (end?: number) => {
+    const forgotten = workout && end === undefined ? forgottenEnd(workout, Date.now(), idleMinutes) : null;
+    if (forgotten !== null) {
+      setLastSetAt(forgotten);
+      setAsk("forgotten");
+      return;
+    }
+    const finished = workout && finishWorkout(workout, end ?? Date.now());
     if (!finished) {
       setAsk("nothing");
       return;
@@ -233,6 +242,16 @@ export function Editor({ target }: { target: Target }) {
           </button>
           <button type="button" className="button" onClick={() => setAsk(null)}>
             {m.editor.keep}
+          </button>
+        </Prompt>
+      )}
+      {ask === "forgotten" && (
+        <Prompt title={m.editor.forgottenTitle} body={m.editor.forgottenBody} onClose={() => setAsk(null)}>
+          <button type="button" className="button button--primary" onClick={() => finish(lastSetAt)}>
+            {m.editor.endAt(format.clockTime(lastSetAt))}
+          </button>
+          <button type="button" className="button" onClick={() => finish(Date.now())}>
+            {m.editor.endNow}
           </button>
         </Prompt>
       )}

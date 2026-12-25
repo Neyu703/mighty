@@ -15,6 +15,12 @@ export const training = defineSection(
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
     showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
+    idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Workout beenden anbieten" }, "20", {
+      "0": { en: "Never", de: "Nie" },
+      "10": { en: "After 10 min", de: "Nach 10 min" },
+      "20": { en: "After 20 min", de: "Nach 20 min" },
+      "45": { en: "After 45 min", de: "Nach 45 min" },
+    }),
     keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
     countBodyWeight: toggle({ en: "Count body weight into volume", de: "Körpergewicht zum Volumen zählen" }, false),
     showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),

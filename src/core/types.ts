@@ -35,6 +35,8 @@ export interface SetEntry {
   side: "left" | "right" | null;
   notes: string;
   done: boolean;
+  /** When it was ticked in the running workout; missing in imports and older data. */
+  doneAt?: number;
 }
 
 export interface WorkoutExercise {

@@ -15,6 +15,7 @@ export function createSet(from?: Partial<SetEntry>): SetEntry {
     ...from,
     notes: "",
     done: false,
+    doneAt: undefined,
     id: newId(),
   };
 }
@@ -65,6 +66,18 @@ export function finishWorkout(workout: Workout, now: number): Workout | null {
     .map((entry) => ({ ...entry, sets: entry.sets.filter((set) => set.done) }))
     .filter((entry) => entry.sets.length > 0);
   return exercises.length > 0 ? { ...workout, exercises, endedAt: now } : null;
+}
+
+/**
+ * Where a workout that was left running really ended: the last ticked set, if that was longer ago
+ * than the idle time. No offer without timestamps.
+ */
+export function forgottenEnd(workout: Workout, now: number, idleMinutes: number): number | null {
+  const times = workout.exercises
+    .flatMap((entry) => entry.sets)
+    .flatMap((set) => (set.done && set.doneAt !== undefined ? [set.doneAt] : []));
+  const last = Math.max(...times);
+  return idleMinutes > 0 && times.length > 0 && now - last >= idleMinutes * 60_000 ? last : null;
 }
 
 /**

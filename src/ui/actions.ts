@@ -80,7 +80,7 @@ export const toggleSet =
     if (!isLoggable({ ...set, ...values }, exercise.measurement)) {
       return false;
     }
-    change({ ...values, done: true });
+    change({ ...values, done: true, doneAt: Date.now() });
     unlockSound();
     const running = getState().editor.workout;
     if (target === "workout" && state.settings.showRecords && running) {
