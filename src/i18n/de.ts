@@ -211,6 +211,16 @@ export const de: Messages = {
     empty: "Trag dein Gewicht ein, um den Verlauf zu sehen.",
     confirmDelete: "Zum Löschen nochmal tippen",
   },
+  year: {
+    heading: "Jahresrückblick",
+    title: (year: number) => `Dein ${year}`,
+    streak: "Längste Serie",
+    records: "Neue 1RM-Rekorde",
+    month: "Stärkster Monat",
+    weekday: "Lieblingstag",
+    top: "Am häufigsten",
+    times: (count: number) => `${count}×`,
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",

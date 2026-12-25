@@ -203,6 +203,16 @@ export const en = {
     empty: "Log your weight to see how it develops.",
     confirmDelete: "Tap again to delete",
   },
+  year: {
+    heading: "Year in review",
+    title: (year: number) => `Your ${year}`,
+    streak: "Longest streak",
+    records: "New 1RM records",
+    month: "Strongest month",
+    weekday: "Favourite day",
+    top: "Most trained",
+    times: (count: number) => `${count}×`,
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",

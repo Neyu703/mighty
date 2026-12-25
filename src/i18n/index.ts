@@ -20,5 +20,10 @@ export function useFormat() {
     change: (value: number, unit: string) =>
       `${value.toLocaleString(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" })} ${unit}`,
     weekday: (time: number) => new Date(time).toLocaleDateString(locale, { weekday: "short" }),
+
+    /** 0 is January. */
+    monthName: (month: number) => new Date(2001, month, 1).toLocaleDateString(locale, { month: "long" }),
+    /** 0 is Monday; 1 January 2001 was one. */
+    weekdayName: (day: number) => new Date(2001, 0, 1 + day).toLocaleDateString(locale, { weekday: "long" }),
   };
 }

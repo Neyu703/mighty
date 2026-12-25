@@ -111,7 +111,7 @@ export interface Week {
   seconds: number;
 }
 
-function mondayOf(time: number, weeksBack: number): number {
+export function mondayOf(time: number, weeksBack: number): number {
   const day = new Date(time);
   day.setHours(0, 0, 0, 0);
   // Calendar arithmetic, so a clock change does not move a week's start

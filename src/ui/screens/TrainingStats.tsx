@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fitTrend, muscleSetsOf, weeksOf, weeksSpanned } from "../../core/insights";
 import { fromKg } from "../../core/units";
+import { yearsOf } from "../../core/yearReview";
 import type { Muscle } from "../../data/muscles";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
@@ -11,8 +12,10 @@ import { RankedBars } from "../charts/RankedBars";
 import { TrendChart } from "../charts/TrendChart";
 import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
+import { Icon } from "../components/Icon";
 import { MuscleWeeks } from "./MuscleWeeks";
 import { StuckLifts } from "./StuckLifts";
+import { YearReview } from "./YearReview";
 
 /** Totals across all exercises. */
 export function TrainingStats() {
@@ -26,6 +29,7 @@ export function TrainingStats() {
   const [metric, setMetric] = useState<WeekMetric>("workouts");
   const [now] = useState(Date.now);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [year, setYear] = useState<number | null>(null);
   const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
   const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
@@ -101,6 +105,16 @@ export function TrainingStats() {
         <p className="hint">{m.insights.muscleHint}</p>
       </section>
       <StuckLifts />
+      <h2 className="listTitle">{m.year.heading}</h2>
+      <div className="list">
+        {yearsOf(workouts).map((item) => (
+          <button key={item} type="button" className="row" onClick={() => setYear(item)}>
+            <span className="row__text">{item}</span>
+            <Icon name="chevron" />
+          </button>
+        ))}
+      </div>
+      {year !== null && <YearReview year={year} workouts={workouts} onClose={() => setYear(null)} />}
       {muscle && <MuscleWeeks muscle={muscle} onClose={() => setMuscle(null)} />}
     </>
   );
