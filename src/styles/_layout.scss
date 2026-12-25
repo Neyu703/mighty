@@ -320,6 +320,8 @@ button.row:active {
 }
 
 .resumeBar {
+  // Rises into place when the workout is minimised
+  animation: rise-in var(--dur) var(--ease);
   position: relative;
   display: flex;
   flex-direction: column;

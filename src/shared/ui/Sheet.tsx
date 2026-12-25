@@ -47,6 +47,10 @@ export function Sheet({
     return () => dialog?.close();
   }, []);
 
+  const body = useRef<HTMLDivElement>(null);
+  // Always the newest one, for the listeners that are only added once
+  const leaveRef = useRef<() => void>(() => undefined);
+
   const leave = () => {
     if (canClose && !canClose()) {
       ref.current!.style.translate = "";
@@ -78,6 +82,74 @@ export function Sheet({
       dialog.style.translate = "";
     }
   };
+
+  leaveRef.current = leave;
+
+  // With the list at its top, pulling down anywhere drags the sheet; touch events, because only
+  // they can keep the browser from scrolling once the finger has started to pull
+  useEffect(() => {
+    const list = body.current!;
+    if (!draggable) {
+      return undefined;
+    }
+    let from: { x: number; y: number; time: number } | null = null;
+    let pulling = false;
+    const begin = (event: TouchEvent) => {
+      const touch = event.touches[0]!;
+      pulling = false;
+      from =
+        event.touches.length === 1 && list.scrollTop <= 0
+          ? { x: touch.clientX, y: touch.clientY, time: event.timeStamp }
+          : null;
+    };
+    const move = (event: TouchEvent) => {
+      if (!from) {
+        return;
+      }
+      const touch = event.touches[0]!;
+      const down = touch.clientY - from.y;
+      if (!pulling) {
+        const sideways = Math.abs(touch.clientX - from.x);
+        if (down <= 0 || sideways > down) {
+          // Scrolling or swiping a row: leave this touch alone for good
+          if (down < -8 || sideways > 8) {
+            from = null;
+          }
+          return;
+        }
+        pulling = true;
+        ref.current!.style.transition = "none";
+      }
+      event.preventDefault();
+      ref.current!.style.translate = `0 ${Math.max(0, down)}px`;
+    };
+    const end = (event: TouchEvent) => {
+      if (!from || !pulling) {
+        from = null;
+        return;
+      }
+      const down = event.changedTouches[0]!.clientY - from.y;
+      const fling = down > 20 && down / (event.timeStamp - from.time) > FLING;
+      from = null;
+      const dialog = ref.current!;
+      dialog.style.transition = "";
+      if (event.type === "touchend" && (down > DISMISS_PX || fling)) {
+        leaveRef.current();
+      } else {
+        dialog.style.translate = "";
+      }
+    };
+    list.addEventListener("touchstart", begin, { passive: true });
+    list.addEventListener("touchmove", move, { passive: false });
+    list.addEventListener("touchend", end);
+    list.addEventListener("touchcancel", end);
+    return () => {
+      list.removeEventListener("touchstart", begin);
+      list.removeEventListener("touchmove", move);
+      list.removeEventListener("touchend", end);
+      list.removeEventListener("touchcancel", end);
+    };
+  }, [draggable]);
 
   // Swiping in from the left edge goes back, following the finger
   const swipeStart = useRef<number | null>(null);
@@ -140,7 +212,9 @@ export function Sheet({
         <h2 className="sheet__title">{title}</h2>
         <div className="sheet__action">{action}</div>
       </header>
-      <div className="sheet__body">{children}</div>
+      <div ref={body} className="sheet__body">
+        {children}
+      </div>
       {!draggable && (
         <div
           className="sheet__edge"
