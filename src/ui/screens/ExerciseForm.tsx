@@ -3,6 +3,7 @@ import { MEASUREMENT_IDS } from "../../data/measurements";
 import { EQUIPMENT, MUSCLES, type Muscle } from "../../data/muscles";
 import { asStored } from "../../core/exerciseNames";
 import { newId } from "../../core/ids";
+import { webLink } from "../../core/links";
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -30,6 +31,7 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
       },
   );
   const [error, setError] = useState("");
+  const [badVideo, setBadVideo] = useState(false);
   const [range, setRange] = useState<string[]>(() => draft.repRange?.map(String) ?? ["", ""]);
   const close = () => dispatch(uiSlice.actions.uiChanged({ form: null }));
   const update = (changes: Partial<Exercise>) => {
@@ -44,9 +46,16 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
       setError(taken ? m.exercises.nameTaken : m.exercises.nameMissing);
       return;
     }
+    const video = webLink(draft.video);
+    if (draft.video?.trim() && !video) {
+      setBadVideo(true);
+      return;
+    }
     const [low, high] = range.map((text) => Number.parseInt(text, 10));
     const repRange: Exercise["repRange"] = low! > 0 && high! >= low! ? [low!, high!] : undefined;
-    dispatch(exercisesSlice.actions.saved([asStored({ ...draft, name: trimmed, repRange })]));
+    dispatch(
+      exercisesSlice.actions.saved([asStored({ ...draft, name: trimmed, repRange, video: video ?? undefined })]),
+    );
     close();
   };
 
@@ -145,6 +154,25 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
         ))}
       </div>
       <p className="hint">{m.exercises.repHint}</p>
+      <label className="field">
+        <span>{m.exercises.video}</span>
+        <input
+          type="url"
+          className="textInput"
+          placeholder="https://"
+          value={draft.video ?? ""}
+          aria-invalid={badVideo}
+          onChange={(event) => {
+            setBadVideo(false);
+            update({ video: event.target.value });
+          }}
+        />
+      </label>
+      {badVideo && (
+        <p className="exercise__warning" role="alert">
+          {m.exercises.videoInvalid}
+        </p>
+      )}
       {muscleChips("primary")}
       {muscleChips("secondary")}
     </Sheet>

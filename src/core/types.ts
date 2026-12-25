@@ -23,6 +23,8 @@ export interface Exercise {
   unilateral: boolean;
   /** Path of a preview picture, shown when present. */
   image?: string;
+  /** Own link to a video showing the form. */
+  video?: string;
   /** Own target range for the progression suggestion. */
   repRange?: [number, number];
 }
