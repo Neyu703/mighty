@@ -12,6 +12,7 @@ import { Icon } from "../components/Icon";
 import { MuscleCoverage } from "../components/MuscleCoverage";
 import { Prompt } from "../components/Prompt";
 import { RestBar, useNow } from "../components/RestBar";
+import { RestTimerButton } from "../components/RestTimerButton";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
 
@@ -133,19 +134,22 @@ export function Editor({ target }: { target: Target }) {
       closeIcon={running ? "down" : "close"}
       closeLabel={running ? m.editor.minimise : m.common.cancel}
       action={
-        <button
-          type="button"
-          className="button button--finish button--small"
-          onClick={
-            running
-              ? () => (open > 0 ? setAsk("finish") : finish())
-              : past
-                ? () => (open > 0 ? setAsk("save") : savePast())
-                : saveTemplate
-          }
-        >
-          {running ? m.editor.finish : past ? m.common.save : m.editor.saveTemplate}
-        </button>
+        <>
+          {running && <RestTimerButton />}
+          <button
+            type="button"
+            className="button button--finish button--small"
+            onClick={
+              running
+                ? () => (open > 0 ? setAsk("finish") : finish())
+                : past
+                  ? () => (open > 0 ? setAsk("save") : savePast())
+                  : saveTemplate
+            }
+          >
+            {running ? m.editor.finish : past ? m.common.save : m.editor.saveTemplate}
+          </button>
+        </>
       }
       draggable={!past}
       footer={

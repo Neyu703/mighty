@@ -753,3 +753,75 @@
   background: var(--tint);
   color: var(--on-tint);
 }
+
+.restButton {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  color: var(--tint);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+
+  &--running {
+    background: var(--rest-wash);
+    color: var(--label);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+// Both buttons sit side by side in the top bar
+.sheet__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.restRing {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  align-self: center;
+  width: min(240px, 60vw, 36dvh);
+  aspect-ratio: 1;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  &__track {
+    stroke: var(--fill);
+  }
+
+  &__left {
+    stroke: var(--rest);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+  }
+
+  &__time {
+    font-size: 3rem;
+    font-weight: 700;
+  }
+
+  &__total {
+    color: var(--label-secondary);
+  }
+}
