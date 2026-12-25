@@ -103,6 +103,7 @@ const applyMerge = (data: MergeData) => (dispatch: AppDispatch) => {
     settingsSlice.actions.settingsChanged({
       pinnedNotes: data.pinnedNotes,
       favouriteExercises: data.favouriteExercises,
+      goals: data.goals,
     }),
   );
 };
@@ -116,6 +117,7 @@ export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppD
       templates: Object.values(state.templates),
       pinnedNotes: state.settings.pinnedNotes,
       favouriteExercises: state.settings.favouriteExercises,
+      goals: state.settings.goals,
     },
     from.id,
     into.id,

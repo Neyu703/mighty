@@ -28,6 +28,17 @@ const RECORDS: Record<Measurement, RecordKey[]> = {
   distanceDuration: ["maxDistance", "longestTime"],
 };
 
+/** The record a goal for this way of tracking is about. */
+export const goalRecordOf = (measurement: Measurement): RecordKey => RECORDS[measurement][0]!;
+
+/** When a working set first got to a value, or null. */
+export function firstReached(sessions: Session[], key: RecordKey, value: number): number | null {
+  const times = sessions
+    .filter((session) => session.sets.some((set) => set.type !== "warmup" && RECORD_VALUES[key](set) >= value))
+    .map((session) => session.startedAt);
+  return times.length > 0 ? Math.min(...times) : null;
+}
+
 /** Epley one-rep-max estimate; a single rep counts as the weight itself. */
 export function estimate1RM(weight: number, reps: number): number {
   if (reps <= 0) {

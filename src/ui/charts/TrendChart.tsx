@@ -21,6 +21,8 @@ interface TrendChartProps {
   trend?: number[];
   /** Target range shaded behind the data. */
   target?: [number, number];
+  /** A value to get to, drawn as a line across the chart. */
+  goal?: number;
 }
 
 const HEIGHT = 180;
@@ -30,15 +32,18 @@ const PAD = 8;
 const MAX_BAR = 24;
 
 /** A single series with tap or drag read-out. */
-export function TrendChart({ data, kind, title, format, trend, target }: TrendChartProps) {
+export function TrendChart({ data, kind, title, format, trend, target, goal }: TrendChartProps) {
   const [measure, width] = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
   const last = data.length - 1;
   const selected = picked !== null && picked <= last ? picked : last;
   const current = data[selected];
-  const scale = niceScale([...data.map((datum) => datum.value), ...(trend ?? []), ...(target ?? [])], {
-    zero: kind === "bar",
-  });
+  const scale = niceScale(
+    [...data.map((datum) => datum.value), ...(trend ?? []), ...(target ?? []), ...(goal === undefined ? [] : [goal])],
+    {
+      zero: kind === "bar",
+    },
+  );
   const axis = Math.max(...scale.ticks.map((tick) => format(tick).length)) * CHAR_PX + PAD;
   const inner = Math.max(0, width - axis - PAD);
   const band = inner / Math.max(1, data.length);
@@ -96,6 +101,7 @@ export function TrendChart({ data, kind, title, format, trend, target }: TrendCh
               </text>
             </g>
           ))}
+          {goal !== undefined && <line className="chart__goal" x1={0} x2={inner} y1={y(goal)} y2={y(goal)} />}
           {kind === "line" ? (
             <>
               <line className="chart__cursor" x1={xs[selected]} x2={xs[selected]} y1={PAD} y2={HEIGHT - PAD} />

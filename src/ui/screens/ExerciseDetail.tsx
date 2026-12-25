@@ -13,6 +13,7 @@ import { Toast } from "../components/Toast";
 import { CATALOGUE } from "../../data/catalogue";
 import { setSummary } from "../setValues";
 import { ExerciseCharts } from "./ExerciseCharts";
+import { ExerciseGoal } from "./ExerciseGoal";
 import { ExerciseRecords } from "./ExerciseRecords";
 
 const PAGE = 20;
@@ -73,8 +74,15 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
           {own && <MergeExercise key={exercise.id} exercise={exercise} />}
         </>
       )}
-      {tab === "charts" && <ExerciseCharts sessions={sessions} measurement={exercise.measurement} />}
-      {tab === "records" && <ExerciseRecords sessions={sessions} measurement={exercise.measurement} />}
+      {tab === "charts" && (
+        <ExerciseCharts exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
+      )}
+      {tab === "records" && (
+        <>
+          <ExerciseGoal exerciseId={exercise.id} sessions={sessions} measurement={exercise.measurement} />
+          <ExerciseRecords sessions={sessions} measurement={exercise.measurement} />
+        </>
+      )}
       {tab === "history" && (
         <>
           {sessions.length === 0 && <p className="empty">{m.exercises.noHistory}</p>}

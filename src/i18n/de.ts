@@ -81,6 +81,17 @@ export const de: Messages = {
     title: "Diese Woche",
     lastWeek: (value) => `Letzte Woche ${value}`,
   },
+  goals: {
+    target: "Ziel",
+    none: "Setzen",
+    remove: "Entfernen",
+    due: "Bis (optional)",
+    best: "Bisher",
+    reached: (date) => `Erreicht am ${date} ✓`,
+    left: (amount) => `Noch ${amount}.`,
+    by: (amount, date) => `Noch ${amount} bis ${date}.`,
+    overdue: (amount, date) => `Noch ${amount}, fällig war ${date}.`,
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

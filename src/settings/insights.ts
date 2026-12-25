@@ -5,6 +5,30 @@ import { defineSection, hidden, toggle } from "./define";
 /** Own weekly set range per muscle; a muscle without one uses the recommendation. */
 export type SetTargets = Partial<Record<Muscle, [number, number]>>;
 
+/** A value to get to on one exercise, in stored units (kilograms, metres, seconds, reps). */
+export interface Goal {
+  value: number;
+  due: number | null;
+}
+
+export type Goals = Record<string, Goal>;
+
+const isGoal = (goal: unknown): goal is Goal => {
+  const { value, due } = (goal ?? {}) as Partial<Goal>;
+  return typeof value === "number" && value > 0 && (due === null || typeof due === "number");
+};
+
+const parseGoals = (stored: unknown): Goals | undefined =>
+  typeof stored === "object" && stored !== null
+    ? Object.fromEntries(Object.entries(stored).filter((entry): entry is [string, Goal] => isGoal(entry[1])))
+    : undefined;
+
+/** No goal removes it. */
+export function withGoal(goals: Goals, exerciseId: string, goal: Goal | null): Goals {
+  const { [exerciseId]: _removed, ...others } = goals;
+  return goal && goal.value > 0 ? { ...others, [exerciseId]: goal } : others;
+}
+
 const isRange = (value: unknown): value is [number, number] =>
   Array.isArray(value) &&
   value.length === 2 &&
@@ -41,6 +65,7 @@ export const insights = defineSection(
   {
     weekGlance: toggle({ en: "This week on the start screen", de: "Diese Woche auf dem Startbildschirm" }, true),
     setTargets: hidden<SetTargets>({}, parseTargets),
+    goals: hidden<Goals>({}, parseGoals),
     trendLines: toggle({ en: "Trend lines", de: "Trendlinien" }, true),
   },
 );

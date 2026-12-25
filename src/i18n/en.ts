@@ -80,6 +80,17 @@ export const en = {
     title: "This week",
     lastWeek: (value: string) => `Last week ${value}`,
   },
+  goals: {
+    target: "Goal",
+    none: "Set",
+    remove: "Remove",
+    due: "By (optional)",
+    best: "Best so far",
+    reached: (date: string) => `Reached on ${date} ✓`,
+    left: (amount: string) => `${amount} to go.`,
+    by: (amount: string, date: string) => `${amount} to go until ${date}.`,
+    overdue: (amount: string, date: string) => `${amount} to go, was due ${date}.`,
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

@@ -6,6 +6,7 @@ import { bench, entry, set, workout } from "./data";
 const workouts = [workout("a", 1, [entry("old", [set()]), entry("row", [])]), workout("b", 2, [entry("row", [])])];
 const data = {
   favouriteExercises: [] as string[],
+  goals: {} as Record<string, { value: number; due: number | null }>,
   workouts,
   templates: [toTemplate(workouts[0]!, "t"), toTemplate(workouts[1]!, "u")],
 };
@@ -30,6 +31,17 @@ describe("merging exercises", () => {
   it("passes a favourite on", () => {
     const merged = mergeExercises({ ...data, pinnedNotes: {}, favouriteExercises: ["old", "bench"] }, "old", "bench");
     expect(merged.after.favouriteExercises).toEqual(["bench"]);
+  });
+
+  it("moves a goal unless the target has its own", () => {
+    const goal = { value: 100, due: null };
+    const goals = { old: goal, bench: { value: 120, due: null } };
+    expect(mergeExercises({ ...data, pinnedNotes: {}, goals: { old: goal } }, "old", "bench").after.goals).toEqual({
+      bench: goal,
+    });
+    expect(mergeExercises({ ...data, pinnedNotes: {}, goals }, "old", "bench").after.goals).toEqual({
+      bench: goals.bench,
+    });
   });
 
   it("keeps the note of the target", () => {

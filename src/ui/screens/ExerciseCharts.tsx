@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { movedWeight } from "../../core/body";
 import { fitTrend, seriesOf, withinRange } from "../../core/insights";
-import type { Session } from "../../core/stats";
+import { goalRecordOf, type RecordKey, type Session } from "../../core/stats";
 import { CHART_RANGES, CHARTS, DAYS_PER_MONTH, METRICS, type ChartRange, type MetricKey } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
@@ -11,7 +11,20 @@ import { Choice } from "../charts/Choice";
 import { TrendChart } from "../charts/TrendChart";
 import { useValueText } from "../useValueText";
 
-export function ExerciseCharts({ sessions, measurement }: { sessions: Session[]; measurement: Measurement }) {
+interface ExerciseChartsProps {
+  exerciseId: string;
+  sessions: Session[];
+  measurement: Measurement;
+}
+
+/** The chart that shows the same thing a goal is about, so its line can be drawn there. */
+const GOAL_CHARTS: Partial<Record<RecordKey, MetricKey>> = {
+  maxWeight: "topWeight",
+  maxReps: "bestReps",
+  longestTime: "longestTime",
+};
+
+export function ExerciseCharts({ exerciseId, sessions, measurement }: ExerciseChartsProps) {
   const m = useMessages();
   const format = useFormat();
   const write = useValueText();
@@ -26,6 +39,9 @@ export function ExerciseCharts({ sessions, measurement }: { sessions: Session[];
   const metrics = [...CHARTS[measurement], ...(series("averageRpe").length > 0 ? effort : [])];
   const metric = picked && metrics.includes(picked) ? picked : metrics[0]!;
   const points = withinRange(series(metric), range, now);
+
+  const goal = useAppSelector((state) => state.settings.goals[exerciseId]);
+  const goalValue = GOAL_CHARTS[goalRecordOf(measurement)] === metric ? goal?.value : undefined;
 
   const showTrend = useAppSelector((state) => state.settings.trendLines);
   const trend = showTrend ? fitTrend(points, "theil-sen") : null;
@@ -55,6 +71,7 @@ export function ExerciseCharts({ sessions, measurement }: { sessions: Session[];
             }))}
             format={(value) => write(value, METRICS[metric].unit)}
             trend={trend?.values}
+            goal={goalValue}
           />
         )}
         {trend && (
