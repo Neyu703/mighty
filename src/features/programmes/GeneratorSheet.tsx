@@ -7,6 +7,7 @@ import { selectExercises } from "../../store/selectors";
 import { programmesSlice, templatesSlice } from "../../store/slices";
 import { targetOf } from "../../settings/insights";
 import { Sheet } from "../../ui/components/Sheet";
+import { slidingPill } from "../../shared/ui/slidingPill";
 
 /** Asks for goal, days and equipment; the defaults make "Create" one tap. */
 export function GeneratorSheet({ onClose }: { onClose: () => void }) {
@@ -48,7 +49,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
     >
       <div className="field">
         <span>{m.generator.goal}</span>
-        <span className="segmented segmented--fill" role="radiogroup" aria-label={m.generator.goal}>
+        <span className="segmented segmented--fill" role="radiogroup" ref={slidingPill} aria-label={m.generator.goal}>
           {GOALS.map((goal) => (
             <button
               key={goal}
@@ -64,7 +65,7 @@ export function GeneratorSheet({ onClose }: { onClose: () => void }) {
       </div>
       <div className="field">
         <span>{m.generator.days}</span>
-        <span className="segmented segmented--fill" role="radiogroup" aria-label={m.generator.days}>
+        <span className="segmented segmented--fill" role="radiogroup" ref={slidingPill} aria-label={m.generator.days}>
           {DAYS_PER_WEEK.map((days) => (
             <button
               key={days}

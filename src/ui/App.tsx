@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ResumeBar } from "../features/resume/ResumeBar";
 import { TemplateOffer } from "../features/templateOffer/TemplateOffer";
 import { useMessages } from "../i18n";
@@ -22,6 +22,7 @@ import { Settings } from "./screens/Settings";
 import { Start } from "./screens/Start";
 import { WorkoutSummary } from "./screens/WorkoutSummary";
 import { ExerciseList } from "./components/ExerciseList";
+import { slidingPill } from "../shared/ui/slidingPill";
 
 const TABS: UiState["tab"][] = ["workout", "history", "exercises", "settings"];
 
@@ -42,12 +43,15 @@ export function App() {
     // In braces: newer browsers return a promise, which React would take for a cleanup function
     void window.scrollTo(0, scrolled.current[ui.tab] ?? 0);
   }, [ui.tab]);
+  // The side the chosen tab sits on, for the page to come in from
+  const [side, setSide] = useState<"left" | "right">("right");
   const showTab = (tab: UiState["tab"]) => {
     if (tab === ui.tab) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     scrolled.current[ui.tab] = window.scrollY;
+    setSide(TABS.indexOf(tab) < TABS.indexOf(ui.tab) ? "left" : "right");
     dispatch(uiSlice.actions.uiChanged({ tab }));
   };
 
@@ -55,7 +59,7 @@ export function App() {
     <>
       <RestWatcher />
       <StopwatchWatcher />
-      <main className="page" key={ui.tab}>
+      <main className={`page page--from-${side}`} key={ui.tab}>
         {update && !running && (
           <div className="banner">
             <span>{m.app.updateReady}</span>
@@ -77,7 +81,7 @@ export function App() {
       </main>
       <div className="dock">
         <ResumeBar />
-        <nav className="tabBar">
+        <nav className="tabBar" ref={slidingPill}>
           {TABS.map((tab) => (
             <button
               key={tab}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Icon } from "./Icon";
 import { Prompt } from "./Prompt";
+import { slidingPill } from "./slidingPill";
 
 export interface Choice<Value extends string | number> {
   value: Value;
@@ -27,7 +28,7 @@ export function ChoiceField<Value extends string | number>(props: ChoiceFieldPro
 
   const control =
     options.length <= 3 ? (
-      <span className="segmented" role="radiogroup" aria-label={label}>
+      <span className="segmented" role="radiogroup" aria-label={label} ref={slidingPill}>
         {options.map((option) => (
           <button
             key={option.value}

@@ -82,7 +82,9 @@
     padding: 0 10px;
     border-radius: calc(var(--radius-control) - 2px);
     font-size: 0.9375rem;
-    transition: background-color var(--dur) var(--ease);
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
 
     &[aria-checked="true"] {
       background: var(--tint);
@@ -214,4 +216,48 @@
   align-items: center;
   justify-content: center;
   min-height: var(--field-height);
+}
+
+// One highlight that glides to the chosen one, see shared/ui/slidingPill.ts
+.segmented.pill,
+.tabBar.pill {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    z-index: -1;
+  }
+
+  &.pill--moves::before {
+    transition: transform var(--dur) var(--ease);
+  }
+}
+
+.segmented.pill {
+  &::before {
+    top: 2px;
+    bottom: 2px;
+    width: 100px;
+    // The corners are narrowed by what the scaling widens them
+    border-radius: calc((var(--radius-control) - 2px) / var(--pill-scale)) / calc(var(--radius-control) - 2px);
+    background: var(--tint);
+    transform: translateX(var(--pill-x)) scaleX(var(--pill-scale));
+    transform-origin: left;
+  }
+
+  button[aria-checked="true"] {
+    background: transparent;
+  }
+}
+
+.tabBar.pill::before {
+  top: 6px;
+  width: 56px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--tint-wash);
+  transform: translateX(calc(var(--pill-x) + var(--pill-w) / 2 - 28px));
 }

@@ -1,3 +1,4 @@
+import { slidingPill } from "../../shared/ui/slidingPill";
 /** Single choice out of a few, as equal-width segments or as wrapping chips. */
 export function Choice<Value extends string>({
   label,
@@ -13,7 +14,12 @@ export function Choice<Value extends string>({
   look?: "chips" | "segments";
 }) {
   return (
-    <div className={look === "segments" ? "segmented segmented--fill" : "chips"} role="radiogroup" aria-label={label}>
+    <div
+      className={look === "segments" ? "segmented segmented--fill" : "chips"}
+      role="radiogroup"
+      aria-label={label}
+      ref={look === "segments" ? slidingPill : undefined}
+    >
       {options.map(([key, text]) => (
         <button
           key={key}

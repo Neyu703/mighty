@@ -674,3 +674,26 @@ button.row:active {
 .exercise__meta .tag + .exercise__target {
   margin-left: 0.5rem;
 }
+
+// A tab comes in from the side it sits on in the bar
+.page--from-left {
+  animation-name: slide-from-left;
+}
+
+.page--from-right {
+  animation-name: slide-from-right;
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
