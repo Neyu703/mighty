@@ -120,6 +120,8 @@ export const de: Messages = {
     savedAsTemplate: "Als Vorlage gespeichert",
     deleteTitle: "Dieses Training löschen?",
     deleteBody: "Es verschwindet aus Verlauf und Rekorden.",
+    changesSince: (day: string) => `Seit ${day}`,
+    newExercise: "Neu dabei",
     showMore: "Mehr anzeigen",
   },
   exercises: {

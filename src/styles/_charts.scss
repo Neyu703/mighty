@@ -189,3 +189,41 @@
     transform: scaleY(0);
   }
 }
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  dt {
+    flex-basis: 100%;
+    font-weight: 600;
+  }
+
+  dd {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--label-secondary);
+  }
+
+  &--up {
+    color: var(--green);
+  }
+
+  &--down {
+    color: var(--red);
+  }
+}

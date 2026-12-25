@@ -17,6 +17,7 @@ import { startWorkout } from "../startWorkout";
 import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
+import { WorkoutChanges } from "./WorkoutChanges";
 
 const PAGE = 30;
 
@@ -193,6 +194,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
     <Sheet title={workout.name} onClose={close}>
       <p className="hint">{line(workout)}</p>
       {workout.notes && <p className="notes">{workout.notes}</p>}
+      <WorkoutChanges workout={workout} />
       {workout.exercises.map((entry) => (
         <section key={entry.id} className={`card${entry.supersetId ? " exercise--superset" : ""}`}>
           <button

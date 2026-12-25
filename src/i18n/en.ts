@@ -112,6 +112,8 @@ export const en = {
     savedAsTemplate: "Saved as template",
     deleteTitle: "Delete this workout?",
     deleteBody: "It disappears from history and records.",
+    changesSince: (day: string) => `Since ${day}`,
+    newExercise: "New this time",
     showMore: "Show more",
   },
   exercises: {
