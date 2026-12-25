@@ -384,3 +384,31 @@
     }
   }
 }
+
+.balance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__sides {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Two parts of one whole, split where the sets split
+  &__bar {
+    display: flex;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--fill-strong);
+
+    span {
+      border-right: 2px solid var(--surface);
+      background: var(--tint);
+      transition: width var(--dur) var(--ease);
+    }
+  }
+}

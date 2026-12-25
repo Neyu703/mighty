@@ -13,6 +13,7 @@ import { TrendChart } from "../charts/TrendChart";
 import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
 import { Icon } from "../components/Icon";
+import { Balance } from "./Balance";
 import { MuscleWeeks } from "./MuscleWeeks";
 import { Recovery } from "./Recovery";
 import { StuckLifts } from "./StuckLifts";
@@ -112,6 +113,7 @@ export function TrainingStats() {
         )}
         <p className="hint">{m.insights.muscleHint}</p>
       </section>
+      <Balance muscles={muscles} />
       <WeekTargets onPick={setMuscle} />
       <button type="button" className="button" onClick={() => setRecovery(true)}>
         {m.recovery.title}
