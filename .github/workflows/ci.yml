@@ -22,7 +22,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || (github.ref_name == github.event.repository.default_branch && github.event.before) || format('origin/{0}', github.event.repository.default_branch) }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: tools/check_commits.sh "$BASE..$HEAD"
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
           node-version: 22
