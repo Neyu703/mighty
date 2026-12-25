@@ -10,6 +10,7 @@ import type {
   Workout,
   WorkoutExercise,
 } from "../core/types";
+import type { Stopwatch } from "../core/stopwatch";
 import { createSet, toggleSuperset } from "../core/workout";
 import { newId } from "../core/ids";
 import { DEFAULT_SETTINGS } from "../core/settings";
@@ -51,9 +52,11 @@ export interface EditorState {
   /** Set while a template is edited instead of a workout. */
   template: Template | null;
   rest: RestTimer | null;
+  /** The set being timed. */
+  stopwatch: Stopwatch | null;
 }
 
-const EMPTY_EDITOR: EditorState = { workout: null, template: null, rest: null };
+const EMPTY_EDITOR: EditorState = { workout: null, template: null, rest: null, stopwatch: null };
 
 /** Which of the two documents an editor action changes. */
 export type Target = "workout" | "template";
@@ -73,10 +76,12 @@ export const editorSlice = createSlice({
     workoutStarted: (state, action: PayloadAction<Workout>) => {
       state.workout = action.payload;
       state.rest = null;
+      state.stopwatch = null;
     },
     workoutClosed: (state) => {
       state.workout = null;
       state.rest = null;
+      state.stopwatch = null;
     },
     templateOpened: (state, action: PayloadAction<Template>) => {
       state.template = action.payload;
@@ -202,6 +207,9 @@ export const editorSlice = createSlice({
     },
     restStopped: (state) => {
       state.rest = null;
+    },
+    stopwatchChanged: (state, action: PayloadAction<Stopwatch | null>) => {
+      state.stopwatch = action.payload;
     },
     editorRestored: (_state, action: PayloadAction<EditorState>) => action.payload,
   },

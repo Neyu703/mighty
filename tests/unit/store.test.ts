@@ -84,6 +84,9 @@ describe("editor", () => {
     store.dispatch(editor.restAdjusted(15));
     expect(store.getState().editor.rest).toEqual({ endsAt: 76_000, totalSeconds: 75 });
     store.dispatch(editor.restStarted({ seconds: 0, now: 1 }));
+    const watch = { entryId: "e", setId: "s", startedAt: 1, goal: null };
+    store.dispatch(editor.stopwatchChanged(watch));
+    expect(store.getState().editor.stopwatch).toEqual(watch);
     expect(store.getState().editor.rest).toBeNull();
     store.dispatch(editor.restStopped());
     store.dispatch(editor.templateOpened({ id: "t", name: "T", notes: "", exercises: [] }));

@@ -16,6 +16,7 @@ import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
+import { SetTimer } from "./SetTimer";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 
 const LEAVE_MS = 180;
@@ -41,6 +42,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const [shaken, setShaken] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const active = useAppSelector((state) => state.ui.field);
+  const timing = useAppSelector((state) => state.editor.stopwatch?.setId);
 
   if (!exercise || !entries) {
     return null;
@@ -54,6 +56,9 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
   const openSet = entry.sets.find((set) => set.id === setMenuId);
   let working = 0;
+  // Only the set that is up next offers the stopwatch, plus the one it is running on
+  const timed =
+    target === "workout" && fields.includes("seconds") ? entry.sets.find((set) => !set.done)?.id : undefined;
 
   const fieldLabel = (field: SetField) => {
     if (field !== "weight") {
@@ -232,6 +237,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
                   </button>
                 )}
               </div>
+              {(set.id === timed || set.id === timing) && <SetTimer entryId={entry.id} set={set} />}
               {target === "workout" && rest > 0 && (
                 <RestLine setId={set.id} seconds={restFor(settings, entry.restSeconds, set.type)} done={set.done} />
               )}

@@ -21,6 +21,12 @@ export const en = {
     save: "Save backup",
     later: "Later",
   },
+  timer: {
+    label: "Stopwatch",
+    countUp: "Start stopwatch",
+    countDown: (from: string) => `Count down ${from}`,
+    stop: "Stop",
+  },
   start: {
     title: "Workout",
     quickStart: "Start empty workout",

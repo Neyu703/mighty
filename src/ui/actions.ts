@@ -1,3 +1,4 @@
+import { measured } from "../core/stopwatch";
 import { MEASUREMENTS, type SetField, type SetType } from "../data/measurements";
 import type { Settings } from "../core/settings";
 import { previousSets, sessionsOf } from "../core/stats";
@@ -20,9 +21,33 @@ export const filled = (fields: SetField[], set: Partial<SetEntry>, from: SetEntr
  * Ticks a set off (or back on) and starts the rest; empty fields are taken from last time.
  * @returns false when values are still missing
  */
+/** Ends the running stopwatch and writes what it measured into its set. */
+export const stopStopwatch = () => (dispatch: AppDispatch, getState: () => RootState) => {
+  const watch = getState().editor.stopwatch;
+  if (!watch) {
+    return;
+  }
+  const seconds = measured(watch, Date.now());
+  if (seconds > 0) {
+    const { entryId, setId } = watch;
+    dispatch(editorSlice.actions.setChanged({ target: "workout", entryId, setId, changes: { seconds } }));
+  }
+  dispatch(editorSlice.actions.stopwatchChanged(null));
+};
+
+/** Times one set; a watch already running on another set is stopped first. */
+export const startStopwatch = (entryId: string, setId: string, goal: number | null) => (dispatch: AppDispatch) => {
+  unlockSound();
+  dispatch(stopStopwatch());
+  dispatch(editorSlice.actions.stopwatchChanged({ entryId, setId, goal, startedAt: Date.now() }));
+};
+
 export const toggleSet =
   (target: Target, entryId: string, setId: string) =>
   (dispatch: AppDispatch, getState: () => RootState): boolean => {
+    if (target === "workout" && getState().editor.stopwatch?.setId === setId) {
+      dispatch(stopStopwatch());
+    }
     const state = getState();
     const entries = state.editor[target]?.exercises ?? [];
     const index = entries.findIndex((entry) => entry.id === entryId);

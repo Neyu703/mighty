@@ -23,6 +23,12 @@ export const de: Messages = {
     save: "Backup speichern",
     later: "Später",
   },
+  timer: {
+    label: "Stoppuhr",
+    countUp: "Stoppuhr starten",
+    countDown: (from) => `${from} herunterzählen`,
+    stop: "Stopp",
+  },
   start: {
     title: "Training",
     quickStart: "Leeres Training starten",

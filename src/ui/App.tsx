@@ -11,6 +11,7 @@ import { InstallHint } from "./components/InstallHint";
 import { Toast } from "./components/Toast";
 import { useLook } from "./theme";
 import { RestWatcher, useNow } from "./components/RestBar";
+import { StopwatchWatcher } from "./components/SetTimer";
 import { Editor } from "./screens/Editor";
 import { ExerciseDetail } from "./screens/ExerciseDetail";
 import { ExerciseForm } from "./screens/ExerciseForm";
@@ -63,6 +64,7 @@ export function App() {
   return (
     <>
       <RestWatcher />
+      <StopwatchWatcher />
       <main className="page" key={ui.tab}>
         {update && !running && (
           <div className="banner">
