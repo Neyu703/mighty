@@ -203,6 +203,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           type="button"
           className="exercise__more"
           aria-label={m.editor.exerciseOptions}
+          title={m.editor.exerciseOptions}
           onClick={(event) => {
             setAnchor(event.currentTarget);
             setMenu(true);
@@ -297,6 +298,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                       className="sets__tick"
                       aria-pressed={set.done}
                       aria-label={set.done ? m.editor.untick : m.editor.tick}
+                      title={set.done ? m.editor.untick : m.editor.tick}
                       onClick={() => tick(set)}
                     >
                       <Icon name="check" />

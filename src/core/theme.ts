@@ -58,7 +58,7 @@ export const PRESETS: Theme[] = [
       accent: "#2556c9",
       done: "#1d7a39",
       rest: "#2556c9",
-      warning: "#9a5200",
+      warning: "#8a4a00",
     },
   },
   {
@@ -161,7 +161,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--field": colours.field,
     "--label": colours.text,
     "--label-secondary": see(colours.text, 68),
-    "--label-tertiary": see(colours.text, 38),
+    "--label-tertiary": see(colours.text, 46),
     "--separator": see(colours.text, 13),
     "--fill": see(colours.text, 9),
     "--fill-strong": see(colours.text, 20),
@@ -175,7 +175,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--rest": colours.rest,
     "--rest-wash": see(colours.rest, 22),
     "--orange": colours.warning,
-    "--red": isDark(theme) ? "#ff7a72" : "#c50013",
+    "--red": isDark(theme) ? "#ff918a" : "#c50013",
   };
 }
 

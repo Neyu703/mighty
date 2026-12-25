@@ -11,7 +11,7 @@
 
 .pageTitle {
   padding: 12px 0 4px;
-  font-size: 2.125rem;
+  font-size: min(2.125rem, 13vw);
   font-weight: 700;
 }
 
@@ -271,7 +271,7 @@ button.row:active {
 
   &__pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
     gap: 8px;
   }
 }
@@ -311,7 +311,8 @@ button.row:active {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    font-size: 0.6875rem;
+    font-size: min(0.6875rem, 3.6vw);
+    white-space: nowrap;
     color: var(--label-secondary);
 
     &[aria-current="page"] {

@@ -20,7 +20,13 @@ export function InstructionsButton({ exerciseId, name }: InstructionsButtonProps
   }
   return (
     <>
-      <button type="button" className="howTo__button" aria-label={m.editor.howTo} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="howTo__button"
+        aria-label={m.editor.howTo}
+        title={m.editor.howTo}
+        onClick={() => setOpen(true)}
+      >
         <Icon name="info" />
       </button>
       {open && (
