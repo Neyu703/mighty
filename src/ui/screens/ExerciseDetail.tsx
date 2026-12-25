@@ -6,7 +6,10 @@ import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { MuscleModel } from "../components/MuscleModel";
+import { MergeExercise } from "../components/MergeExercise";
 import { Sheet } from "../components/Sheet";
+import { Toast } from "../components/Toast";
+import { CATALOGUE } from "../../data/catalogue";
 import { setSummary } from "../setValues";
 import { ExerciseCharts } from "./ExerciseCharts";
 import { ExerciseRecords } from "./ExerciseRecords";
@@ -24,9 +27,11 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   const workouts = useAppSelector(selectWorkouts);
   const [picked, setPicked] = useState<Tab | null>(useAppSelector((state) => state.ui.exerciseTab));
   const [shown, setShown] = useState(PAGE);
+  const merged = useAppSelector((state) => state.ui.toast?.kind === "merged");
   if (!exercise) {
     return null;
   }
+  const own = !CATALOGUE.some((item) => item.id === exercise.id);
   const sessions = sessionsOf(workouts, exercise.id);
   // Nothing to look back on yet: start with what the exercise works
   const tab = picked ?? (sessions.length > 0 ? "history" : "about");
@@ -35,6 +40,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
     <Sheet
       title={exercise.name}
       onClose={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: null, exerciseTab: null }))}
+      footer={merged && <Toast />}
       action={
         <button
           type="button"
@@ -62,6 +68,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
           ) : (
             <p className="empty">{m.exercises.noMuscles}</p>
           )}
+          {own && <MergeExercise key={exercise.id} exercise={exercise} />}
         </>
       )}
       {tab === "charts" && <ExerciseCharts sessions={sessions} measurement={exercise.measurement} />}

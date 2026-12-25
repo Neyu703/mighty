@@ -1,14 +1,23 @@
+import { mergeExercises, type MergeData } from "../core/mergeExercises";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
 import { MEASUREMENTS, type SetField, type SetType } from "../data/measurements";
 import type { Settings } from "../core/settings";
 import { previousSets, sessionsOf } from "../core/stats";
-import type { SetEntry } from "../core/types";
+import type { Exercise, SetEntry } from "../core/types";
 import { isLoggable, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectWorkouts, selectWorkoutsFor } from "../store/selectors";
-import { editorSlice, uiSlice, type Target } from "../store/slices";
+import {
+  editorSlice,
+  exercisesSlice,
+  historySlice,
+  settingsSlice,
+  templatesSlice,
+  uiSlice,
+  type Target,
+} from "../store/slices";
 
 /** An exercise's own rest wins over the rest of the set type, which wins over the default. */
 export const restFor = (settings: Settings, own: number | null, type: SetType): number =>
@@ -85,3 +94,37 @@ export const toggleSet =
     }
     return true;
   };
+
+const applyMerge = (data: MergeData) => (dispatch: AppDispatch) => {
+  dispatch(historySlice.actions.saved(data.workouts));
+  dispatch(templatesSlice.actions.saved(data.templates));
+  dispatch(settingsSlice.actions.settingsChanged({ pinnedNotes: data.pinnedNotes }));
+};
+
+/** Replaces an own exercise by another one everywhere and offers to undo that. */
+export const mergeExercise = (from: Exercise, into: Exercise) => (dispatch: AppDispatch, getState: () => RootState) => {
+  const state = getState();
+  const { before, after } = mergeExercises(
+    {
+      workouts: Object.values(state.history),
+      templates: Object.values(state.templates),
+      pinnedNotes: state.settings.pinnedNotes,
+    },
+    from.id,
+    into.id,
+  );
+  dispatch(applyMerge(after));
+  dispatch(exercisesSlice.actions.removed(from.id));
+  dispatch(
+    uiSlice.actions.uiChanged({
+      exerciseId: into.id,
+      toast: { kind: "merged", exercise: from, name: from.name, before },
+    }),
+  );
+};
+
+export const undoMerge = (exercise: Exercise, before: MergeData) => (dispatch: AppDispatch) => {
+  dispatch(exercisesSlice.actions.saved([exercise]));
+  dispatch(applyMerge(before));
+  dispatch(uiSlice.actions.uiChanged({ toast: null, exerciseId: exercise.id }));
+};

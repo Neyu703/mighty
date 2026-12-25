@@ -1,0 +1,51 @@
+/** Moves everything that hangs on one exercise over to another one, keeping what is needed to undo it. */
+import type { Exercise, Template, Workout } from "./types";
+
+export interface MergeData {
+  workouts: Workout[];
+  templates: Template[];
+  pinnedNotes: Record<string, string>;
+}
+
+export interface Merge {
+  /** Only the workouts and templates that change. */
+  after: MergeData;
+  /** The same ones as they were. */
+  before: MergeData;
+}
+
+/** Both have to record the same values, or the moved sets would make no sense. */
+export const canMerge = (from: Exercise, into: Exercise): boolean =>
+  from.id !== into.id && from.measurement === into.measurement;
+
+export const usesExercise = (document: { exercises: { exerciseId: string }[] }, exerciseId: string): boolean =>
+  document.exercises.some((entry) => entry.exerciseId === exerciseId);
+
+function moved<Document extends { exercises: { exerciseId: string }[] }>(
+  document: Document,
+  from: string,
+  into: string,
+): Document {
+  return {
+    ...document,
+    exercises: document.exercises.map((entry) => (entry.exerciseId === from ? { ...entry, exerciseId: into } : entry)),
+  };
+}
+
+/** A pinned note of the target wins; without one it inherits the other. */
+export function mergeExercises(data: MergeData, from: string, into: string): Merge {
+  const workouts = data.workouts.filter((workout) => usesExercise(workout, from));
+  const templates = data.templates.filter((template) => usesExercise(template, from));
+  const { [from]: note, ...pinnedNotes } = data.pinnedNotes;
+  if (note && !pinnedNotes[into]) {
+    pinnedNotes[into] = note;
+  }
+  return {
+    before: { workouts, templates, pinnedNotes: data.pinnedNotes },
+    after: {
+      workouts: workouts.map((workout) => moved(workout, from, into)),
+      templates: templates.map((template) => moved(template, from, into)),
+      pinnedNotes,
+    },
+  };
+}

@@ -1,3 +1,4 @@
+import type { MergeData } from "../core/mergeExercises";
 import type { RecordKey } from "../core/stats";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type {
@@ -256,7 +257,8 @@ export type Toast =
   | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
   | { kind: "entryChanged"; target: Target; entry: WorkoutExercise; index: number; change: "removed" | "replaced" }
   | { kind: "message"; text: string }
-  | { kind: "record"; records: RecordKey[] };
+  | { kind: "record"; records: RecordKey[] }
+  | { kind: "merged"; exercise: Exercise; name: string; before: MergeData };
 
 const INITIAL_UI: UiState = {
   tab: "workout",

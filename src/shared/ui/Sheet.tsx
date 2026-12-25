@@ -78,6 +78,10 @@ export function Sheet({
       className={`sheet${draggable ? " sheet--handle" : ""}${leaving ? " sheet--leaving" : ""}`}
       aria-label={title}
       onCancel={(event) => {
+        // React lets the Escape of a nested dialog bubble up to here
+        if (event.target !== ref.current) {
+          return;
+        }
         event.preventDefault();
         leave();
       }}

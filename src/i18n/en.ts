@@ -21,6 +21,17 @@ export const en = {
     save: "Save backup",
     later: "Later",
   },
+  merge: {
+    button: "Merge into another exercise",
+    busy: "This exercise is open in a workout or template. Close that first.",
+    pick: "Merge into",
+    sameKind: "Only exercises that record the same values are listed.",
+    title: (from: string, into: string) => `Merge ${from} into ${into}?`,
+    preview: (workouts: number, from: string) =>
+      `${workouts} ${workouts === 1 ? "workout changes" : "workouts change"}, templates too. ${from} is removed.`,
+    confirm: "Merge",
+    done: (from: string) => `${from} merged`,
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

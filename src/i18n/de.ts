@@ -23,6 +23,17 @@ export const de: Messages = {
     save: "Backup speichern",
     later: "Später",
   },
+  merge: {
+    button: "In andere Übung überführen",
+    busy: "Diese Übung ist gerade in einem Training oder einer Vorlage offen. Schließ das erst.",
+    pick: "Überführen in",
+    sameKind: "Hier stehen nur Übungen, die dieselben Werte erfassen.",
+    title: (from, into) => `${from} in ${into} überführen?`,
+    preview: (workouts, from) =>
+      `${workouts} ${workouts === 1 ? "Training ändert sich" : "Trainings ändern sich"}, Vorlagen auch. ${from} wird entfernt.`,
+    confirm: "Zusammenführen",
+    done: (from) => `${from} überführt`,
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

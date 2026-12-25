@@ -17,13 +17,16 @@ interface ExerciseListProps {
   /** Exercise being replaced; its closest alternatives are listed first. */
   similarTo?: Exercise;
   onPick: (exercise: Exercise) => void;
+  /** Limits the list to what can be picked here. */
+  only?: (exercise: Exercise) => boolean;
 }
 
 /** Every exercise with search and filters; each word of the query has to appear in the name. */
-export function ExerciseList({ selected, similarTo, onPick }: ExerciseListProps) {
+export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseListProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
-  const exercises = useAppSelector(selectExercises);
+  const all = useAppSelector(selectExercises);
+  const exercises = only ? all.filter(only) : all;
   const recent = useAppSelector(selectRecent);
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState<Muscle | "">("");
