@@ -1,3 +1,4 @@
+import { nextPair } from "../../core/sides";
 import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
 import { useMessages } from "../../i18n";
@@ -10,6 +11,7 @@ import { Sheet } from "../components/Sheet";
 export function Picker({ target }: { target: Target }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
+  const exerciseMap = useAppSelector(selectExerciseMap);
   const workouts = useAppSelector((state) => selectWorkoutsFor(state, target));
   const [selected, setSelected] = useState<string[]>([]);
   const replacing = useAppSelector((state) => state.ui.replacing);
@@ -29,7 +31,10 @@ export function Picker({ target }: { target: Target }) {
     }
   };
   const add = () => {
-    const previous = selected.map((id) => sessionsOf(workouts, id)[0]?.sets ?? []);
+    // Without history, an exercise logged per side starts with one pair
+    const previous = selected.map(
+      (id) => sessionsOf(workouts, id)[0]?.sets ?? (exerciseMap.get(id)?.unilateral ? nextPair([]) : []),
+    );
     dispatch(editorSlice.actions.exercisesAdded({ target, exerciseIds: selected, previous }));
     close();
   };
