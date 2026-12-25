@@ -40,6 +40,17 @@ export const training = defineSection(
       { tick: { en: "Ticks", de: "Hakt ab" }, close: { en: "Closes", de: "Schließt" } },
       { advanced: true },
     ),
+    dropShare: choice(
+      { en: "Drop set weight", de: "Gewicht im Dropsatz" },
+      "80",
+      {
+        "0": { en: "Leave as it is", de: "Unverändert" },
+        "70": { en: "70 % of the set above", de: "70 % vom Satz darüber" },
+        "80": { en: "80 % of the set above", de: "80 % vom Satz darüber" },
+        "90": { en: "90 % of the set above", de: "90 % vom Satz darüber" },
+      },
+      { advanced: true },
+    ),
     /** Own rest per set type; a missing one uses the default rest. */
     restByType: numberPerKey(SET_TYPES.filter((type) => type !== "normal") as SetType[], {
       label: (type) => ({ en: `Rest after ${en.editor.types[type]}`, de: `Pause nach ${de.editor.types[type]}` }),

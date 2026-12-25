@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { effortMark, effortValue } from "../../core/effort";
+import { loadingFor } from "../../core/plates";
 import { runningRecords } from "../../core/runningRecords";
+import { dropWeight } from "../../core/suggest/load";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
-import { formatClock } from "../../core/units";
+import { formatClock, inUnit } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts, selectWorkoutsFor, selectUnitOf } from "../../store/selectors";
@@ -116,6 +118,17 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       setShaken(set.id);
     }
   };
+
+  const dropWeightOf = (set: SetEntry) =>
+    dropWeight({
+      sets: entry.sets,
+      setId: set.id,
+      percent: Number(settings.dropShare),
+      exercise,
+      unit,
+      steps: inUnit(settings.steps, unit, settings.unit),
+      loading: loadingFor(exercise.equipment, unit, inUnit(settings.bars, unit, settings.unit), settings.platesOff),
+    });
 
   /** Lets a row or block collapse before it is taken out. */
   const leaveThen = (id: string, remove: () => void) => {
@@ -416,7 +429,9 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                 className="chip"
                 onClick={() => {
                   // One tap applies and closes; tapping the active type takes it back
-                  change(openSet, { type: openSet.type === type ? "normal" : type });
+                  const next = openSet.type === type ? "normal" : type;
+                  const weight = next === "drop" ? dropWeightOf(openSet) : null;
+                  change(openSet, { type: next, ...(weight !== null && { weight }) });
                   setSetMenuId(null);
                 }}
               >

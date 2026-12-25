@@ -1,5 +1,7 @@
 import { DELOAD_FACTOR, WEIGHT_STEPS } from "../../data/progression";
-import { atLeast, atMost } from "../plates";
+import type { Equipment } from "../../data/muscles";
+import { atLeast, atMost, type Loading } from "../plates";
+import type { Exercise, SetEntry, WeightUnit } from "../types";
 import { fromKg, toKg } from "../units";
 import type { RuleContext, Suggestion } from "./types";
 
@@ -53,4 +55,40 @@ export function repeated(context: RuleContext): Omit<Suggestion, "reason"> {
     reps: timed ? null : context.lowestReps,
     seconds: timed ? context.lowestSeconds : null,
   };
+}
+
+interface DropInput {
+  sets: SetEntry[];
+  setId: string;
+  /** Share of the set above in percent. */
+  percent: number;
+  exercise: Exercise;
+  unit: WeightUnit;
+  steps?: Partial<Record<Equipment, number>>;
+  loading?: Loading | null;
+}
+
+/**
+ * The weight of a set that just became a drop set: a share of the set above, rounded down to what can
+ * be loaded, or more counterweight on assisted machines. A weight that was typed in stays; one that
+ * only repeats the set above counts as empty.
+ * @returns kilograms, or null to leave the set as it is
+ */
+export function dropWeight({ sets, setId, percent, exercise, unit, steps, loading }: DropInput): number | null {
+  const index = sets.findIndex((set) => set.id === setId);
+  const set = sets[index];
+  const above = sets[index - 1]?.weight;
+  if (!set || set.done || !above || percent <= 0 || (set.weight !== null && set.weight !== above)) {
+    return null;
+  }
+  const step = steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
+  const current = fromKg(above, unit);
+  if (exercise.measurement === "assisted") {
+    return toKg(Math.max(current + step, Math.ceil((current * 100) / percent / step - 1e-6) * step), unit);
+  }
+  const share = Math.floor((current * percent) / 100 / step + 1e-6) * step;
+  const target = loading && share >= loading.bar ? atMost(share, loading) : share;
+  // Nothing lighter can be made: below the smallest step, or the empty bar already
+  const lightest = loading ? Math.max(target, loading.bar) : target;
+  return lightest > 0 && lightest < current ? toKg(lightest, unit) : null;
 }
