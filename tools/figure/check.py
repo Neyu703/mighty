@@ -1,7 +1,11 @@
 """Measures how deep body parts run into each other, and the technique numbers of each lift."""
-import json, sys
+import json, os, sys
 import numpy as np
 from scipy.spatial import cKDTree
+
+from paths import OUT
+
+os.chdir(OUT)
 
 d = json.load(open(f'body_{sys.argv[1]}.json'))
 poses = json.load(open(sys.argv[2]))
@@ -74,7 +78,6 @@ print('penetrations (cm at 95th percentile, vertices):')
 for k, v in sorted(worst.items()):
     print(' ', k, v)
 
-import os
 if os.environ.get('DBG'):
     pose = poses['latpulldown:0']; P = np.array(pose['p']).reshape(-1, 3); N = normals(P); J = {k: np.array(v) for k, v in pose['j'].items()}
     ia, ib = seg['torso'], seg['thigh.L']

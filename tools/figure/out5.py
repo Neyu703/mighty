@@ -1,7 +1,10 @@
+import os
 from PIL import Image, ImageDraw, ImageFont
+from paths import OUT
+os.chdir(OUT)
 def op(n):
     i=Image.open(n).convert('RGBA'); b=Image.new('RGB',i.size,'white'); b.paste(i,(0,0),i); return b
-font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',22)
+font=ImageFont.truetype('arial.ttf',22)
 frames=[]
 for i in range(15):
     s=Image.new('RGB',(860,860),'white'); d=ImageDraw.Draw(s)

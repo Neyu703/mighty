@@ -1,11 +1,12 @@
 """MakeHuman CC0 body + rig, with muscle shapes transferred from the Z-Anatomy atlas (CC BY-SA 4.0)."""
-exec(open('base4.py').read())
+from pathlib import Path
+exec((Path(__file__).parent / 'base4.py').read_text(encoding='utf-8'))
 LOOK = os.environ['LOOK']
 from scipy.spatial import cKDTree
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as R
 
-atlas = json.load(open('/tmp/body/atlas.json' if SEX == 'M' else '/tmp/body/atlas_f.json'))
+atlas = json.loads((WORK / ('atlas.json' if SEX == 'M' else 'atlas_f.json')).read_text(encoding='utf-8'))
 mus = [m for m in atlas if m['extras'].get('layer') == 'superficial' or m['extras'].get('group') == 'Spinal extensors']
 def surf(m):
     p = np.array(m['p']).reshape(-1, 3); t = np.array(m['t']).reshape(-1, 3)
@@ -108,7 +109,7 @@ for _ in range(14):
 lab = onehot.argmax(axis=1); lab[lab == len(mus)] = -1
 
 import re, os
-ts = open('/home/user/mighty/src/core/anatomy.ts').read()
+ts = (REPO / 'src/core/anatomy.ts').read_text(encoding='utf-8')
 BY_GROUP = dict(re.findall(r'^  "?([A-Z][\w ]+?)"?: "(\w+)"', ts, re.M))
 BY_KEY = dict(re.findall(r'^  (gluteus_\w+|tensor_\w+): "(\w+)"', ts, re.M))
 SKIP = {'serratus_anterior', 'serratus_posterior_inferior', 'serratus_posterior_superior', 'pectoralis_minor'}

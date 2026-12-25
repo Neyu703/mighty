@@ -1,8 +1,12 @@
-import {NodeIO} from '@gltf-transform/core';
-import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-import {dequantize} from '@gltf-transform/functions';
-import {MeshoptDecoder} from 'meshoptimizer';
+// usage: node dump.mjs <atlas.glb> <out.json>
 import fs from 'fs';
+import path from 'path';
+import {createRequire} from 'module';
+const load=createRequire(path.join(path.resolve(process.env.FIGURE_WORK||'E:/Projects/mighty-figure'),'js','package.json'));
+const {NodeIO}=load('@gltf-transform/core');
+const {ALL_EXTENSIONS}=load('@gltf-transform/extensions');
+const {dequantize}=load('@gltf-transform/functions');
+const {MeshoptDecoder}=load('meshoptimizer');
 await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
 const doc=await io.read(process.argv[2]); await doc.transform(dequantize());
