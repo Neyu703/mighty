@@ -1,6 +1,13 @@
 import { WEEKLY_SET_TARGET } from "../data/insights";
 import { MUSCLES, type Muscle } from "../data/muscles";
-import { defineSection, hidden, toggle } from "./define";
+import { choice, defineSection, hidden, toggle } from "./define";
+
+const GOAL_DAYS = ["1", "2", "3", "4", "5", "6", "7"] as const;
+
+const goalChoices = Object.fromEntries([
+  ["0", { en: "Off", de: "Aus" }],
+  ...GOAL_DAYS.map((days) => [days, { en: days, de: days }]),
+]) as Record<"0" | (typeof GOAL_DAYS)[number], { en: string; de: string }>;
 
 /** Own weekly set range per muscle; a muscle without one uses the recommendation. */
 export type SetTargets = Partial<Record<Muscle, [number, number]>>;
@@ -64,6 +71,7 @@ export const insights = defineSection(
   { en: "Charts", de: "Diagramme" },
   {
     weekGlance: toggle({ en: "This week on the start screen", de: "Diese Woche auf dem Startbildschirm" }, true),
+    weeklyGoal: choice({ en: "Workouts per week goal", de: "Wochenziel (Trainings)" }, "3", goalChoices),
     setTargets: hidden<SetTargets>({}, parseTargets),
     goals: hidden<Goals>({}, parseGoals),
     trendLines: toggle({ en: "Trend lines", de: "Trendlinien" }, true),

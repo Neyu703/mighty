@@ -169,6 +169,28 @@ export function weeksOf(
   return weeks;
 }
 
+export interface Streak {
+  /** Workouts of the running week. */
+  done: number;
+  /** Weeks in a row that met the goal; the running week joins as soon as it does and never breaks it. */
+  weeks: number;
+}
+
+/** Derived from the history alone, so a changed goal applies to past weeks too. */
+export function streakOf(workouts: Workout[], goal: number, now: number): Streak {
+  const counts = new Map<number, number>();
+  for (const workout of workouts) {
+    const week = mondayOf(workout.startedAt, 0);
+    counts.set(week, (counts.get(week) ?? 0) + 1);
+  }
+  const met = (weeksBack: number) => (counts.get(mondayOf(now, weeksBack)) ?? 0) >= goal;
+  let past = 0;
+  while (goal > 0 && met(past + 1)) {
+    past++;
+  }
+  return { done: counts.get(mondayOf(now, 0)) ?? 0, weeks: past + (goal > 0 && met(0) ? 1 : 0) };
+}
+
 export interface MuscleSets {
   muscle: Muscle;
   sets: number;

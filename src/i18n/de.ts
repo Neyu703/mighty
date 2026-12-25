@@ -80,6 +80,9 @@ export const de: Messages = {
   weekGlance: {
     title: "Diese Woche",
     lastWeek: (value) => `Letzte Woche ${value}`,
+    goal: (done, goal) => `${done} von ${goal} Trainings`,
+    streak: (weeks) => `${weeks} ${weeks === 1 ? "Woche" : "Wochen"} in Folge`,
+    noStreak: "Schaff das Ziel, dann startet die Serie",
   },
   goals: {
     target: "Ziel",

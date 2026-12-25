@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { weeksOf } from "../../core/insights";
+import { streakOf, weeksOf, type Streak } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
@@ -16,6 +16,7 @@ export function WeekGlance() {
   const workouts = useAppSelector(selectWorkouts);
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
+  const goal = useAppSelector((state) => Number(state.settings.weeklyGoal));
   const [now] = useState(Date.now);
   if (!shown || workouts.length === 0) {
     return null;
@@ -27,6 +28,7 @@ export function WeekGlance() {
   return (
     <section aria-label={m.weekGlance.title}>
       <h2 className="listTitle">{m.weekGlance.title}</h2>
+      {goal > 0 && <WeekGoal goal={goal} {...streakOf(workouts, goal, now)} />}
       <dl className="card weekGlance">
         {METRICS.map((key) => (
           <div key={key}>
@@ -37,5 +39,22 @@ export function WeekGlance() {
         ))}
       </dl>
     </section>
+  );
+}
+
+function WeekGoal({ goal, done, weeks }: Streak & { goal: number }) {
+  const m = useMessages();
+  return (
+    <div className="card weekGoal">
+      <p>
+        <strong>{m.weekGlance.goal(done, goal)}</strong>
+        <span className="hint">{weeks > 0 ? m.weekGlance.streak(weeks) : m.weekGlance.noStreak}</span>
+      </p>
+      <div className="weekGoal__bar" aria-hidden="true">
+        {Array.from({ length: goal }, (_, index) => (
+          <span key={index} className={index < done ? "weekGoal__done" : undefined} />
+        ))}
+      </div>
+    </div>
   );
 }
