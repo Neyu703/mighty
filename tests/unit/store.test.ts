@@ -11,6 +11,7 @@ import {
   selectWorkouts,
 } from "../../src/store/selectors";
 import {
+  bodySlice,
   editorSlice,
   exercisesSlice,
   historySlice,
@@ -128,6 +129,7 @@ describe("persistence", () => {
     store.dispatch(historySlice.actions.removed("a"));
     store.dispatch(templatesSlice.actions.saved([{ id: "t", name: "T", notes: "", exercises: [] }]));
     store.dispatch(exercisesSlice.actions.saved([bench]));
+    store.dispatch(bodySlice.actions.saved([{ id: "kg", kind: "weight", time: 1, value: 80 }]));
     store.dispatch(editor.workoutStarted(workout("running", 3, [])));
     store.dispatch(uiSlice.actions.uiChanged({ tab: "history" }));
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -141,6 +143,7 @@ describe("persistence", () => {
     expect(Object.keys(state.history)).toEqual(["b"]);
     expect(Object.keys(state.templates)).toEqual(["t"]);
     expect(Object.keys(state.exercises)).toEqual(["bench"]);
+    expect(state.body.kg?.value).toBe(80);
     expect(state.editor.workout?.id).toBe("running");
     reopened.close();
   });
@@ -148,7 +151,7 @@ describe("persistence", () => {
   it("reports failed writes", async () => {
     const onError = vi.fn();
     const broken: Database = {
-      load: async () => ({ workouts: [], templates: [], customExercises: [] }),
+      load: async () => ({ workouts: [], templates: [], customExercises: [], body: [] }),
       write: async () => Promise.reject(new Error("full")),
       close: () => undefined,
     };
@@ -170,6 +173,28 @@ describe("persistence", () => {
     await new Promise<void>((resolve) => {
       indexedDB.open("abort", 99).onsuccess = () => resolve();
     });
+  });
+
+  it("upgrades a database of the first version without losing data", async () => {
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open("first", 1);
+      request.onupgradeneeded = () => {
+        for (const name of ["workouts", "templates", "exercises"]) {
+          request.result.createObjectStore(name, { keyPath: "id" });
+        }
+        request.result.createObjectStore("keyValue");
+        request.transaction!.objectStore("workouts").put(workout("kept", 1, []));
+      };
+      request.onsuccess = () => {
+        request.result.close();
+        resolve();
+      };
+    });
+    const database = await openDatabase("first");
+    const loaded = await database.load();
+    expect(loaded.workouts.map((item) => item.id)).toEqual(["kept"]);
+    expect(loaded.body).toEqual([]);
+    database.close();
   });
 
   it("rejects a database written by a newer version", async () => {

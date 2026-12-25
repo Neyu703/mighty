@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type {
   AppData,
+  BodyEntry,
   Exercise,
   RestTimer,
   SetEntry,
@@ -42,6 +43,7 @@ function collectionSlice<Item extends { id: string }, Name extends string>(name:
 export const historySlice = collectionSlice<Workout, "history">("history");
 export const templatesSlice = collectionSlice<Template, "templates">("templates");
 export const exercisesSlice = collectionSlice<Exercise, "exercises">("exercises");
+export const bodySlice = collectionSlice<BodyEntry, "body">("body");
 
 /** The workout (or template) being edited, and the rest timer that goes with a running workout. */
 export interface EditorState {
@@ -259,4 +261,5 @@ export const dataLoaded = (data: AppData) => [
   historySlice.actions.replaced(data.workouts),
   templatesSlice.actions.replaced(data.templates),
   exercisesSlice.actions.replaced(data.customExercises),
+  bodySlice.actions.replaced(data.body),
 ];

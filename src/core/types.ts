@@ -1,4 +1,5 @@
 import type { Settings } from "./settings";
+import type { BodyKind } from "../data/body";
 import type { Measurement, SetType } from "../data/measurements";
 import type { Equipment, Muscle } from "../data/muscles";
 
@@ -72,10 +73,20 @@ export interface RestTimer {
   setId?: string;
 }
 
+/** One logged value about the body. */
+export interface BodyEntry {
+  id: string;
+  kind: BodyKind;
+  /** Epoch milliseconds. */
+  time: number;
+  value: number;
+}
+
 /** Everything that is stored on the device and contained in a backup. */
 export interface AppData {
   settings: Settings;
   workouts: Workout[];
   templates: Template[];
   customExercises: Exercise[];
+  body: BodyEntry[];
 }

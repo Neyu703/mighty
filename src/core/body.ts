@@ -1,0 +1,44 @@
+import type { BodyKind } from "../data/body";
+import { MEASUREMENTS, type Measurement } from "../data/measurements";
+import type { BodyEntry } from "./types";
+
+/** The entries of one measurement, oldest first. */
+export function entriesOf(entries: BodyEntry[], kind: BodyKind): BodyEntry[] {
+  return entries.filter((entry) => entry.kind === kind).sort((first, second) => first.time - second.time);
+}
+
+/**
+ * The value that applied at a moment: the latest one logged up to then. Workouts from before the
+ * first entry use that first one. 0 when nothing is logged.
+ */
+export function valueAt(sorted: BodyEntry[], time: number): number {
+  return (sorted.findLast((entry) => entry.time <= time) ?? sorted[0])?.value ?? 0;
+}
+
+/**
+ * The weight actually moved in a set. Body-weight exercises add the body to the extra load, assisted
+ * ones take the help away from it; without a known body weight the logged number stays as it is.
+ */
+export function movedWeight(weight: number | null, measurement: Measurement, bodyKg: number): number {
+  const share = MEASUREMENTS[measurement].bodyShare;
+  return bodyKg > 0 && share !== 0 ? Math.max(0, bodyKg + share * (weight ?? 0)) : (weight ?? 0);
+}
+
+/** The value of a date input for a moment, in local time. */
+export function toDateInput(time: number): string {
+  const day = new Date(time);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
+}
+
+/**
+ * The moment meant by a date input: the previous one when the day is unchanged, otherwise noon.
+ * @returns null for an empty or incomplete input
+ */
+export function fromDateInput(text: string, previous: number): number | null {
+  if (text === toDateInput(previous)) {
+    return previous;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12).getTime() : null;
+}

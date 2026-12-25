@@ -7,13 +7,14 @@ import { formatClock, fromKg } from "../../core/units";
 import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { historySlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { Prompt } from "../components/Prompt";
 import { Sheet } from "../components/Sheet";
 import { setSummary } from "../setValues";
 import { startWorkout } from "../startWorkout";
+import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
 
 const PAGE = 30;
@@ -22,11 +23,16 @@ function useStats() {
   const format = useFormat();
   const unit = useAppSelector((state) => state.settings.unit);
   const exercises = useAppSelector(selectExerciseMap);
+  const bodyKgAt = useAppSelector(selectBodyKgAt);
   return {
     exercises,
     unit,
     line(workout: Workout) {
-      const volume = workoutVolume(workout, (id) => exercises.get(id)?.measurement ?? "reps");
+      const volume = workoutVolume(
+        workout,
+        (id) => exercises.get(id)?.measurement ?? "reps",
+        bodyKgAt(workout.startedAt),
+      );
       const seconds = ((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000;
       return [
         format.day(workout.startedAt),
@@ -98,7 +104,7 @@ export function History() {
   const { exercises } = useStats();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const [view, setView] = useState<"log" | "calendar" | "stats">("log");
+  const [view, setView] = useState<"log" | "calendar" | "stats" | "body">("log");
   const needle = query.trim().toLowerCase();
   const found = needle
     ? workouts.filter((workout) =>
@@ -113,20 +119,21 @@ export function History() {
   return (
     <>
       <h1 className="pageTitle">{m.history.title}</h1>
-      {workouts.length > 0 && (
-        <Choice
-          look="segments"
-          label={m.insights.view}
-          options={[
-            ["log", m.insights.views.log],
-            ["calendar", m.insights.views.calendar],
-            ["stats", m.insights.views.stats],
-          ]}
-          value={view}
-          onPick={setView}
-        />
-      )}
-      {view === "stats" && workouts.length > 0 ? (
+      <Choice
+        look="segments"
+        label={m.insights.view}
+        options={[
+          ["log", m.insights.views.log],
+          ["calendar", m.insights.views.calendar],
+          ["stats", m.insights.views.stats],
+          ["body", m.insights.views.body],
+        ]}
+        value={view}
+        onPick={setView}
+      />
+      {view === "body" ? (
+        <Body />
+      ) : view === "stats" && workouts.length > 0 ? (
         <TrainingStats />
       ) : view === "calendar" && workouts.length > 0 ? (
         <CalendarView workouts={workouts} />

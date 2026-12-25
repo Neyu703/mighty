@@ -6,18 +6,20 @@ interface MeasurementRule {
   fields: SetField[];
   /** Whether weight × reps counts towards training volume. */
   countsVolume: boolean;
+  /** How the logged weight combines with the body weight: added, taken off, or (0) not at all. */
+  bodyShare: 1 | -1 | 0;
 }
 
 export const MEASUREMENTS = {
-  weightReps: { fields: ["weight", "reps"], countsVolume: true },
-  reps: { fields: ["reps"], countsVolume: false },
+  weightReps: { fields: ["weight", "reps"], countsVolume: true, bodyShare: 0 },
+  reps: { fields: ["reps"], countsVolume: false, bodyShare: 0 },
   /** Body weight plus optional extra load; "weight" is the extra load only. */
-  weightedBodyweight: { fields: ["weight", "reps"], countsVolume: true },
+  weightedBodyweight: { fields: ["weight", "reps"], countsVolume: true, bodyShare: 1 },
   /** "weight" is the counterweight of the machine, so less is better. */
-  assisted: { fields: ["weight", "reps"], countsVolume: false },
-  duration: { fields: ["seconds"], countsVolume: false },
-  weightDuration: { fields: ["weight", "seconds"], countsVolume: false },
-  distanceDuration: { fields: ["distance", "seconds"], countsVolume: false },
+  assisted: { fields: ["weight", "reps"], countsVolume: false, bodyShare: -1 },
+  duration: { fields: ["seconds"], countsVolume: false, bodyShare: 0 },
+  weightDuration: { fields: ["weight", "seconds"], countsVolume: false, bodyShare: 0 },
+  distanceDuration: { fields: ["distance", "seconds"], countsVolume: false, bodyShare: 0 },
 } satisfies Record<string, MeasurementRule>;
 
 export type Measurement = keyof typeof MEASUREMENTS;

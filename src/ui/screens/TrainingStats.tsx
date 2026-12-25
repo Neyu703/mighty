@@ -4,7 +4,7 @@ import { fromKg } from "../../core/units";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
+import { selectBodyKgAt, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { Choice } from "../charts/Choice";
 import { RankedBars } from "../charts/RankedBars";
 import { TrendChart } from "../charts/TrendChart";
@@ -17,11 +17,12 @@ export function TrainingStats() {
   const unit = useAppSelector((state) => state.settings.unit);
   const workouts = useAppSelector(selectWorkouts);
   const exercises = useAppSelector(selectExerciseMap);
+  const bodyKgAt = useAppSelector(selectBodyKgAt);
   const [range, setRange] = useState<OverviewRange>("quarter");
   const [metric, setMetric] = useState<WeekMetric>("workouts");
   const [now] = useState(Date.now);
   const count = OVERVIEW_WEEKS[range];
-  const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now);
+  const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
   const write = (key: WeekMetric, value: number) =>
     key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);

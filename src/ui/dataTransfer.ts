@@ -16,6 +16,7 @@ const dataOf = (state: RootState): AppData => ({
   workouts: Object.values(state.history),
   templates: Object.values(state.templates),
   customExercises: Object.values(state.exercises),
+  body: Object.values(state.body),
 });
 
 const today = (): string => new Date().toISOString().slice(0, 10);

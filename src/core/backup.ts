@@ -1,8 +1,8 @@
 import { upgradeSettings } from "./settings";
 import type { Theme } from "./theme";
-import type { AppData, Exercise, Settings, Template, Workout } from "./types";
+import type { AppData, BodyEntry, Exercise, Settings, Template, Workout } from "./types";
 
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 export interface Backup extends AppData {
   app: "gym-tracker";
@@ -50,18 +50,21 @@ export function readBackup(text: string): Backup {
     !isRecordList(backup.workouts, ["id", "startedAt", "exercises"]) ||
     !isRecordList(backup.templates, ["id", "name", "exercises"]) ||
     !isRecordList(backup.customExercises, ["id", "name", "measurement"]) ||
+    !isRecordList(backup.body ?? [], ["id", "kind", "time", "value"]) ||
     typeof backup.settings !== "object"
   ) {
     throw new BackupError("notBackup");
   }
-  return backup as Backup;
+  // Backups from before version 2 have no body values
+  return { ...backup, body: backup.body ?? [] } as Backup;
 }
 
 /** Adds the backup to the current data; entries with the same id are replaced, nothing is removed. */
 export function mergeData(current: AppData, incoming: AppData): AppData {
-  const merge = <Item extends Workout | Template | Exercise | Theme>(first: Item[], second: Item[]): Item[] => [
-    ...new Map([...first, ...second].map((item) => [item.id, item])).values(),
-  ];
+  const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry>(
+    first: Item[],
+    second: Item[],
+  ): Item[] => [...new Map([...first, ...second].map((item) => [item.id, item])).values()];
   const restored = upgradeSettings(incoming.settings, current.settings);
   // Own themes of both sides survive, like all other collections
   const settings: Settings = {
@@ -73,5 +76,6 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
     workouts: merge(current.workouts, incoming.workouts),
     templates: merge(current.templates, incoming.templates),
     customExercises: merge(current.customExercises, incoming.customExercises),
+    body: merge(current.body, incoming.body),
   };
 }

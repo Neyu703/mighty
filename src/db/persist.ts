@@ -3,10 +3,12 @@ import { upgradeSettings } from "../core/settings";
 import type { AppStore, RootState } from "../store";
 import type { Change, Collection, Database } from "./database";
 
-const SLICE_STORES = { history: "workouts", templates: "templates", exercises: "exercises" } as const satisfies Record<
-  string,
-  Collection
->;
+const SLICE_STORES = {
+  history: "workouts",
+  templates: "templates",
+  exercises: "exercises",
+  body: "body",
+} as const satisfies Record<string, Collection>;
 
 /** The database writes needed to get from one state to the next, by object identity. */
 export function diffState(previous: RootState, next: RootState): Change[] {

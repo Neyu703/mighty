@@ -157,7 +157,7 @@ export const de: Messages = {
   },
   insights: {
     tabs: { history: "Verlauf", charts: "Charts", records: "Rekorde", about: "Muskeln" },
-    views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt" },
+    views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt", body: "Körper" },
     view: "Ansicht",
     chart: "Diagramm",
     range: "Zeitraum",
@@ -193,6 +193,14 @@ export const de: Messages = {
     workouts: (count) => `${count} ${count === 1 ? "Training" : "Trainings"}`,
     pick: "Tippe auf einen markierten Tag, um die Trainings zu sehen.",
     none: "In diesem Monat kein Training.",
+  },
+  body: {
+    kinds: { weight: "Körpergewicht" },
+    add: "Eintrag hinzufügen",
+    edit: "Eintrag ändern",
+    date: "Datum",
+    empty: "Trag dein Gewicht ein, um den Verlauf zu sehen.",
+    confirmDelete: "Zum Löschen nochmal tippen",
   },
   records: {
     maxWeight: "Höchstes Gewicht",

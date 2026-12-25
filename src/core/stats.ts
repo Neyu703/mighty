@@ -1,4 +1,5 @@
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
+import { movedWeight } from "./body";
 import type { SetEntry, Workout } from "./types";
 
 /** One workout's sets of a single exercise. */
@@ -73,13 +74,28 @@ export function recordsOf(sessions: Session[], measurement: Measurement): Person
   });
 }
 
-/** Total weight × reps of the ticked working sets. */
-export function workoutVolume(workout: Workout, measurementOf: (exerciseId: string) => Measurement): number {
-  return workout.exercises
-    .filter((entry) => MEASUREMENTS[measurementOf(entry.exerciseId)].countsVolume)
-    .flatMap((entry) => entry.sets)
-    .filter((set) => set.done && set.type !== "warmup")
-    .reduce((total, set) => total + (set.weight ?? 0) * (set.reps ?? 0), 0);
+/**
+ * Total weight × reps of the ticked working sets. With a body weight, exercises that move the body
+ * count it too.
+ */
+export function workoutVolume(
+  workout: Workout,
+  measurementOf: (exerciseId: string) => Measurement,
+  bodyKg = 0,
+): number {
+  let total = 0;
+  for (const entry of workout.exercises) {
+    const measurement = measurementOf(entry.exerciseId);
+    const { countsVolume, bodyShare } = MEASUREMENTS[measurement];
+    if (countsVolume || (bodyKg > 0 && bodyShare !== 0)) {
+      for (const set of entry.sets) {
+        if (set.done && set.type !== "warmup") {
+          total += movedWeight(set.weight, measurement, bodyKg) * (set.reps ?? 0);
+        }
+      }
+    }
+  }
+  return total;
 }
 
 /**

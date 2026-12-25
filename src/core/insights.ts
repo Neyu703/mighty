@@ -28,12 +28,12 @@ export interface RepRecord {
 
 const working = (sets: SetEntry[]): SetEntry[] => sets.filter((set) => set.type !== "warmup");
 
-function setValue(set: SetEntry, value: (typeof METRICS)[MetricKey]["value"]): number | null {
+function setValue(set: SetEntry, value: (typeof METRICS)[MetricKey]["value"], moved: number): number | null {
   if (value === "estimated1RM") {
     return estimate1RM(set.weight ?? 0, set.reps ?? 0) || null;
   }
   if (value === "setVolume") {
-    return (set.weight ?? 0) * (set.reps ?? 0) || null;
+    return moved * (set.reps ?? 0) || null;
   }
   if (value === "pace") {
     // Seconds per kilometre
@@ -43,11 +43,18 @@ function setValue(set: SetEntry, value: (typeof METRICS)[MetricKey]["value"]): n
 }
 
 /** One point per session that has the value, oldest first. Warm-ups never count. */
-export function seriesOf(sessions: Session[], metric: MetricKey): Point[] {
+export function seriesOf(
+  sessions: Session[],
+  metric: MetricKey,
+  /** The weight a set moved, when that is more than what was logged. */
+  movedOf: (set: SetEntry, startedAt: number) => number = (set) => set.weight ?? 0,
+): Point[] {
   const { value, combine } = METRICS[metric];
   return sessions
     .flatMap((session) => {
-      const values = working(session.sets).flatMap((set) => setValue(set, value) ?? []);
+      const values = working(session.sets).flatMap(
+        (set) => setValue(set, value, movedOf(set, session.startedAt)) ?? [],
+      );
       if (values.length === 0) {
         return [];
       }
@@ -97,6 +104,7 @@ export function weeksOf(
   measurementOf: (exerciseId: string) => Measurement,
   count: number,
   now: number,
+  bodyKgAt: (time: number) => number = () => 0,
 ): Week[] {
   const weeks = Array.from({ length: count }, (_, index) => ({
     start: mondayOf(now, count - 1 - index),
@@ -110,7 +118,7 @@ export function weeksOf(
     if (week) {
       week.workouts++;
       week.sets += workout.exercises.reduce((total, entry) => total + working(entry.sets).length, 0);
-      week.volume += workoutVolume(workout, measurementOf);
+      week.volume += workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt));
     }
   }
   return weeks;

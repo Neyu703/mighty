@@ -177,6 +177,7 @@ describe("backup", () => {
     workouts: [workout("a", 1, [])],
     templates: [],
     customExercises: [bench],
+    body: [],
   };
 
   it("round-trips and merges without removing", () => {

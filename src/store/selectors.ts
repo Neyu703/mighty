@@ -1,5 +1,6 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { CATALOGUE } from "../data/catalogue";
+import { entriesOf, valueAt } from "../core/body";
 import type { Exercise, Workout } from "../core/types";
 import type { RootState } from ".";
 
@@ -34,3 +35,13 @@ export const selectTemplates = createSelector(
 export const selectRecent = createSelector(selectWorkouts, (workouts) => [
   ...new Set(workouts.flatMap((workout) => workout.exercises.map((entry) => entry.exerciseId))),
 ]);
+
+/** The body weight that applied at a moment, or 0 while it is not counted into the volume. */
+export const selectBodyKgAt = createSelector(
+  (state: RootState) => state.body,
+  (state: RootState) => state.settings.countBodyWeight,
+  (body, counted) => {
+    const weights = counted ? entriesOf(Object.values(body), "weight") : [];
+    return (time: number): number => valueAt(weights, time);
+  },
+);

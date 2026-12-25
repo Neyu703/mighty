@@ -1,12 +1,13 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
-import { editorSlice, exercisesSlice, historySlice, settingsSlice, templatesSlice, uiSlice } from "./slices";
+import { bodySlice, editorSlice, exercisesSlice, historySlice, settingsSlice, templatesSlice, uiSlice } from "./slices";
 
 const rootReducer = combineReducers({
   settings: settingsSlice.reducer,
   history: historySlice.reducer,
   templates: templatesSlice.reducer,
   exercises: exercisesSlice.reducer,
+  body: bodySlice.reducer,
   editor: editorSlice.reducer,
   ui: uiSlice.reducer,
 });

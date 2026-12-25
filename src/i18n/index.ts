@@ -16,6 +16,9 @@ export function useFormat() {
     day: (time: number) =>
       new Date(time).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
     month: (time: number) => new Date(time).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    /** A difference with its sign, e.g. "+0.5 kg". */
+    change: (value: number, unit: string) =>
+      `${value.toLocaleString(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" })} ${unit}`,
     weekday: (time: number) => new Date(time).toLocaleDateString(locale, { weekday: "short" }),
   };
 }

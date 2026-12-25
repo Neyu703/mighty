@@ -149,7 +149,7 @@ export const en = {
   },
   insights: {
     tabs: { history: "History", charts: "Charts", records: "Records", about: "Muscles" },
-    views: { log: "Workouts", calendar: "Calendar", stats: "Progress" },
+    views: { log: "Workouts", calendar: "Calendar", stats: "Progress", body: "Body" },
     view: "View",
     chart: "Chart",
     range: "Time span",
@@ -185,6 +185,14 @@ export const en = {
     workouts: (count: number) => `${count} ${count === 1 ? "workout" : "workouts"}`,
     pick: "Tap a marked day to see its workouts.",
     none: "No workouts this month.",
+  },
+  body: {
+    kinds: { weight: "Body weight" },
+    add: "Add entry",
+    edit: "Change entry",
+    date: "Date",
+    empty: "Log your weight to see how it develops.",
+    confirmDelete: "Tap again to delete",
   },
   records: {
     maxWeight: "Heaviest weight",
