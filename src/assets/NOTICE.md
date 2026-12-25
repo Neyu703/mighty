@@ -1,6 +1,7 @@
 # Anatomy model: source and licence
 
-`full-body-male-mobile.glb` is **not** part of this project's own work.
+`full-body-male-mobile.glb` and `full-body-female-mobile.glb` are **not** part of this project's own work.
+The female model is, according to its author, an illustrative, anatomically unreviewed variant of the male one.
 
 |              |                                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------------- |

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useMessages } from "../../i18n";
+import { useAppSelector } from "../../store";
 import type { BodyScene, MuscleShades } from "./bodyScene";
 
 /** Rotatable figure with painted muscles; three.js is loaded only when it is shown. */
 export function BodyFigure({ shades }: { shades: MuscleShades }) {
   const m = useMessages();
+  const sex = useAppSelector((state) => state.settings.sex);
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<BodyScene | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -16,7 +18,7 @@ export function BodyFigure({ shades }: { shades: MuscleShades }) {
   useEffect(() => {
     const abort = new AbortController();
     import("./bodyScene")
-      .then(({ createBodyScene }) => createBodyScene(host.current!, latest.current, abort.signal))
+      .then(({ createBodyScene }) => createBodyScene(host.current!, sex, latest.current, abort.signal))
       .then((created) => {
         if (abort.signal.aborted) {
           created.dispose();
@@ -32,8 +34,9 @@ export function BodyFigure({ shades }: { shades: MuscleShades }) {
       abort.abort();
       scene.current?.dispose();
       scene.current = null;
+      setState("loading");
     };
-  }, []);
+  }, [sex]);
 
   // Repainting keeps the loaded model and the angle it is turned to
   useEffect(() => scene.current?.paint(latest.current), [key]);

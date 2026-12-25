@@ -16,8 +16,11 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { muscleForModelMuscle } from "../../core/anatomy";
 import type { Muscle } from "../../data/muscles";
 import { shadeMode, SHADES, type Shade } from "./muscleShades";
-import modelUrl from "../../assets/full-body-male-mobile.glb?url";
+import femaleUrl from "../../assets/full-body-female-mobile.glb?url";
+import maleUrl from "../../assets/full-body-male-mobile.glb?url";
+import type { Sex } from "../../data/health";
 
+const MODELS: Record<Sex, string> = { male: maleUrl, female: femaleUrl };
 const FIELD_OF_VIEW = 28;
 
 /** Muscles that are not listed stay idle. */
@@ -36,10 +39,11 @@ export interface BodyScene {
  */
 export async function createBodyScene(
   host: HTMLElement,
+  sex: Sex,
   shades: MuscleShades,
   signal: AbortSignal,
 ): Promise<BodyScene> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODELS[sex]);
   signal.throwIfAborted();
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -64,7 +68,11 @@ export async function createBodyScene(
   gltf.scene.traverse((object) => {
     if (object instanceof Mesh) {
       (object.material as Material).dispose();
-      meshes.push({ mesh: object, muscle: muscleForModelMuscle(object.userData.group, object.userData.key) });
+      // The female model lays breast tissue over the chest muscles; it takes their colour so they stay readable
+      const muscle = object.name.startsWith("breast_tissue")
+        ? "chest"
+        : muscleForModelMuscle(object.userData.group, object.userData.key);
+      meshes.push({ mesh: object, muscle });
     }
   });
   const assign = (next: MuscleShades) =>
