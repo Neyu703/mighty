@@ -2,7 +2,7 @@ name: WebKit check
 
 on:
   push:
-    branches: [test/webkit-2]
+    branches: [test/webkit-3]
 
 permissions:
   contents: read

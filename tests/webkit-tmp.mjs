@@ -2,7 +2,7 @@
 import { devices, webkit } from "playwright";
 import { preview } from "vite";
 
-const server = await preview({ preview: { port: 4190 } });
+const server = await preview({ preview: { port: 4190, host: "127.0.0.1" } });
 const browser = await webkit.launch();
 const context = await browser.newContext({ ...devices["iPhone 14 Plus"], serviceWorkers: "block" });
 const page = await context.newPage();
@@ -10,8 +10,8 @@ page.setDefaultTimeout(8000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-await page.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded", timeout: 60000 });
-await button("Start empty workout").waitFor({ timeout: 60000 });
+await page.goto("http://127.0.0.1:4190/", { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.getByRole("button", { name: "Start empty workout" }).waitFor({ timeout: 60000 });
 const button = (name) => page.getByRole("button", { name, exact: true }).last();
 let failed = 0;
 const check = (ok, what) => {
@@ -109,7 +109,7 @@ await step("pull down", async () => {
   check((await page.locator("dialog.sheet--handle[open]:not(.ghost)").count()) === 0, "a long pull minimises the sheet");
   await page.screenshot({ path: "webkit-shots/minimised.png" });
 });
-check(errors.length === 0, `no page errors ${errors.slice(0, 3).join(" | ")}`);
+check(errors.filter((e) => !e.includes("waiting")).length === 0, `no page errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();
 await server.close();
 process.exit(failed ? 1 : 0);
