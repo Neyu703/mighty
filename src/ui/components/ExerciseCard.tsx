@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
+import { effortMark, effortValue } from "../../core/effort";
 import { runningRecords } from "../../core/runningRecords";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
@@ -217,7 +218,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                   {mark}
                   {record && <small>{m.editor.recordMark}</small>}
                   {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
-                  {set.rpe !== null && <small>@{set.rpe}</small>}
+                  {set.rpe !== null && <small>{effortMark(set.rpe, settings.effortScale)}</small>}
                 </button>
                 {settings.showPrevious && (
                   <button
@@ -414,11 +415,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           {target !== "template" && (
             <ChoiceField
               stacked
-              label={m.editor.rpe}
+              label={m.editor[settings.effortScale]}
               value={openSet.rpe ?? 0}
               options={[
-                { value: 0, label: m.editor.rpeNone },
-                ...RPE_VALUES.map((value) => ({ value, label: String(value) })),
+                { value: 0, label: m.editor.effortNone },
+                ...RPE_VALUES.map((value) => ({ value, label: String(effortValue(value, settings.effortScale)) })),
               ]}
               onChange={(rpe) => change(openSet, { rpe: rpe || null })}
             />

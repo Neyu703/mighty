@@ -24,6 +24,12 @@ export const training = defineSection(
     keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
     countBodyWeight: toggle({ en: "Count body weight into volume", de: "Körpergewicht zum Volumen zählen" }, false),
     showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),
+    effortScale: choice(
+      { en: "Effort as", de: "Anstrengung als" },
+      "rpe",
+      { rpe: { en: "RPE", de: "RPE" }, rir: { en: "Reps in reserve", de: "Wdh in Reserve" } },
+      { advanced: true },
+    ),
     nextAtEnd: choice(
       { en: "Next on the last field", de: "Weiter im letzten Feld" },
       "tick",

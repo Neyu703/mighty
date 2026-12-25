@@ -10,6 +10,7 @@ import { toTemplate } from "../../core/workout";
 import { formatClock, fromKg } from "../../core/units";
 import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
+import { effortMark } from "../../core/effort";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { editorSlice, historySlice, templatesSlice, uiSlice } from "../../store/slices";
@@ -190,6 +191,7 @@ export function History() {
 export function WorkoutDetail({ workoutId }: { workoutId: string }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
+  const effortScale = useAppSelector((state) => state.settings.effortScale);
   const workout = useAppSelector((state) => state.history[workoutId]);
   const { exercises, unit, line } = useStats();
   const [removing, setRemoving] = useState(false);
@@ -219,7 +221,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
               <li key={set.id}>
                 {set.type !== "normal" && <span className="tag">{m.editor.typeMarks[set.type]}</span>}{" "}
                 {setSummary(set, unit)}
-                {set.rpe !== null && ` @ ${set.rpe}`}
+                {set.rpe !== null && ` ${effortMark(set.rpe, effortScale)}`}
                 {set.notes && <small> · {set.notes}</small>}
               </li>
             ))}
