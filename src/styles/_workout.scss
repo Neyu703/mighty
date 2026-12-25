@@ -526,6 +526,11 @@
     font-size: 0.8125rem;
     color: var(--label-secondary);
   }
+
+  .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }
 
 .template {

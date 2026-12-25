@@ -324,6 +324,13 @@ export const de: Messages = {
     remove: "Thema löschen",
     copy: (name) => `${name} (eigen)`,
   },
+  plates: {
+    perSide: "Pro Seite",
+    barOnly: "Nur die Stange",
+    closest: (weight) => `ergibt ${weight}`,
+    bar: (weight) => `Stange ${weight}`,
+    available: "Vorhandene Scheiben",
+  },
   keypad: {
     label: "Ziffernfeld",
     hide: "Ziffernfeld ausblenden",

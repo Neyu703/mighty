@@ -3,6 +3,7 @@ import { MEASUREMENTS, type SetField } from "../../data/measurements";
 import { WEIGHT_STEPS } from "../../data/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types";
+import { PlateHint } from "../../features/plates/PlateHint";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -111,30 +112,33 @@ export function Keypad() {
     return null;
   }
   return (
-    <div className="keypad" role="group" aria-label={m.keypad.label}>
-      <KeyGrid decimal eraseLabel={m.keypad.erase} onKey={type} />
-      <button type="button" className="keypad__side" aria-label={m.keypad.hide} onClick={close}>
-        <Icon name="down" />
-      </button>
-      <div className="keypad__steps">
-        <button
-          type="button"
-          aria-label={m.keypad.less(stepOf(active.field, exercise, unit, steps))}
-          onClick={() => nudge(-1)}
-        >
-          −
+    <>
+      <PlateHint />
+      <div className="keypad" role="group" aria-label={m.keypad.label}>
+        <KeyGrid decimal eraseLabel={m.keypad.erase} onKey={type} />
+        <button type="button" className="keypad__side" aria-label={m.keypad.hide} onClick={close}>
+          <Icon name="down" />
         </button>
-        <button
-          type="button"
-          aria-label={m.keypad.more(stepOf(active.field, exercise, unit, steps))}
-          onClick={() => nudge(1)}
-        >
-          +
+        <div className="keypad__steps">
+          <button
+            type="button"
+            aria-label={m.keypad.less(stepOf(active.field, exercise, unit, steps))}
+            onClick={() => nudge(-1)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label={m.keypad.more(stepOf(active.field, exercise, unit, steps))}
+            onClick={() => nudge(1)}
+          >
+            +
+          </button>
+        </div>
+        <button type="button" className="keypad__next" onClick={forward}>
+          {m.keypad.next}
         </button>
       </div>
-      <button type="button" className="keypad__next" onClick={forward}>
-        {m.keypad.next}
-      </button>
-    </div>
+    </>
   );
 }

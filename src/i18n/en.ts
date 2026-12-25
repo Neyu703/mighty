@@ -316,6 +316,13 @@ export const en = {
     remove: "Delete theme",
     copy: (name: string) => `${name} (own)`,
   },
+  plates: {
+    perSide: "Per side",
+    barOnly: "Empty bar",
+    closest: (weight: string) => `loads ${weight}`,
+    bar: (weight: string) => `Bar ${weight}`,
+    available: "Plates you have",
+  },
   keypad: {
     label: "Number pad",
     hide: "Hide number pad",

@@ -1,3 +1,4 @@
+import { loadingFor } from "../../core/plates";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry, WeightUnit } from "../../core/types";
@@ -37,13 +38,16 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 /** What to aim for in the open sets, with the reason; one tap fills them in. */
 export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
-  const { unit, suggestions, steps, repMin, repMax } = useAppSelector((state) => state.settings);
+  const { unit, suggestions, steps, repMin, repMax, bars, platesOff } = useAppSelector((state) => state.settings);
   const workouts = useAppSelector(selectWorkouts);
   const openSets = sets.filter((set) => !set.done && set.type === "normal");
   const history = sessionsOf(workouts, exercise.id);
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
+  const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
   const suggestion =
-    suggestions && openSets.length > 0 ? suggest({ exercise, history, unit, now: Date.now(), steps, range }) : null;
+    suggestions && openSets.length > 0
+      ? suggest({ exercise, history, unit, now: Date.now(), steps, range, loading })
+      : null;
   if (!suggestion) {
     return null;
   }

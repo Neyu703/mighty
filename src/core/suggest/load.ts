@@ -1,4 +1,5 @@
 import { DELOAD_FACTOR, WEIGHT_STEPS } from "../../data/progression";
+import { atLeast, atMost } from "../plates";
 import { fromKg, toKg } from "../units";
 import type { RuleContext, Suggestion } from "./types";
 
@@ -9,7 +10,9 @@ const stepOf = ({ exercise, unit, steps }: RuleContext) =>
 export function stepped(context: RuleContext, direction: 1 | -1): number {
   const { unit, load } = context;
   const step = stepOf(context);
-  return toKg(Math.max(0, fromKg(load, unit) + direction * step), unit);
+  const target = Math.max(0, fromKg(load, unit) + direction * step);
+  const { loading } = context;
+  return toKg(loading && direction > 0 ? atLeast(target, loading) : target, unit);
 }
 
 /**
@@ -25,7 +28,8 @@ export function eased(context: RuleContext): number {
     return toKg(Math.max(more, current + step), unit);
   }
   const less = Math.floor((current * DELOAD_FACTOR) / step + 1e-6) * step;
-  return toKg(Math.max(0, Math.min(less, current - step)), unit);
+  const target = Math.max(0, Math.min(less, current - step));
+  return toKg(context.loading ? atMost(target, context.loading) : target, unit);
 }
 
 /** Last time's values, unchanged. */

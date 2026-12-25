@@ -162,5 +162,25 @@ export function numberPerKey<Key extends string>(
   };
 }
 
+/** A list of things that can each be switched off; stores what is off. */
+export function exclude<Key extends string>(
+  keys: readonly Key[],
+  label: (key: Key) => Label,
+  options: RowOptions = {},
+): Field<Key[]> {
+  return {
+    initial: [],
+    parse: (stored) => (Array.isArray(stored) ? keys.filter((key) => stored.includes(key)) : undefined),
+    rows: keys.map((key) => ({
+      ...options,
+      id: key,
+      label: label(key),
+      control: { kind: "toggle" },
+      read: (value) => !value.includes(key),
+      write: (value, on) => (on ? value.filter((item) => item !== key) : [...value, key]),
+    })),
+  };
+}
+
 export const AUTO: Label = { en: "Automatic", de: "Automatisch" };
 export const DEFAULT: Label = { en: "Default", de: "Standard" };

@@ -1,4 +1,5 @@
 import type { Equipment } from "../../data/muscles";
+import type { Loading } from "../plates";
 import type { Session } from "../stats";
 import type { Exercise, SetEntry, WeightUnit } from "../types";
 
@@ -30,6 +31,8 @@ export interface SuggestInput {
   steps?: Partial<Record<Equipment, number>>;
   /** Own rep range for all exercises that set none. */
   range?: [number, number];
+  /** Bar and plates; suggestions then only ask for weights that can be loaded. */
+  loading?: Loading | null;
 }
 
 /** What one session amounts to: the hardest load and the sets done with it. */

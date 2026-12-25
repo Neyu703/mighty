@@ -1,0 +1,51 @@
+.plateHint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--fill);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--tint);
+  }
+
+  &:active {
+    background: var(--fill-strong);
+  }
+}
+
+// One side of the bar, the sleeve running through the plates
+.plateBar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 112px;
+  padding-left: 24px;
+  overflow-x: auto;
+  background: linear-gradient(var(--fill-strong), var(--fill-strong)) center / 100% 10px no-repeat;
+
+  &__plate {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    border-radius: 6px;
+    background: var(--tint);
+    color: var(--on-tint);
+    font-size: 0.75rem;
+    font-weight: 700;
+    animation: rise-in var(--dur) var(--ease);
+  }
+
+  &__title {
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+  }
+}
