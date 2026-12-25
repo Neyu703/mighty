@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { effortMark, effortValue } from "../../core/effort";
 import { loadingFor } from "../../core/plates";
+import { limitOf } from "../../core/limits";
 import { runningRecords } from "../../core/runningRecords";
 import { dropWeight } from "../../core/suggest/load";
 import { previousSets, sessionsOf } from "../../core/stats";
@@ -103,6 +104,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
     restSeconds: lastSet?.restSeconds ?? null,
   });
   const ref = { target, entryId: entry.id };
+  const limit = limitOf(exercise, settings);
   const records =
     target === "workout" && running && settings.showRecords
       ? runningRecords(running, workouts, exercise.id, exercise.measurement)
@@ -248,6 +250,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         <p className="exercise__meta">
           {inSuperset && <span className="tag">{m.editor.supersetLabel}</span>}
           {targetText && <span className="exercise__target">{m.editor.target(targetText)}</span>}
+        </p>
+      )}
+      {limit && (
+        <p className="exercise__warning">
+          {limit === "exercise" ? m.editor.offLimits : m.editor.muscleOffLimits(m.muscles[limit])}
         </p>
       )}
       <PinnedNote exerciseId={exercise.id} onEdit={() => setPinning(true)} />

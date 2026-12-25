@@ -9,6 +9,7 @@ export interface MergeData {
   templates: Template[];
   pinnedNotes: Record<string, string>;
   favouriteExercises: string[];
+  excludedExercises: string[];
   goals: Goals;
   exerciseUnits: UnitOverrides;
   cardioFields: Record<string, CardioField[]>;
@@ -39,7 +40,11 @@ function moved<Document extends { exercises: { exerciseId: string }[] }>(
   };
 }
 
-/** A pinned note of the target wins; without one it inherits the other. A favourite stays one, a goal moves like a note. */
+/** The list with one id swapped for another, without doubles; unchanged when the old one is not on it. */
+const renamed = (ids: string[], from: string, into: string): string[] =>
+  ids.includes(from) ? [...new Set(ids.map((id) => (id === from ? into : id)))] : ids;
+
+/** A pinned note of the target wins; without one it inherits the other. A favourite stays one, as does an off-limits mark, a goal moves like a note. */
 export function mergeExercises(data: MergeData, from: string, into: string): Merge {
   const workouts = data.workouts.filter((workout) => usesExercise(workout, from));
   const templates = data.templates.filter((template) => usesExercise(template, from));
@@ -59,14 +64,14 @@ export function mergeExercises(data: MergeData, from: string, into: string): Mer
   if (extras && !cardioFields[into]) {
     cardioFields[into] = extras;
   }
-  const { favouriteExercises } = data;
-  const moving = favouriteExercises.includes(from);
+  const { favouriteExercises, excludedExercises } = data;
   return {
     before: {
       workouts,
       templates,
       pinnedNotes: data.pinnedNotes,
       favouriteExercises,
+      excludedExercises,
       goals: data.goals,
       exerciseUnits: data.exerciseUnits,
       cardioFields: data.cardioFields,
@@ -78,9 +83,8 @@ export function mergeExercises(data: MergeData, from: string, into: string): Mer
       goals,
       exerciseUnits,
       cardioFields,
-      favouriteExercises: moving
-        ? [...new Set(favouriteExercises.map((id) => (id === from ? into : id)))]
-        : favouriteExercises,
+      favouriteExercises: renamed(favouriteExercises, from, into),
+      excludedExercises: renamed(excludedExercises, from, into),
     },
   };
 }
