@@ -32,11 +32,24 @@ export function eased(context: RuleContext): number {
   return toKg(context.loading ? atMost(target, context.loading) : target, unit);
 }
 
-/** Last time's values, unchanged. */
+/**
+ * Last time's load, lowered to what the bar and plates here can make. A load below the empty bar is
+ * left alone: rounding would only ever raise it.
+ */
+function loadable({ load, loading, unit }: RuleContext): number {
+  const current = fromKg(load, unit);
+  if (!loading || current < loading.bar) {
+    return load;
+  }
+  const possible = atMost(current, loading);
+  return possible === current ? load : toKg(possible, unit);
+}
+
+/** Last time's values, at the closest load that is possible. */
 export function repeated(context: RuleContext): Omit<Suggestion, "reason"> {
   const timed = context.lowestReps === 0;
   return {
-    weight: context.weighted ? context.load : null,
+    weight: context.weighted ? loadable(context) : null,
     reps: timed ? null : context.lowestReps,
     seconds: timed ? context.lowestSeconds : null,
   };

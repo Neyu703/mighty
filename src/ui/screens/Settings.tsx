@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FORMATS, lossesOf } from "../../core/formats";
 import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
 import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
+import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
@@ -23,6 +24,8 @@ export function Settings() {
   const [query, setQuery] = useState("");
   const [advanced, setAdvanced] = useState<string[]>([]);
   const [theming, setTheming] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const gymName = settings.gyms.find((gym) => gym.id === settings.gymId)?.name;
   const text = useText();
   const needle = query.trim().toLowerCase();
   const themeName =
@@ -64,6 +67,13 @@ export function Settings() {
                 <button type="button" className="row" onClick={() => setTheming(true)}>
                   <span className="row__text">{m.theme.title}</span>
                   <span className="hint">{themeName}</span>
+                  <Icon name="chevron" />
+                </button>
+              )}
+              {id === "plates" && !needle && (
+                <button type="button" className="row" onClick={() => setPicking(true)}>
+                  <span className="row__text">{m.gyms.title}</span>
+                  <span className="hint">{gymName}</span>
                   <Icon name="chevron" />
                 </button>
               )}
@@ -118,6 +128,7 @@ export function Settings() {
         {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}
       </p>
       <p className="hint">{m.settings.credit}</p>
+      {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {theming && <ThemeEditor onClose={() => setTheming(false)} />}
       {exporting && (
         <Prompt

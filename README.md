@@ -6,6 +6,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 
 - Log sets with one tap, previous values prefilled, rest timer, screen stays on
 - Unlimited templates, supersets, warm-up, drop and failure sets, RPE, notes
+- Gym profiles with their own bars, plates and weight steps
 - Around 200 built-in exercises plus your own, tracked as weight, reps, body weight, time or distance
 - A training calendar; history and personal records per exercise; a 3D figure shows what an exercise trains and, as a heat map, what you have trained
 - Body weight, body fat and circumferences with history and charts; weight is counted into the volume of body-weight exercises if you like

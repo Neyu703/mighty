@@ -221,6 +221,16 @@ export const de: Messages = {
     top: "Am häufigsten",
     times: (count: number) => `${count}×`,
   },
+  gyms: {
+    title: "Studio-Profil",
+    hint: "Stangen, Scheiben und Gewichtsschritte gehören zum gewählten Studio. Ein neues startet als Kopie.",
+    name: "Name des Studios",
+    first: "Mein Studio",
+    at: (name) => `Studio: ${name}`,
+    rename: (name) => `„${name}“ umbenennen`,
+    remove: (name) => `„${name}“ löschen`,
+    confirmRemove: "Zum Löschen nochmal tippen",
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { finishWorkout } from "../../core/workout";
+import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -23,6 +24,11 @@ export function Editor({ target }: { target: Target }) {
   const [ask, setAsk] = useState<Ask>(null);
   const [unnamed, setUnnamed] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [picking, setPicking] = useState(false);
+  // Only worth a button once there is a choice
+  const gym = useAppSelector((state) =>
+    state.settings.gyms.length > 1 ? state.settings.gyms.find((item) => item.id === state.settings.gymId) : undefined,
+  );
   const running = target === "workout";
   const keypad = useAppSelector((state) => state.ui.field !== null);
   const now = useNow(running);
@@ -117,6 +123,12 @@ export function Editor({ target }: { target: Target }) {
           <Icon name="plus" /> {m.editor.addNote}
         </button>
       )}
+      {running && gym && (
+        <button type="button" className="chip gymChip" onClick={() => setPicking(true)}>
+          {m.gyms.at(gym.name)}
+        </button>
+      )}
+      {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
       {document.exercises.map((entry, index) => (
         <ExerciseCard key={entry.id} target={target} entry={entry} index={index} />

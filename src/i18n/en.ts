@@ -213,6 +213,16 @@ export const en = {
     top: "Most trained",
     times: (count: number) => `${count}×`,
   },
+  gyms: {
+    title: "Gym profile",
+    hint: "Bars, plates and weight steps belong to the chosen gym. A new one starts as a copy.",
+    name: "Gym name",
+    first: "My gym",
+    at: (name: string) => `Gym: ${name}`,
+    rename: (name: string) => `Rename “${name}”`,
+    remove: (name: string) => `Delete “${name}”`,
+    confirmRemove: "Tap again to delete",
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",

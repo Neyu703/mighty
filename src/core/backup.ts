@@ -1,3 +1,4 @@
+import type { Gym } from "./gyms";
 import { upgradeSettings } from "./settings";
 import type { Theme } from "./theme";
 import type { AppData, BodyEntry, Exercise, Settings, Template, Workout } from "./types";
@@ -61,15 +62,16 @@ export function readBackup(text: string): Backup {
 
 /** Adds the backup to the current data; entries with the same id are replaced, nothing is removed. */
 export function mergeData(current: AppData, incoming: AppData): AppData {
-  const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry>(
+  const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry | Gym>(
     first: Item[],
     second: Item[],
   ): Item[] => [...new Map([...first, ...second].map((item) => [item.id, item])).values()];
   const restored = upgradeSettings(incoming.settings, current.settings);
-  // Own themes of both sides survive, like all other collections
+  // Own themes and gyms of both sides survive, like all other collections
   const settings: Settings = {
     ...restored,
     customThemes: merge(current.settings.customThemes, incoming.settings.customThemes ? restored.customThemes : []),
+    gyms: merge(current.settings.gyms, incoming.settings.gyms ? restored.gyms : []),
   };
   return {
     settings,

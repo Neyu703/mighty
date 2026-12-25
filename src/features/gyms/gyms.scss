@@ -1,0 +1,20 @@
+.gymForm {
+  display: flex;
+  gap: 8px;
+
+  .button {
+    flex: none;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.gymChip {
+  align-self: flex-start;
+  flex: none;
+}
