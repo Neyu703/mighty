@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { monthStart, workoutsByDay } from "../../core/calendar";
+
+import { searchWorkouts } from "../../core/search";
 import { workoutVolume } from "../../core/stats";
 import type { Workout } from "../../core/types";
 import { toTemplate } from "../../core/workout";
@@ -47,7 +49,7 @@ function useStats() {
   };
 }
 
-function WorkoutCard({ workout }: { workout: Workout }) {
+function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?: string[] }) {
   const dispatch = useAppDispatch();
   const { exercises, line } = useStats();
   return (
@@ -58,6 +60,11 @@ function WorkoutCard({ workout }: { workout: Workout }) {
     >
       <span className="card__title">{workout.name}</span>
       <span className="hint">{line(workout)}</span>
+      {notes.map((note) => (
+        <span key={note} className="card__line notes">
+          {note}
+        </span>
+      ))}
       {workout.exercises.map((entry) => (
         <span key={entry.id} className="card__line">
           {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
@@ -107,15 +114,8 @@ export function History() {
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
-  const needle = query.trim().toLowerCase();
-  const found = needle
-    ? workouts.filter((workout) =>
-        [workout.name, workout.notes, ...workout.exercises.map((entry) => exercises.get(entry.exerciseId)?.name ?? "")]
-          .join("\n")
-          .toLowerCase()
-          .includes(needle),
-      )
-    : workouts;
+  const needle = query.trim();
+  const found = searchWorkouts(workouts, query, (id) => exercises.get(id)?.name ?? "");
   let month = "";
 
   return (
@@ -157,14 +157,14 @@ export function History() {
             />
           )}
           {needle && found.length === 0 && <p className="empty">{m.history.noMatch}</p>}
-          {found.slice(0, shown).map((workout) => {
+          {found.slice(0, shown).map(({ workout, notes }) => {
             const current = format.month(workout.startedAt);
             const heading = current !== month;
             month = current;
             return (
               <div key={workout.id}>
                 {heading && <h2 className="listTitle">{current}</h2>}
-                <WorkoutCard workout={workout} />
+                <WorkoutCard workout={workout} notes={notes} />
               </div>
             );
           })}
