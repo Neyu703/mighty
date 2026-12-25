@@ -94,6 +94,15 @@ export const en = {
     by: (amount: string, date: string) => `${amount} to go until ${date}.`,
     overdue: (amount: string, date: string) => `${amount} to go, was due ${date}.`,
   },
+  recovery: {
+    title: "Muscle recovery",
+    scale: "The stronger the colour, the more tired the muscle",
+    rested: "rested",
+    tired: "tired",
+    estimate: "An estimate from your sets, their RPE and the days since. It cannot know how you slept or ate.",
+    percent: (percent: number) => `${percent} % recovered`,
+    restedList: (muscles: string) => `Rested: ${muscles}`,
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

@@ -95,6 +95,15 @@ export const de: Messages = {
     by: (amount, date) => `Noch ${amount} bis ${date}.`,
     overdue: (amount, date) => `Noch ${amount}, fällig war ${date}.`,
   },
+  recovery: {
+    title: "Muskel-Erholung",
+    scale: "Je kräftiger die Farbe, desto erschöpfter der Muskel",
+    rested: "erholt",
+    tired: "erschöpft",
+    estimate: "Eine Schätzung aus deinen Sätzen, ihrem RPE und den Tagen seitdem. Schlaf und Essen kennt sie nicht.",
+    percent: (percent) => `${percent} % erholt`,
+    restedList: (muscles) => `Erholt: ${muscles}`,
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

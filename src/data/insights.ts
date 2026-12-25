@@ -1,5 +1,6 @@
 import type { RecordKey } from "../core/stats";
 import type { Measurement, SetField } from "./measurements";
+import type { Muscle } from "./muscles";
 
 /**
  * One number per workout of an exercise, drawn as a chart. A new chart is a line here, a line in
@@ -88,3 +89,22 @@ export const STUCK_MIN_SESSIONS = 4;
 export const MUSCLE_WEEKS = [12, 26, 52] as const;
 /** Recommended working sets per muscle and week. */
 export const WEEKLY_SET_TARGET: [number, number] = [10, 20];
+
+/**
+ * The rules of the recovery estimate. A set tires its muscle and the fatigue fades evenly over the
+ * muscle's recovery time; this many fresh sets count as completely tired.
+ */
+export const RECOVERY = {
+  fullFatigueSets: 6,
+  hours: 48,
+  /** Muscles that usually take longer. */
+  slowHours: { quads: 72, hamstrings: 72, glutes: 72, lowerBack: 72, chest: 60, lats: 60 } as Partial<
+    Record<Muscle, number>
+  >,
+  /** By the logged RPE, first match wins; a set without RPE counts as one. */
+  effort: [
+    { from: 9, factor: 1.25 },
+    { from: 7.5, factor: 1 },
+    { from: 0, factor: 0.75 },
+  ],
+};

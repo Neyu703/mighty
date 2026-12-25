@@ -1,4 +1,6 @@
+import { MUSCLES } from "../data/muscles";
 import {
+  RECOVERY,
   CHART_RANGES,
   EFFORT_RPE,
   HEAT_LEVELS,
@@ -290,4 +292,47 @@ export function stuckLiftsOf(workouts: Workout[], exercises: Exercise[], now: nu
       return trend && trend.perDay <= 0 ? [{ exercise, perDay: trend.perDay, bestAt: record.startedAt }] : [];
     })
     .sort((first, second) => first.perDay - second.perDay);
+}
+
+export interface MuscleRecovery {
+  muscle: Muscle;
+  /** 0 is just trained hard, 1 is rested. */
+  recovered: number;
+}
+
+/** An estimate from the working sets, their effort and the time since; the most tired muscle first. */
+export function recoveryOf(
+  workouts: Workout[],
+  usageOf: (exerciseId: string) => MuscleUsage | undefined,
+  now: number,
+): MuscleRecovery[] {
+  const fatigue = new Map<Muscle, number>();
+  for (const workout of workouts) {
+    const hoursAgo = (now - (workout.endedAt ?? workout.startedAt)) / 3_600_000;
+    for (const entry of workout.exercises) {
+      const usage = usageOf(entry.exerciseId);
+      if (!usage) {
+        continue;
+      }
+      const load = working(entry.sets).reduce(
+        (total, set) => total + RECOVERY.effort.find((rule) => (set.rpe ?? 8) >= rule.from)!.factor,
+        0,
+      );
+      for (const [muscles, share] of [
+        [usage.primary, 1],
+        [usage.secondary, SECONDARY_SHARE],
+      ] as const) {
+        for (const muscle of muscles) {
+          const left = 1 - Math.max(0, hoursAgo) / (RECOVERY.slowHours[muscle] ?? RECOVERY.hours);
+          if (left > 0) {
+            fatigue.set(muscle, (fatigue.get(muscle) ?? 0) + load * share * left);
+          }
+        }
+      }
+    }
+  }
+  return MUSCLES.map((muscle) => ({
+    muscle,
+    recovered: 1 - Math.min(1, (fatigue.get(muscle) ?? 0) / RECOVERY.fullFatigueSets),
+  })).sort((first, second) => first.recovered - second.recovered);
 }

@@ -14,6 +14,7 @@ import { MuscleHeatMap } from "../components/MuscleHeatMap";
 
 import { Icon } from "../components/Icon";
 import { MuscleWeeks } from "./MuscleWeeks";
+import { Recovery } from "./Recovery";
 import { StuckLifts } from "./StuckLifts";
 import { WeekTargets } from "./WeekTargets";
 import { YearReview } from "./YearReview";
@@ -31,6 +32,7 @@ export function TrainingStats() {
   const [metric, setMetric] = useState<WeekMetric>("workouts");
   const [now] = useState(Date.now);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [recovery, setRecovery] = useState(false);
   const [year, setYear] = useState<number | null>(null);
   const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
   const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt, factorOf);
@@ -107,6 +109,10 @@ export function TrainingStats() {
         <p className="hint">{m.insights.muscleHint}</p>
       </section>
       <WeekTargets onPick={setMuscle} />
+      <button type="button" className="button" onClick={() => setRecovery(true)}>
+        {m.recovery.title}
+      </button>
+      {recovery && <Recovery onClose={() => setRecovery(false)} />}
       <StuckLifts />
       <h2 className="listTitle">{m.year.heading}</h2>
       <div className="list">
