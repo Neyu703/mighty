@@ -1,10 +1,13 @@
 .sets {
+  // How far the shape of a row reaches around its controls, the same on every side
+  --inset: max(var(--row-pad), 2px);
+
   display: flex;
   flex-direction: column;
 
   &__row {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
+    grid-template-columns: 44px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
     align-items: center;
     gap: 8px;
     padding: var(--row-pad) 0;
@@ -34,7 +37,7 @@
   }
 
   &--template &__row {
-    grid-template-columns: 40px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr));
+    grid-template-columns: 44px minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr));
   }
 
   &__mark,
@@ -73,7 +76,7 @@
     align-items: center;
     justify-content: center;
     width: 44px;
-    min-height: 44px;
+    min-height: max(44px, var(--field-height));
 
     small {
       font-size: 0.625rem;
@@ -110,7 +113,7 @@
     display: grid;
     place-items: center;
     width: 44px;
-    height: 44px;
+    height: max(44px, var(--field-height));
     border-radius: var(--radius-control);
     background: var(--field);
     color: var(--label-tertiary);
@@ -141,7 +144,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 
   .cell {
     display: flex;
@@ -170,7 +173,8 @@
   }
 }
 
-// A set and the pause after it; a ticked row is a green band across the screen
+// A set and the pause after it; a ticked row is a green shape that frames its controls. The set reaches
+// to the screen edges, so the frame and a swiped row have room beside the columns
 .set {
   margin: 0 -16px -2px;
   // Room for the pause line to reach past the set, or the clipping would cut its hit area
@@ -178,8 +182,10 @@
   overflow: hidden;
 
   .sets__row {
-    margin: 0 -16px;
-    padding-inline: 16px;
+    margin-inline: calc(-1 * var(--inset));
+    padding: var(--inset);
+    // Concentric with the corners of the controls inside
+    border-radius: calc(var(--radius-control) + var(--inset));
     transition: background-color var(--dur) var(--ease);
   }
 
@@ -197,6 +203,17 @@
       background: var(--field);
     }
   }
+
+  // Ticked sets with nothing between them make one shape
+  &--done:has(> .swipeRow:last-child):has(+ .set--done) .sets__row {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  &--done:has(> .swipeRow:last-child) + .set--done .sets__row {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
 }
 
 .swipeRow {
@@ -209,7 +226,9 @@
 
   &__under {
     position: absolute;
-    inset: 0 -16px 0 auto;
+    // Ends where the frame of the row ends and takes its corners
+    inset: 0 calc(-1 * var(--inset)) 0 auto;
+    border-radius: calc(var(--radius-control) + var(--inset));
     display: flex;
     align-items: center;
     justify-content: center;

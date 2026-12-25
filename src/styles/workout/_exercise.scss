@@ -5,7 +5,13 @@
   flex-shrink: 0;
   gap: 8px;
   padding-block: 4px 8px;
-  overflow: hidden;
+  // Only up and down: the frame of a ticked row and a swiped row reach past the column
+  overflow-y: clip;
+
+  // The last pause line or row is as far from the button as the rows are from each other
+  > .button--add {
+    margin-top: -4px;
+  }
 
   &--superset {
     margin-left: -16px;

@@ -57,11 +57,11 @@
 }
 
 .sets--noPrevious .sets__row {
-  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr)) 44px;
+  grid-template-columns: 44px repeat(var(--fields), minmax(0, 1fr)) 44px;
 }
 
 .sets--noPrevious.sets--template .sets__row {
-  grid-template-columns: 40px repeat(var(--fields), minmax(0, 1fr));
+  grid-template-columns: 44px repeat(var(--fields), minmax(0, 1fr));
 }
 
 .setTimer {
@@ -70,9 +70,8 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  // Up into the padding of the row, clear of the pause line below
-  position: relative;
-  margin-block: -2px 2px;
+  // The 2 px below keep the rim of the pause line off its hit area
+  margin-block: 4px 2px;
 
   &--start {
     width: 100%;

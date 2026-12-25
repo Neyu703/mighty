@@ -6,12 +6,16 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
-  // 44 px for the finger, 40 px in the list: it overlaps its neighbours instead of pushing them apart
+  // 44 px for the finger, 32 px to see: the clear rim keeps it apart from the rows above and below. The
+  // box is 40 px in the list, so the rim reaches 2 px into each neighbour instead of pushing them apart
   height: 44px;
   margin-block: -2px;
+  border-block: 6px solid transparent;
+  background-clip: padding-box;
   // Over the padding of the row that follows, which would take 2 px of it
   z-index: 1;
-  border-radius: var(--radius-control);
+  // Taller outer corners, so the visible inner ones follow the setting
+  border-radius: var(--radius-control) / calc(var(--radius-control) + 6px);
   font-size: 0.875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -32,7 +36,7 @@
   }
 
   &:active {
-    background: var(--fill);
+    background-color: var(--fill);
   }
 
   &--done {
@@ -41,7 +45,7 @@
 
   &--running {
     overflow: hidden;
-    background: var(--field);
+    background-color: var(--field);
     color: var(--label);
     animation: fade-in var(--dur) var(--ease);
 
