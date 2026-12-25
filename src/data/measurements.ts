@@ -25,7 +25,7 @@ export const MEASUREMENTS = {
 export type Measurement = keyof typeof MEASUREMENTS;
 export const MEASUREMENT_IDS = Object.keys(MEASUREMENTS) as Measurement[];
 
-export const SET_TYPES = ["normal", "warmup", "drop", "failure"] as const;
+export const SET_TYPES = ["normal", "warmup", "drop", "failure", "partial", "myo"] as const;
 export type SetType = (typeof SET_TYPES)[number];
 
 export const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10] as const;

@@ -46,6 +46,7 @@ export function lossesOf(workouts: Workout[], format: Format): Loss[] {
     exerciseNotes: entries.some((entry) => entry.notes !== ""),
     setNotes: sets.some((set) => set.notes !== ""),
     restTimes: entries.some((entry) => Boolean(entry.restSeconds)) || sets.some((set) => Boolean(set.restSeconds)),
+    setTypes: sets.some((set) => set.type === "partial" || set.type === "myo"),
   };
   return (format.writer?.cannot ?? []).filter((loss) => present[loss]);
 }

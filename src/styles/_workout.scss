@@ -156,6 +156,11 @@
     &--failure {
       color: var(--red);
     }
+
+    &--partial,
+    &--myo {
+      color: var(--label-secondary);
+    }
   }
 
   &__previous {

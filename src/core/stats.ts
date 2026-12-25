@@ -28,13 +28,16 @@ const RECORDS: Record<Measurement, RecordKey[]> = {
   distanceDuration: ["maxDistance", "longestTime"],
 };
 
+/** Warm-ups are no effort, partial reps not the full movement: neither sets a record. */
+export const countsForRecords = ({ type }: SetEntry): boolean => type !== "warmup" && type !== "partial";
+
 /** The record a goal for this way of tracking is about. */
 export const goalRecordOf = (measurement: Measurement): RecordKey => RECORDS[measurement][0]!;
 
 /** When a working set first got to a value, or null. */
 export function firstReached(sessions: Session[], key: RecordKey, value: number): number | null {
   const times = sessions
-    .filter((session) => session.sets.some((set) => set.type !== "warmup" && RECORD_VALUES[key](set) >= value))
+    .filter((session) => session.sets.some((set) => countsForRecords(set) && RECORD_VALUES[key](set) >= value))
     .map((session) => session.startedAt);
   return times.length > 0 ? Math.min(...times) : null;
 }
@@ -75,7 +78,7 @@ export function recordsOf(sessions: Session[], measurement: Measurement): Person
     let best: PersonalRecord | null = null;
     for (const session of oldestFirst) {
       for (const set of session.sets) {
-        const value = set.type === "warmup" ? 0 : RECORD_VALUES[key](set);
+        const value = countsForRecords(set) ? RECORD_VALUES[key](set) : 0;
         if (value > (best?.value ?? 0)) {
           best = { key, value, startedAt: session.startedAt };
         }
@@ -96,7 +99,7 @@ export function brokenRecords(
   earlier: SetEntry[],
   measurement: Measurement,
 ): RecordKey[] {
-  if (set.type === "warmup") {
+  if (!countsForRecords(set)) {
     return [];
   }
   const running: Session = { workoutId: "", workoutName: "", startedAt: Number.MAX_SAFE_INTEGER, sets: earlier };

@@ -15,7 +15,15 @@ import {
 } from "../data/insights";
 import type { Muscle, MuscleUsage } from "../data/muscles";
 import { trendOf, type TrendMethod } from "./trend";
-import { estimate1RM, recordsOf, sessionsOf, workoutVolume, type PersonalRecord, type Session } from "./stats";
+import {
+  countsForRecords,
+  estimate1RM,
+  recordsOf,
+  sessionsOf,
+  workoutVolume,
+  type PersonalRecord,
+  type Session,
+} from "./stats";
 import type { Measurement } from "../data/measurements";
 import type { Exercise, SetEntry, Workout, WorkoutExercise } from "./types";
 
@@ -67,9 +75,9 @@ export function seriesOf(
   const { value, combine } = METRICS[metric];
   return sessions
     .flatMap((session) => {
-      const values = working(session.sets).flatMap(
-        (set) => setValue(set, value, movedOf(set, session.startedAt)) ?? [],
-      );
+      const values = session.sets
+        .filter(countsForRecords)
+        .flatMap((set) => setValue(set, value, movedOf(set, session.startedAt)) ?? []);
       if (values.length === 0) {
         return [];
       }
@@ -106,7 +114,7 @@ export function fitTrend(points: Point[], method: TrendMethod): FittedTrend | nu
 export function repRecordsOf(sessions: Session[]): RepRecord[] {
   const best = new Map<number, RepRecord>();
   for (const session of [...sessions].sort((first, second) => first.startedAt - second.startedAt)) {
-    for (const { reps, weight } of working(session.sets)) {
+    for (const { reps, weight } of session.sets.filter(countsForRecords)) {
       if (reps && weight && reps <= REP_RECORD_LIMIT && weight > (best.get(reps)?.weight ?? 0)) {
         best.set(reps, { reps, weight, startedAt: session.startedAt });
       }

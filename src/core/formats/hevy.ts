@@ -5,7 +5,15 @@ import type { Format, RawSet } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TYPES: Record<string, SetType> = { normal: "normal", warmup: "warmup", dropset: "drop", failure: "failure" };
-const NAMES: Record<SetType, string> = { normal: "normal", warmup: "warmup", drop: "dropset", failure: "failure" };
+const NAMES: Record<SetType, string> = {
+  normal: "normal",
+  warmup: "warmup",
+  drop: "dropset",
+  failure: "failure",
+  // Hevy has no name for these, so they travel as ordinary sets
+  partial: "normal",
+  myo: "normal",
+};
 
 /** Parses Hevy's "22 Dec 2025, 08:00"; NaN when unreadable. */
 export function parseHevyDate(text: string): number {
@@ -50,7 +58,7 @@ export const hevy: Format = {
     return { unit: pounds ? "lb" : "kg", sets };
   },
   writer: {
-    cannot: ["sides", "setNotes", "restTimes"],
+    cannot: ["setTypes", "sides", "setNotes", "restTimes"],
     write(workouts, nameOf) {
       const header = [
         "title",
