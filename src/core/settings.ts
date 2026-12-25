@@ -6,11 +6,12 @@
 import { appearance } from "../settings/appearance";
 import type { Field, Section } from "../settings/define";
 import { general } from "../settings/general";
+import { startup } from "../settings/startup";
 import { suggestions } from "../settings/suggestions";
 import { training } from "../settings/training";
 import { PRESETS, SYSTEM_THEME } from "./theme";
 
-const REGISTERED = [training, suggestions, appearance, general] as const;
+const REGISTERED = [training, suggestions, appearance, general, startup] as const;
 
 type ValuesOf<Entry> =
   Entry extends Section<infer Fields>

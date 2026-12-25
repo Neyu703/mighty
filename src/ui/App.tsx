@@ -2,6 +2,7 @@ import { formatClock } from "../core/units";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
 import { useUpdate } from "../platform/serviceWorker";
+import { useSplashPreference } from "../splash/preference";
 import { useAppDispatch, useAppSelector } from "../store";
 import { uiSlice, type UiState } from "../store/slices";
 import { Icon } from "./components/Icon";
@@ -56,6 +57,7 @@ export function App() {
   const keepAwake = useAppSelector((state) => state.settings.keepAwake);
   useWakeLock(running && keepAwake);
   useLook();
+  useSplashPreference(running);
 
   return (
     <>

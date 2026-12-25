@@ -1,0 +1,144 @@
+// Compiled at build time and inlined, so it runs before any app file has loaded
+@use "../styles/tokens";
+
+// The colours of the app icon
+$plate-outer: #ff453a;
+$plate-inner: #ffb340;
+
+$slide: cubic-bezier(0.5, 0, 0.2, 1);
+
+html {
+  background: var(--bg);
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  // Below the start failure screen
+  z-index: 98;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &--leaving {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--splash-leave) var(--ease);
+
+    .splash__mark {
+      transform: scale(1.35);
+      transition: transform var(--splash-leave) var(--ease);
+    }
+  }
+
+  &__mark {
+    width: min(64vw, 56vh, 320px);
+    text-align: center;
+  }
+
+  &__lift {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    animation: splash-lift 460ms 640ms both;
+  }
+
+  &__bar {
+    fill: var(--label);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: splash-bar 260ms var(--ease) both;
+  }
+
+  &__plate {
+    transform-box: fill-box;
+    transform-origin: center;
+    // Slide on, then squash as the plate hits its stop
+    animation:
+      splash-slide 300ms $slide both,
+      splash-clank 180ms ease-out both;
+
+    &--left {
+      --from: -150px;
+    }
+
+    &--right {
+      --from: 150px;
+    }
+
+    &--inner {
+      fill: $plate-inner;
+      animation-delay: 120ms, 420ms;
+    }
+
+    &--outer {
+      fill: $plate-outer;
+      animation-delay: 320ms, 620ms;
+    }
+  }
+
+  &__name {
+    margin: 12px 0 0;
+    color: var(--label);
+    font:
+      800 2rem/1.2 ui-rounded,
+      system-ui,
+      sans-serif;
+    letter-spacing: 0.02em;
+    animation: splash-name 380ms 560ms var(--ease) both;
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+}
+
+@keyframes splash-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-clank {
+  40% {
+    scale: 0.82 1.1;
+  }
+}
+
+// Dip under the weight, then press it up
+@keyframes splash-lift {
+  30% {
+    transform: translateY(7%);
+    animation-timing-function: var(--ease-spring);
+  }
+
+  75%,
+  100% {
+    transform: translateY(-6%);
+  }
+}
+
+@keyframes splash-name {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .splash--leaving .splash__mark {
+    animation: none;
+    transform: none;
+  }
+}
