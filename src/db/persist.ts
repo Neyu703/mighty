@@ -1,4 +1,4 @@
-import { dataLoaded, editorSlice, restorePointsSlice } from "../store/slices";
+import { dataLoaded, editorSlice, photosSlice, restorePointsSlice } from "../store/slices";
 import { upgradeSettings } from "../core/settings";
 import type { AppStore, RootState } from "../store";
 import type { Change, Collection, Database } from "./database";
@@ -8,6 +8,7 @@ const SLICE_STORES = {
   templates: "templates",
   exercises: "exercises",
   body: "body",
+  photos: "photos",
 } as const satisfies Record<string, Collection>;
 
 /** The database writes needed to get from one state to the next, by object identity. */
@@ -56,6 +57,7 @@ export async function connectDatabase(
   for (const action of dataLoaded({ ...data, settings: upgradeSettings(data.settings) })) {
     store.dispatch(action);
   }
+  store.dispatch(photosSlice.actions.replaced(data.photos ?? []));
   if (data.editor) {
     store.dispatch(editorSlice.actions.editorRestored(data.editor));
   }

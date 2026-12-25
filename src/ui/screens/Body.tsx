@@ -13,6 +13,7 @@ import { TrendChart } from "../charts/TrendChart";
 import { Icon } from "../components/Icon";
 import { NumberField } from "../components/NumberDialog";
 import { Prompt } from "../components/Prompt";
+import { Photos } from "../../features/photos/Photos";
 import { Calculators } from "./health/Calculators";
 
 const PAGE = 20;
@@ -40,6 +41,7 @@ export function Body() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [now] = useState(Date.now);
   const [calculating, setCalculating] = useState(false);
+  const [viewingPhotos, setViewingPhotos] = useState(false);
   const entries = entriesOf(Object.values(all), kind);
   const latest = entries.at(-1);
   const shownUnit = bodyUnit(kind, unit);
@@ -130,11 +132,16 @@ export function Body() {
         </>
       )}
       <div className="list">
+        <button type="button" className="row" onClick={() => setViewingPhotos(true)}>
+          <span className="row__text">{m.photos.title}</span>
+          <Icon name="chevron" />
+        </button>
         <button type="button" className="row" onClick={() => setCalculating(true)}>
           <span className="row__text">{m.health.title}</span>
           <Icon name="chevron" />
         </button>
       </div>
+      {viewingPhotos && <Photos onClose={() => setViewingPhotos(false)} />}
       {calculating && <Calculators onClose={() => setCalculating(false)} />}
       {draft && (
         <EntryForm
