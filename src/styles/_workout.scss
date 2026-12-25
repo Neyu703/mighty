@@ -616,3 +616,9 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+// Has to win over the faded look of a ticked row
+.sets .set .sets__mark--record {
+  background: var(--orange);
+  color: var(--surface);
+}

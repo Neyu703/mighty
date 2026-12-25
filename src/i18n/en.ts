@@ -83,6 +83,8 @@ export const en = {
     sides: { left: "Left", right: "Right", none: "Both" },
     sideMarks: { left: "L", right: "R" },
     removeSet: "Delete set",
+    newRecord: (names: string) => `New record: ${names}`,
+    recordMark: "PR",
     setRemoved: "Set deleted",
     removed: "Exercise removed",
     replaced: "Exercise replaced",

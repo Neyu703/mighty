@@ -75,6 +75,27 @@ export function recordsOf(sessions: Session[], measurement: Measurement): Person
 }
 
 /**
+ * The records a ticked set breaks, by the rules of the records tab. An exercise without finished
+ * sessions has no record to break.
+ * @param earlier ticked sets of the same exercise that come before it in the running workout
+ */
+export function brokenRecords(
+  set: SetEntry,
+  history: Session[],
+  earlier: SetEntry[],
+  measurement: Measurement,
+): RecordKey[] {
+  if (set.type === "warmup") {
+    return [];
+  }
+  const running: Session = { workoutId: "", workoutName: "", startedAt: Number.MAX_SAFE_INTEGER, sets: earlier };
+  const reached = new Set(recordsOf(history, measurement).map((record) => record.key));
+  return recordsOf([...history, running], measurement)
+    .filter((record) => reached.has(record.key) && RECORD_VALUES[record.key](set) > record.value)
+    .map((record) => record.key);
+}
+
+/**
  * Total weight × reps of the ticked working sets. With a body weight, exercises that move the body
  * count it too.
  */

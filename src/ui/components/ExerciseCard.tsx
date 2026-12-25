@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
+import { runningRecords } from "../../core/runningRecords";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
@@ -35,6 +36,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
   const workouts = useAppSelector(selectWorkouts);
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
+  const running = useAppSelector((state) => state.editor.workout);
   const [menu, setMenu] = useState(false);
   const [noting, setNoting] = useState(false);
   const [pinning, setPinning] = useState(false);
@@ -52,6 +54,10 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
   const previous = previousSets(lastSession, entry.sets);
   const rest = restFor(settings, entry.restSeconds, "normal");
   const ref = { target, entryId: entry.id };
+  const records =
+    target === "workout" && running && settings.showRecords
+      ? runningRecords(running, workouts, exercise.id, exercise.measurement)
+      : undefined;
   const inSuperset = entry.supersetId !== null;
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
   const openSet = entry.sets.find((set) => set.id === setMenuId);
@@ -174,6 +180,7 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
           if (set.type !== "warmup") {
             working++;
           }
+          const record = records?.has(set.id) ?? false;
           const mark = set.type === "normal" ? String(working) : m.editor.typeMarks[set.type];
           return (
             <div key={set.id} className={`set${set.done ? " set--done" : ""}${leaving === set.id ? " leaving" : ""}`}>
@@ -183,11 +190,12 @@ export function ExerciseCard({ target, entry, index }: ExerciseCardProps) {
               >
                 <button
                   type="button"
-                  className={`sets__mark sets__mark--${set.type}`}
-                  aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}`}
+                  className={`sets__mark sets__mark--${set.type}${record ? " sets__mark--record" : ""}`}
+                  aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}${record ? `, ${m.editor.recordMark}` : ""}`}
                   onClick={() => setSetMenuId(set.id)}
                 >
                   {mark}
+                  {record && <small>{m.editor.recordMark}</small>}
                   {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
                   {set.rpe !== null && <small>@{set.rpe}</small>}
                 </button>

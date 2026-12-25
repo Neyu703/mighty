@@ -84,6 +84,8 @@ export const de: Messages = {
     side: "Seite",
     sides: { left: "Links", right: "Rechts", none: "Beide" },
     sideMarks: { left: "L", right: "R" },
+    newRecord: (names) => `Neuer Rekord: ${names}`,
+    recordMark: "PR",
     removeSet: "Satz löschen",
     setRemoved: "Satz gelöscht",
     removed: "Übung entfernt",

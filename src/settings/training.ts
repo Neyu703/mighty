@@ -14,6 +14,7 @@ export const training = defineSection(
     restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
+    showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
     keepAwake: toggle({ en: "Keep screen on", de: "Bildschirm anlassen" }, true),
     countBodyWeight: toggle({ en: "Count body weight into volume", de: "Körpergewicht zum Volumen zählen" }, false),
     showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),

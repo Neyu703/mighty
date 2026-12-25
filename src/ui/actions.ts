@@ -1,3 +1,4 @@
+import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
 import { MEASUREMENTS, type SetField, type SetType } from "../data/measurements";
 import type { Settings } from "../core/settings";
@@ -7,7 +8,7 @@ import { isLoggable, restsAfter } from "../core/workout";
 import { unlockSound } from "../platform/sound";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectWorkouts } from "../store/selectors";
-import { editorSlice, type Target } from "../store/slices";
+import { editorSlice, uiSlice, type Target } from "../store/slices";
 
 /** An exercise's own rest wins over the rest of the set type, which wins over the default. */
 export const restFor = (settings: Settings, own: number | null, type: SetType): number =>
@@ -71,6 +72,13 @@ export const toggleSet =
     }
     change({ ...values, done: true });
     unlockSound();
+    const running = getState().editor.workout;
+    if (target === "workout" && state.settings.showRecords && running) {
+      const records = runningRecords(running, selectWorkouts(state), exercise.id, exercise.measurement).get(setId);
+      if (records) {
+        dispatch(uiSlice.actions.uiChanged({ toast: { kind: "record", records } }));
+      }
+    }
     if (state.settings.autoRest && restsAfter(entries, index)) {
       const seconds = restFor(state.settings, entry.restSeconds, set.type);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));

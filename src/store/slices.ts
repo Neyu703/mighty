@@ -1,3 +1,4 @@
+import type { RecordKey } from "../core/stats";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type {
   AppData,
@@ -246,7 +247,8 @@ export interface ActiveField {
 export type Toast =
   | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
   | { kind: "entryChanged"; target: Target; entry: WorkoutExercise; index: number; change: "removed" | "replaced" }
-  | { kind: "message"; text: string };
+  | { kind: "message"; text: string }
+  | { kind: "record"; records: RecordKey[] };
 
 const INITIAL_UI: UiState = {
   tab: "workout",

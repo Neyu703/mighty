@@ -23,13 +23,15 @@ export function Toast() {
   return (
     <div className="toast" role="status">
       <span>
-        {toast.kind === "message"
-          ? toast.text
-          : toast.kind === "setRemoved"
-            ? m.editor.setRemoved
-            : m.editor[toast.change]}
+        {toast.kind === "record"
+          ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
+          : toast.kind === "message"
+            ? toast.text
+            : toast.kind === "setRemoved"
+              ? m.editor.setRemoved
+              : m.editor[toast.change]}
       </span>
-      {toast.kind !== "message" && (
+      {(toast.kind === "setRemoved" || toast.kind === "entryChanged") && (
         <button
           type="button"
           className="toast__action"
