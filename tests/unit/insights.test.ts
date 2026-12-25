@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { nearestIndex, niceScale } from "../../src/core/chartScale";
-import { fitTrend, heatOf, muscleSetsOf, repRecordsOf, seriesOf, weeksOf, withinRange } from "../../src/core/insights";
+import {
+  bestLiftsOf,
+  fitTrend,
+  heatOf,
+  muscleSetsOf,
+  repRecordsOf,
+  seriesOf,
+  weeksOf,
+  withinRange,
+} from "../../src/core/insights";
 import { sessionsOf } from "../../src/core/stats";
 import { bench, entry, set, workout } from "./data";
 
@@ -137,5 +146,20 @@ describe("fitted trend", () => {
     expect(trend.values[0]).toBeCloseTo(7.6);
     expect(trend.values.at(-1)).toBe(0);
     expect(fitTrend(points.slice(0, 1), "theil-sen")).toBeNull();
+  });
+});
+
+describe("best lifts", () => {
+  it("lists one telling record per trained exercise", () => {
+    const run = { ...bench, id: "run", measurement: "distanceDuration" as const };
+    const idle = { ...bench, id: "idle" };
+    const data = [...history, workout("run", NOW, [entry("run", [set({ distance: 3000 })])])];
+    const lifts = bestLiftsOf(data, [bench, run, idle]);
+    expect(lifts.map((lift) => [lift.exercise.id, lift.record.key])).toEqual([
+      ["bench", "best1RM"],
+      ["run", "maxDistance"],
+    ]);
+    const empty = workout("empty", NOW, [entry("bench", [set()])]);
+    expect(bestLiftsOf([empty], [bench])).toEqual([]);
   });
 });

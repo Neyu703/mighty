@@ -149,7 +149,7 @@ export const en = {
   },
   insights: {
     tabs: { history: "History", charts: "Charts", records: "Records", about: "Muscles" },
-    views: { log: "Workouts", calendar: "Calendar", stats: "Progress", body: "Body" },
+    views: { log: "Workouts", calendar: "Calendar", stats: "Progress", body: "Body", records: "Records" },
     view: "View",
     chart: "Chart",
     range: "Time span",

@@ -14,6 +14,7 @@ import { Prompt } from "../components/Prompt";
 import { Sheet } from "../components/Sheet";
 import { setSummary } from "../setValues";
 import { startWorkout } from "../startWorkout";
+import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
 
@@ -104,7 +105,7 @@ export function History() {
   const { exercises } = useStats();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const [view, setView] = useState<"log" | "calendar" | "stats" | "body">("log");
+  const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
   const needle = query.trim().toLowerCase();
   const found = needle
     ? workouts.filter((workout) =>
@@ -126,6 +127,7 @@ export function History() {
           ["log", m.insights.views.log],
           ["calendar", m.insights.views.calendar],
           ["stats", m.insights.views.stats],
+          ["records", m.insights.views.records],
           ["body", m.insights.views.body],
         ]}
         value={view}
@@ -137,6 +139,8 @@ export function History() {
         <TrainingStats />
       ) : view === "calendar" && workouts.length > 0 ? (
         <CalendarView workouts={workouts} />
+      ) : view === "records" && workouts.length > 0 ? (
+        <BestLifts />
       ) : (
         <>
           {workouts.length === 0 ? (

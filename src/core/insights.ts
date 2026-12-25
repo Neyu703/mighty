@@ -10,9 +10,9 @@ import {
 } from "../data/insights";
 import type { Muscle, MuscleUsage } from "../data/muscles";
 import { trendOf, type TrendMethod } from "./trend";
-import { estimate1RM, workoutVolume, type Session } from "./stats";
+import { estimate1RM, recordsOf, sessionsOf, workoutVolume, type PersonalRecord, type Session } from "./stats";
 import type { Measurement } from "../data/measurements";
-import type { SetEntry, Workout } from "./types";
+import type { Exercise, SetEntry, Workout } from "./types";
 
 const DAY_MS = 86_400_000;
 
@@ -179,4 +179,21 @@ export function heatOf(muscles: MuscleSets[]): Partial<Record<Muscle, HeatLevel>
       .filter(({ sets }) => sets > 0)
       .map(({ muscle, sets }) => [muscle, HEAT_LEVELS[Math.ceil((sets / max) * HEAT_LEVELS.length) - 1]]),
   );
+}
+
+export interface ExerciseBest {
+  exercise: Exercise;
+  record: PersonalRecord;
+}
+
+/** The record that says most about each trained exercise: the estimated 1RM where there is one. */
+export function bestLiftsOf(workouts: Workout[], exercises: Exercise[]): ExerciseBest[] {
+  const trained = new Set(workouts.flatMap((workout) => workout.exercises.map((entry) => entry.exerciseId)));
+  return exercises
+    .filter((exercise) => trained.has(exercise.id))
+    .flatMap((exercise) => {
+      const records = recordsOf(sessionsOf(workouts, exercise.id), exercise.measurement);
+      const record = records.find((item) => item.key === "best1RM") ?? records[0];
+      return record ? [{ exercise, record }] : [];
+    });
 }

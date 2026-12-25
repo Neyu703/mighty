@@ -1,18 +1,10 @@
 import { repRecordsOf, seriesOf } from "../../core/insights";
-import { recordsOf, type RecordKey, type Session } from "../../core/stats";
-import { METRICS, REP_RECORDS } from "../../data/insights";
+import { recordsOf, type Session } from "../../core/stats";
+import { REP_RECORDS } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
+import { RECORD_UNITS } from "../recordUnits";
 import { useValueText } from "../useValueText";
-
-const RECORD_UNITS: Record<RecordKey, (typeof METRICS)[keyof typeof METRICS]["unit"]> = {
-  maxWeight: "weight",
-  best1RM: "weight",
-  bestSetVolume: "weight",
-  maxReps: "count",
-  maxDistance: "distance",
-  longestTime: "clock",
-};
 
 export function ExerciseRecords({ sessions, measurement }: { sessions: Session[]; measurement: Measurement }) {
   const m = useMessages();

@@ -216,6 +216,8 @@ export interface UiState {
   /** Entry whose exercise the picker replaces; null adds new ones. */
   replacing: string | null;
   exerciseId: string | null;
+  /** Tab the exercise screen opens on; null picks one. */
+  exerciseTab: "records" | null;
   historyId: string | null;
   /** Exercise form: an id to edit, or a proposed name for a new one. */
   form: { id: string | null; name: string } | null;
@@ -242,6 +244,7 @@ const INITIAL_UI: UiState = {
   picker: null,
   replacing: null,
   exerciseId: null,
+  exerciseTab: null,
   historyId: null,
   form: null,
   toast: null,

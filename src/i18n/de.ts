@@ -157,7 +157,7 @@ export const de: Messages = {
   },
   insights: {
     tabs: { history: "Verlauf", charts: "Charts", records: "Rekorde", about: "Muskeln" },
-    views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt", body: "Körper" },
+    views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt", body: "Körper", records: "Rekorde" },
     view: "Ansicht",
     chart: "Diagramm",
     range: "Zeitraum",

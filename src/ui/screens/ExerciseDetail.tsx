@@ -22,7 +22,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   const unit = useAppSelector((state) => state.settings.unit);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(exerciseId));
   const workouts = useAppSelector(selectWorkouts);
-  const [picked, setPicked] = useState<Tab | null>(null);
+  const [picked, setPicked] = useState<Tab | null>(useAppSelector((state) => state.ui.exerciseTab));
   const [shown, setShown] = useState(PAGE);
   if (!exercise) {
     return null;
@@ -34,7 +34,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   return (
     <Sheet
       title={exercise.name}
-      onClose={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: null }))}
+      onClose={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: null, exerciseTab: null }))}
       action={
         <button
           type="button"
