@@ -135,6 +135,7 @@ export const en = {
     removeFolder: "Remove folder, keep templates",
   },
   editor: {
+    howTo: "How to do it",
     name: "Workout name",
     templateName: "Template name",
     templateTitle: "Template",
@@ -289,7 +290,7 @@ export const en = {
     custom: "Own",
   },
   insights: {
-    tabs: { history: "History", charts: "Charts", records: "Records", about: "Muscles" },
+    tabs: { history: "History", charts: "Charts", records: "Records", about: "Guide" },
     views: { log: "Workouts", calendar: "Calendar", stats: "Progress", body: "Body", records: "Records" },
     view: "View",
     chart: "Chart",

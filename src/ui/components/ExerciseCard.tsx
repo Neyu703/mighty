@@ -20,6 +20,7 @@ import { Prompt } from "./Prompt";
 import { RestLine } from "./RestLine";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { SetTimer } from "./SetTimer";
+import { InstructionsButton } from "../../features/instructions/InstructionsButton";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 
 const LEAVE_MS = 180;
@@ -149,6 +150,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         >
           {exercise.name}
         </button>
+        <InstructionsButton exerciseId={exercise.id} name={exercise.name} />
         <button
           type="button"
           className="exercise__more"

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { sessionsOf } from "../../core/stats";
+import { Instructions } from "../../features/instructions/Instructions";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -63,6 +64,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
       {tab === "about" && (
         <>
           {exercise.image && <img className="exercise__image" src={exercise.image} alt="" />}
+          <Instructions exerciseId={exercise.id} />
           {exercise.primary.length + exercise.secondary.length > 0 ? (
             <section className="card">
               <MuscleModel usage={exercise} />

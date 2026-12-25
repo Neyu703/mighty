@@ -1,4 +1,5 @@
 const PATHS = {
+  info: "M12 11v6M12 7.5h.01M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18",
   workout: "M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11",
   history: "M4 12a8 8 0 1 0 2.3-5.6M4 4v3h3M12 8v4.5l3 1.8",
   exercises: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",

@@ -88,7 +88,7 @@ await step();
 check(await button("Do it again").isVisible(), "finished workout shown");
 await page.getByRole("button", { name: "Bench Press (Barbell)" }).last().click();
 await shot("06-exercise-history");
-await page.getByRole("radio", { name: "Muscles" }).click();
+await page.getByRole("radio", { name: "Guide" }).click();
 await page.waitForTimeout(2500);
 check((await page.locator(".model__stage canvas").count()) === 1, "muscle model renders offline");
 await shot("06-exercise");

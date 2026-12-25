@@ -1,0 +1,29 @@
+.howTo {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  line-height: 1.5;
+
+  li::marker {
+    font-weight: 700;
+    color: var(--tint);
+  }
+
+  &__button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border-radius: var(--radius-control);
+    color: var(--label-secondary);
+    transition: transform var(--dur-fast) var(--ease);
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+}

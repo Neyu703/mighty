@@ -136,6 +136,7 @@ export const de: Messages = {
     removeFolder: "Ordner auflösen, Vorlagen behalten",
   },
   editor: {
+    howTo: "So geht’s",
     name: "Name des Trainings",
     templateName: "Name der Vorlage",
     templateTitle: "Vorlage",
@@ -290,7 +291,7 @@ export const de: Messages = {
     custom: "Eigene",
   },
   insights: {
-    tabs: { history: "Verlauf", charts: "Charts", records: "Rekorde", about: "Muskeln" },
+    tabs: { history: "Verlauf", charts: "Charts", records: "Rekorde", about: "Anleitung" },
     views: { log: "Trainings", calendar: "Kalender", stats: "Fortschritt", body: "Körper", records: "Rekorde" },
     view: "Ansicht",
     chart: "Diagramm",
