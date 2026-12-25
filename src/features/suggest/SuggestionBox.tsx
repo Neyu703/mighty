@@ -3,7 +3,8 @@ import { mondayOf } from "../../core/insights";
 import { loadingFor } from "../../core/plates";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
-import type { Exercise, SetEntry, WeightUnit } from "../../core/types";
+import { repTarget } from "../../core/targets";
+import type { EntryTargets, Exercise, SetEntry, WeightUnit } from "../../core/types";
 import { formatClock, fromKg, inUnit } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
@@ -14,6 +15,7 @@ import { type Settings } from "../../core/settings";
 interface SuggestionBoxProps {
   exercise: Exercise;
   sets: SetEntry[];
+  targets: EntryTargets;
   onApply: (set: SetEntry, values: Partial<SetEntry>) => void;
 }
 
@@ -41,7 +43,7 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 }
 
 /** What to aim for in the open sets, with the reason; one tap fills them in. */
-export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
+export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
   const {
     unit: appUnit,
@@ -72,7 +74,18 @@ export function SuggestionBox({ exercise, sets, onApply }: SuggestionBoxProps) {
   const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
   const suggestion =
     suggestions && openSets.length > 0
-      ? suggest({ exercise, history: normal, unit, now, steps, range, loading, deload })
+      ? suggest({
+          exercise,
+          history: normal,
+          unit,
+          now,
+          steps,
+          range,
+          loading,
+          deload,
+          targetRange: repTarget(targets) ?? undefined,
+          targetRpe: targets.targetRpe ?? undefined,
+        })
       : null;
   if (!suggestion) {
     return null;

@@ -8,6 +8,7 @@ import { runningRecords } from "../../core/runningRecords";
 import { secondsOfPairs } from "../../core/sides";
 import { dropWeight } from "../../core/suggest/load";
 import { previousSets, sessionsOf } from "../../core/stats";
+import { rangeText, repTarget } from "../../core/targets";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock, inUnit } from "../../core/units";
 import { useMessages } from "../../i18n";
@@ -33,6 +34,7 @@ import { IntervalTimer } from "../../features/interval/IntervalTimer";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { SetTimer } from "./SetTimer";
 import { SwipeRow } from "../../shared/ui/SwipeRow";
+import { TargetFields } from "../../features/targets/TargetFields";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
@@ -105,6 +107,13 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       ? runningRecords(running, workouts, exercise.id, exercise.measurement)
       : undefined;
   const inSuperset = entry.supersetId !== null;
+  const reps = fields.includes("reps") ? repTarget(entry) : null;
+  const targetText = [
+    reps && `${rangeText(reps)} ${m.fields.reps}`,
+    entry.targetRpe && effortMark(entry.targetRpe, settings.effortScale),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const linkedBelow = inSuperset && entries[index + 1]?.supersetId === entry.supersetId;
   const openSet = entry.sets.find((set) => set.id === setMenuId);
   let working = 0;
@@ -126,7 +135,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const cell = (set: SetEntry, position: number, last: SetEntry | null | undefined, field: SetField) => {
     const editing = active?.setId === set.id && active.field === field;
     const value = fieldText(set, field, unit);
-    const shown = value || (last ? fieldText(last, field, unit) : "");
+    // A target stands in for an empty rep cell, before what was done last time
+    const shown = value || (field === "reps" && reps ? rangeText(reps) : last ? fieldText(last, field, unit) : "");
     const extra = extras.includes(field);
     return (
       <button
@@ -231,9 +241,10 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           <Icon name="more" />
         </button>
       </header>
-      {inSuperset && (
+      {(inSuperset || targetText) && (
         <p className="exercise__meta">
-          <span className="tag">{m.editor.supersetLabel}</span>
+          {inSuperset && <span className="tag">{m.editor.supersetLabel}</span>}
+          {targetText && <span className="exercise__target">{m.editor.target(targetText)}</span>}
         </p>
       )}
       <PinnedNote exerciseId={exercise.id} onEdit={() => setPinning(true)} />
@@ -249,7 +260,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           }
         />
       )}
-      {target === "workout" && <SuggestionBox exercise={exercise} sets={entry.sets} onApply={change} />}
+      {target === "workout" && <SuggestionBox exercise={exercise} sets={entry.sets} targets={entry} onApply={change} />}
       <div
         className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}${settings.showPrevious ? "" : " sets--noPrevious"}`}
       >
@@ -414,6 +425,13 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
             clearLabel={m.editor.restDefault}
             onChange={(restSeconds) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { restSeconds } }))}
           />
+          {target === "template" && (
+            <TargetFields
+              targets={entry}
+              reps={fields.includes("reps")}
+              onChange={(changes) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes }))}
+            />
+          )}
           {(linkedBelow || index < entries.length - 1) && (
             <button
               type="button"
