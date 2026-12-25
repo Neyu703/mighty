@@ -22,6 +22,8 @@ export interface RawSet {
   seconds: number;
   rpe: number | null;
   notes: string;
+  /** Rest after this set in seconds, when the file records it. */
+  rest?: number;
 }
 
 export interface ParsedFile {
@@ -31,9 +33,9 @@ export interface ParsedFile {
 }
 
 /** Something a format cannot express. */
-export type Loss = "supersets" | "sides" | "exerciseNotes" | "setNotes";
+export type Loss = "supersets" | "sides" | "exerciseNotes" | "setNotes" | "restTimes";
 
-export type FormatId = "strong" | "hevy" | "fitnotes";
+export type FormatId = "strong" | "hevy" | "fitnotes" | "fitbod";
 
 export interface Format {
   id: FormatId;

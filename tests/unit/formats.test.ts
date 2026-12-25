@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FORMATS, lossesOf, readTrackerCsv, writeTrackerCsv } from "../../src/core/formats";
+import { parseFitbodDate } from "../../src/core/formats/fitbod";
 import { parseHevyDate } from "../../src/core/formats/hevy";
 import { parseDuration } from "../../src/core/formats/strong";
 import type { Format } from "../../src/core/formats/types";
@@ -64,6 +65,27 @@ describe("reading", () => {
     expect(readTrackerCsv(`${old}\n2025-01-01,Squat,Legs,100,5,1,,`).unit).toBe("kg");
     expect(readTrackerCsv(`${old.replace(" (kgs)", "")}\n2025-01-01,Squat,Legs,100,5,,,`).unit).toBeNull();
     expect(FORMATS.fitnotes.read([]).sets).toEqual([]);
+  });
+
+  it("ignores a rest timer without a set before it", () => {
+    const file = readTrackerCsv("Date,Exercise Name,Set Order,Seconds\nd,Row,Rest Timer,90\nd,Row,1,0");
+    expect(file.sets.map((s) => s.rest)).toEqual([undefined]);
+  });
+
+  it("reads Fitbod with warm-ups", () => {
+    const header = "Date,Exercise,Reps,Weight(kg),Duration(s),Distance(m),Incline,Resistance,isWarmup,Note,multiplier";
+    const file = readTrackerCsv(
+      `${header}\n2025-01-31 18:04:05 +0000,Deadlift,5,100,0,0,0,0,true,go,1\n2025-01-31 18:04:05 +0000,Deadlift,5,140,0,0,0,0,false,,1`,
+    );
+    expect([file.format.id, file.unit]).toEqual(["fitbod", "kg"]);
+    expect(file.sets.map((s) => [s.type, s.weight, s.notes])).toEqual([
+      ["warmup", 100, "go"],
+      ["normal", 140, ""],
+    ]);
+    expect(file.sets[0]!.startedAt).toBe(Date.UTC(2025, 0, 31, 18, 4, 5));
+    expect(parseFitbodDate("2025-01-31T18:04Z")).toBe(Date.UTC(2025, 0, 31, 18, 4));
+    expect(parseFitbodDate("2025-01-31 18:04")).toBe(new Date(2025, 0, 31, 18, 4).getTime());
+    expect(parseFitbodDate("x")).toBeNaN();
   });
 
   it("rejects other files", () => {
@@ -137,37 +159,64 @@ describe("writing", () => {
   };
   const running = { ...workout("B", start - 86_400_000, [entry("bench", [set({ reps: 1 })])]), endedAt: null };
   const names = (id: string) => (id === "bench" ? bench.name : "Running");
-  const content = (workouts: Workout[]) =>
+  const idOf = (exercises: { id: string; name: string }[], id: string) =>
+    id === "bench" ? bench.name : exercises.find((item) => item.id === id)!.name;
+  /** Everything a user would notice, without the generated ids. */
+  const content = (workouts: Workout[], exercises: { id: string; name: string }[] = []) =>
     workouts.map((item) => ({
       name: item.name,
       startedAt: item.startedAt,
       notes: item.notes,
-      sets: item.exercises.flatMap((e) =>
-        e.sets.map((s) => [s.type, s.weight ?? 0, s.reps, s.distance, s.seconds, s.rpe]),
-      ),
+      exercises: item.exercises.map((e) => ({
+        name: exercises.length ? idOf(exercises, e.exerciseId) : names(e.exerciseId),
+        sets: e.sets.map((s) => [s.type, s.weight ?? 0, s.reps, s.distance, s.seconds, s.rpe]),
+      })),
     }));
 
   it.each(["strong", "hevy"] as const)("survives a round trip through %s", (id) => {
     const format = FORMATS[id] as Format & Required<Pick<Format, "writer">>;
     const once = planImport(readTrackerCsv(writeTrackerCsv(format, [full, running], names, "kg")), "kg", [bench], []);
-    const twice = planImport(
-      readTrackerCsv(writeTrackerCsv(format, once.added, (x) => (x === "bench" ? bench.name : "Running"), "kg")),
-      "kg",
-      [bench, ...once.exercises],
-      [],
-    );
-    expect(content(once.added)).toEqual(
-      content([running, full]).map((item, index) => ({
-        ...item,
-        sets: once.added[index] ? content(once.added)[index]!.sets : [],
-      })),
-    );
-    expect(content(twice.added)).toEqual(content(once.added));
+    const onceNames = [bench, ...once.exercises];
+    expect(content(once.added, onceNames)).toEqual(content([running, full]));
+    const text = writeTrackerCsv(format, once.added, (x) => idOf(onceNames, x), "kg");
+    const twice = planImport(readTrackerCsv(text), "kg", [bench], []);
+    expect(content(twice.added, [bench, ...twice.exercises])).toEqual(content(once.added, onceNames));
+    expect(planImport(readTrackerCsv(text), "kg", onceNames, once.added).unchanged).toBe(2);
     if (id === "hevy") {
       const [first, second] = once.added[1]!.exercises;
       expect(first!.supersetId).toBe(second!.supersetId);
       expect(second!.notes).toBe("steady");
     }
+  });
+
+  it("keeps rest times and repeated blocks in Strong's format", () => {
+    const original = workout("A", start, [
+      { ...entry("bench", [set({ reps: 5, weight: 60 }), set({ reps: 5, weight: 60 })]), restSeconds: 120 },
+      entry("run", [set({ seconds: 60 })]),
+      entry("bench", [set({ reps: 3, weight: 80 })]),
+    ]);
+    const strong = FORMATS.strong as Format & Required<Pick<Format, "writer">>;
+    const text = writeTrackerCsv(strong, [original], names, "kg");
+    const result = planImport(readTrackerCsv(text), "kg", [bench], []);
+    expect(result.added[0]!.exercises.map((e) => [e.sets.length, e.restSeconds])).toEqual([
+      [2, 120],
+      [1, null],
+      [1, null],
+    ]);
+    expect(lossesOf([original], FORMATS.hevy)).toEqual(["restTimes"]);
+    // Rest times reach a workout that was stored without them; an exercise done twice stays apart
+    const bare = result.added.map((item) => ({
+      ...item,
+      exercises: item.exercises.map((e) => ({ ...e, restSeconds: null })),
+    }));
+    const completed = planImport(readTrackerCsv(text), "kg", [bench, ...result.exercises], bare).completed;
+    expect(completed[0]!.exercises.map((e) => e.restSeconds)).toEqual([120, null, null]);
+  });
+
+  it("creates no exercise for workouts that are already stored", () => {
+    const first = plan(OLD);
+    const again = planImport(readTrackerCsv(OLD), "kg", [bench], first.added);
+    expect([again.exercises, again.unchanged]).toEqual([[], 2]);
   });
 
   it("says beforehand what gets lost", () => {

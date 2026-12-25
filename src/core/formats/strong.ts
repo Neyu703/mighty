@@ -32,13 +32,17 @@ export const strong: Format = {
     const { header, cell } = columnsOf(rows);
     // The new export gives metres, the old one kilometres
     const metresPerUnit = /meter/i.test(header("Distance")) ? 1 : 1000;
-    const sets = rows.flatMap((row): RawSet[] => {
+    const sets: RawSet[] = [];
+    for (const row of rows) {
       const marker = cell(row, "Set Order");
-      if (marker === REST_TIMER_MARKER || cell(row, "Date") === "") {
-        return [];
-      }
-      return [
-        {
+      if (marker === REST_TIMER_MARKER) {
+        // A rest timer row follows the set it belongs to
+        const previous = sets.at(-1);
+        if (previous?.exercise === cell(row, "Exercise Name").trim()) {
+          previous.rest = parseNumber(cell(row, "Seconds"));
+        }
+      } else if (cell(row, "Date") !== "") {
+        sets.push({
           workout: cell(row, "Workout Name"),
           startedAt: parseStamp(cell(row, "Date")),
           duration: parseDuration(cell(row, "Duration")),
@@ -53,9 +57,9 @@ export const strong: Format = {
           seconds: parseNumber(cell(row, "Seconds")),
           rpe: optionalNumber(cell(row, "RPE")),
           notes: cell(row, "Notes"),
-        },
-      ];
-    });
+        });
+      }
+    }
     const weight = header("Weight");
     return { unit: /\blbs?\b/i.test(weight) ? "lb" : /\bkg\b/i.test(weight) ? "kg" : null, sets };
   },
@@ -80,21 +84,28 @@ export const strong: Format = {
       const lines = workouts.flatMap((workout, index) =>
         workout.exercises.flatMap((entry) => {
           let order = 0;
-          return entry.sets.map((set) => [
+          const start = [
             index + 1,
             localStamp(workout.startedAt),
             workout.name,
             Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000),
             nameOf(entry.exerciseId),
-            MARKER_BY_TYPE[set.type] ?? ++order,
-            set.weight === null ? null : fromKg(set.weight, unit),
-            set.reps,
-            set.rpe,
-            set.distance,
-            set.seconds,
-            set.notes,
-            workout.notes,
-          ]);
+          ];
+          return entry.sets.flatMap((set) => {
+            const line = [
+              ...start,
+              MARKER_BY_TYPE[set.type] ?? ++order,
+              set.weight === null ? null : fromKg(set.weight, unit),
+              set.reps,
+              set.rpe,
+              set.distance,
+              set.seconds,
+              set.notes,
+              workout.notes,
+            ];
+            const rest = [...start, REST_TIMER_MARKER, null, null, null, null, entry.restSeconds, null, null];
+            return entry.restSeconds ? [line, rest] : [line];
+          });
         }),
       );
       return writeCsv([header, ...lines], ";");

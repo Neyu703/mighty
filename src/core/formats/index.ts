@@ -1,5 +1,6 @@
 import { parseCsv } from "../csv";
 import type { Workout } from "../types";
+import { fitbod } from "./fitbod";
 import { fitnotes } from "./fitnotes";
 import { hevy } from "./hevy";
 import { baseName } from "./shared";
@@ -7,7 +8,7 @@ import { strong } from "./strong";
 import type { Format, FormatId, Loss, ParsedFile } from "./types";
 
 /** A further tracker is added by writing its definition and listing it here. */
-export const FORMATS: Record<FormatId, Format> = { strong, hevy, fitnotes };
+export const FORMATS: Record<FormatId, Format> = { strong, hevy, fitnotes, fitbod };
 
 export type ImportErrorCode = "unknownFormat" | "noData";
 
@@ -44,6 +45,7 @@ export function lossesOf(workouts: Workout[], format: Format): Loss[] {
     sides: sets.some((set) => set.side !== null),
     exerciseNotes: entries.some((entry) => entry.notes !== ""),
     setNotes: sets.some((set) => set.notes !== ""),
+    restTimes: entries.some((entry) => Boolean(entry.restSeconds)),
   };
   return (format.writer?.cannot ?? []).filter((loss) => present[loss]);
 }
