@@ -1,10 +1,32 @@
-import type { BodyKind } from "../data/body";
+import { BODY_METRICS, type BodyKind } from "../data/body";
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
-import type { BodyEntry } from "./types";
+import type { BodyEntry, WeightUnit } from "./types";
+import { fromKg, toKg } from "./units";
 
 /** The entries of one measurement, oldest first. */
 export function entriesOf(entries: BodyEntry[], kind: BodyKind): BodyEntry[] {
   return entries.filter((entry) => entry.kind === kind).sort((first, second) => first.time - second.time);
+}
+
+/** The unit a measurement is entered and shown in. */
+export function bodyUnit(kind: BodyKind, weightUnit: WeightUnit): string {
+  const { unit } = BODY_METRICS[kind];
+  return unit === "weight" ? weightUnit : unit;
+}
+
+/** A stored value in the display unit. */
+export function shownValue(kind: BodyKind, value: number, weightUnit: WeightUnit): number {
+  return BODY_METRICS[kind].unit === "weight" ? fromKg(value, weightUnit) : value;
+}
+
+/** An entered value as it is stored. */
+export function storedValue(kind: BodyKind, value: number, weightUnit: WeightUnit): number {
+  return BODY_METRICS[kind].unit === "weight" ? toKg(value, weightUnit) : value;
+}
+
+/** Whether an entered value can be meant: above zero, and below 100 for a share. */
+export function isPlausible(kind: BodyKind, value: number | null): value is number {
+  return value !== null && value > 0 && (BODY_METRICS[kind].unit !== "%" || value < 100);
 }
 
 /**

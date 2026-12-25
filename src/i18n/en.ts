@@ -196,11 +196,11 @@ export const en = {
     none: "No workouts this month.",
   },
   body: {
-    kinds: { weight: "Body weight" },
+    measurement: "Measurement",
     add: "Add entry",
     edit: "Change entry",
     date: "Date",
-    empty: "Log your weight to see how it develops.",
+    empty: "Log a value to see how it develops.",
     confirmDelete: "Tap again to delete",
   },
   year: {

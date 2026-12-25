@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { BackupError, mergeData, readBackup, writeBackup } from "../../src/core/backup";
-import { entriesOf, fromDateInput, movedWeight, toDateInput, valueAt } from "../../src/core/body";
+import {
+  bodyUnit,
+  entriesOf,
+  fromDateInput,
+  isPlausible,
+  movedWeight,
+  shownValue,
+  storedValue,
+  toDateInput,
+  valueAt,
+} from "../../src/core/body";
 import { seriesOf, weeksOf } from "../../src/core/insights";
 import { DEFAULT_SETTINGS } from "../../src/core/settings";
 import { sessionsOf, workoutVolume } from "../../src/core/stats";
@@ -61,6 +71,25 @@ describe("body values", () => {
     expect(selectBodyKgAt(store.getState())(150)).toBe(0);
     store.dispatch(settingsSlice.actions.settingsChanged({ countBodyWeight: true }));
     expect(selectBodyKgAt(store.getState())(150)).toBe(80);
+  });
+
+  it("converts only weights into the chosen unit", () => {
+    expect([bodyUnit("weight", "lb"), bodyUnit("waist", "lb"), bodyUnit("bodyFat", "kg")]).toEqual(["lb", "cm", "%"]);
+    expect(shownValue("weight", storedValue("weight", 180, "lb"), "lb")).toBe(180);
+    expect(storedValue("waist", 82, "lb")).toBe(82);
+    expect(shownValue("waist", 82, "lb")).toBe(82);
+  });
+
+  it("refuses values that cannot be meant", () => {
+    expect([null, 0, -1].some((value) => isPlausible("waist", value))).toBe(false);
+    expect(isPlausible("waist", 120)).toBe(true);
+    expect(isPlausible("bodyFat", 15)).toBe(true);
+    expect(isPlausible("bodyFat", 120)).toBe(false);
+  });
+
+  it("keeps the measurements apart", () => {
+    const waist: BodyEntry = { id: "w", kind: "waist", time: 150, value: 84 };
+    expect(entriesOf([...entries, waist], "waist")).toEqual([waist]);
   });
 
   it("turns moments into date inputs and back", () => {

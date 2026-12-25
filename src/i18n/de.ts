@@ -204,11 +204,11 @@ export const de: Messages = {
     none: "In diesem Monat kein Training.",
   },
   body: {
-    kinds: { weight: "Körpergewicht" },
+    measurement: "Messwert",
     add: "Eintrag hinzufügen",
     edit: "Eintrag ändern",
     date: "Datum",
-    empty: "Trag dein Gewicht ein, um den Verlauf zu sehen.",
+    empty: "Trag einen Wert ein, um den Verlauf zu sehen.",
     confirmDelete: "Zum Löschen nochmal tippen",
   },
   year: {

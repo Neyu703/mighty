@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { entriesOf, fromDateInput, toDateInput } from "../../core/body";
+import { bodyUnit, entriesOf, fromDateInput, isPlausible, shownValue, storedValue, toDateInput } from "../../core/body";
 import { withinRange } from "../../core/insights";
 import { newId } from "../../core/ids";
 import type { BodyEntry } from "../../core/types";
-import { fromKg, toKg } from "../../core/units";
-import type { BodyKind } from "../../data/body";
+import { BODY_KINDS, BODY_METRICS, type BodyKind } from "../../data/body";
 import { CHART_RANGES, type ChartRange } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -25,12 +24,13 @@ interface Draft {
   stored: boolean;
 }
 
-/** Body weight over time: the chart, and every entry to correct or remove. */
+/** One measurement of the body over time: the chart, and every entry to correct or remove. */
 export function Body() {
   const m = useMessages();
   const format = useFormat();
   const dispatch = useAppDispatch();
-  const kind: BodyKind = "weight";
+  const [kind, setKind] = useState<BodyKind>("weight");
+  const language = useAppSelector((state) => state.settings.language);
   const unit = useAppSelector((state) => state.settings.unit);
   const all = useAppSelector((state) => state.body);
   const [range, setRange] = useState<ChartRange>("year");
@@ -39,7 +39,9 @@ export function Body() {
   const [now] = useState(Date.now);
   const entries = entriesOf(Object.values(all), kind);
   const latest = entries.at(-1);
-  const write = (kilograms: number) => `${format.number(fromKg(kilograms, unit), 1)} ${unit}`;
+  const shownUnit = bodyUnit(kind, unit);
+  const write = (value: number) => `${format.number(shownValue(kind, value, unit), 1)} ${shownUnit}`;
+  const name = (key: BodyKind) => BODY_METRICS[key].label[language];
   const points = withinRange(
     entries.map(({ time, value }) => ({ time, value })),
     range,
@@ -47,12 +49,26 @@ export function Body() {
   );
 
   const add = () =>
-    setDraft({ id: newId(), time: Date.now(), value: latest ? fromKg(latest.value, unit) : null, stored: false });
+    setDraft({
+      id: newId(),
+      time: Date.now(),
+      value: latest ? shownValue(kind, latest.value, unit) : null,
+      stored: false,
+    });
   const edit = (entry: BodyEntry) =>
-    setDraft({ id: entry.id, time: entry.time, value: fromKg(entry.value, unit), stored: true });
+    setDraft({ id: entry.id, time: entry.time, value: shownValue(kind, entry.value, unit), stored: true });
 
   return (
     <>
+      <Choice
+        label={m.body.measurement}
+        options={BODY_KINDS.map((key) => [key, name(key)] as const)}
+        value={kind}
+        onPick={(next) => {
+          setKind(next);
+          setShown(PAGE);
+        }}
+      />
       <button type="button" className="button button--primary" onClick={add}>
         {m.body.add}
       </button>
@@ -71,9 +87,9 @@ export function Body() {
               <p className="empty">{m.insights.noPoints}</p>
             ) : (
               <TrendChart
-                key={range}
+                key={`${kind}-${range}`}
                 kind="line"
-                title={m.body.kinds[kind]}
+                title={name(kind)}
                 data={points.map((point) => ({
                   key: point.time,
                   at: point.time,
@@ -94,7 +110,9 @@ export function Body() {
                   <button type="button" className="row" onClick={() => edit(entry)}>
                     <span className="row__text">
                       <span>{format.day(entry.time)}</span>
-                      {before && <small>{format.change(fromKg(entry.value - before.value, unit), unit)}</small>}
+                      {before && (
+                        <small>{format.change(shownValue(kind, entry.value - before.value, unit), shownUnit)}</small>
+                      )}
                     </span>
                     <span className="row__value">{write(entry.value)}</span>
                   </button>
@@ -111,11 +129,12 @@ export function Body() {
       {draft && (
         <EntryForm
           draft={draft}
-          label={`${m.body.kinds[kind]} (${unit})`}
+          label={`${name(kind)} (${shownUnit})`}
+          kind={kind}
           onClose={() => setDraft(null)}
           onChange={setDraft}
           onSave={(value, time) => {
-            dispatch(bodySlice.actions.saved([{ id: draft.id, kind, time, value: toKg(value, unit) }]));
+            dispatch(bodySlice.actions.saved([{ id: draft.id, kind, time, value: storedValue(kind, value, unit) }]));
             setDraft(null);
           }}
           onRemove={() => {
@@ -131,18 +150,19 @@ export function Body() {
 interface EntryFormProps {
   draft: Draft;
   label: string;
+  kind: BodyKind;
   onClose: () => void;
   onChange: (draft: Draft) => void;
   onSave: (value: number, time: number) => void;
   onRemove: () => void;
 }
 
-function EntryForm({ draft, label, onClose, onChange, onSave, onRemove }: EntryFormProps) {
+function EntryForm({ draft, label, kind, onClose, onChange, onSave, onRemove }: EntryFormProps) {
   const m = useMessages();
   const [date, setDate] = useState(() => toDateInput(draft.time));
   const [confirming, setConfirming] = useState(false);
   const time = fromDateInput(date, draft.time);
-  const value = draft.value !== null && draft.value > 0 ? draft.value : null;
+  const value = isPlausible(kind, draft.value) ? draft.value : null;
 
   return (
     <Prompt title={draft.stored ? m.body.edit : m.body.add} onClose={onClose}>
