@@ -29,7 +29,7 @@ pnpm install
 pnpm dev                    # local server
 pnpm build && pnpm preview  # production build
 pnpm test                   # unit tests with 100 % coverage of core, db and store
-pnpm e2e -- export.csv      # full flow in a headless browser (run pnpm build first)
+pnpm e2e                    # full flow in a headless browser (run pnpm build first)
 ```
 
 Exercises live in `tools/build_exercises.py`, the strength table is built by `tools/build_strength.py`, the product name in `src/config/app.ts`.

@@ -1,10 +1,10 @@
 // Full flow against the production build: import, workout, restart, offline, history, backup.
-// Run `pnpm build` first, then `pnpm e2e -- <strong.csv>`.
+// Run `pnpm build` first, then `pnpm e2e`; the fixture is invented data.
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium, devices } from "playwright";
 import { preview } from "vite";
 
-const csv = process.argv.at(-1);
+const csv = process.argv[2] ?? new URL("./fixtures/strong.csv", import.meta.url).pathname;
 mkdirSync("shots", { recursive: true });
 const server = await preview({ preview: { port: 4173 } });
 const url = server.resolvedUrls.local[0];
@@ -58,7 +58,7 @@ await step();
 const weight = page.getByLabel("kg, Set 2").first();
 check((await weight.textContent()) === "70", "previous weight filled with one tap");
 check(await page.getByRole("timer").first().isVisible(), "rest timer runs");
-check(/1 set · /.test(await page.locator(".sheet__title small").last().textContent()), "running totals");
+check(/^1 set\b/.test(await page.locator(".sheet__title small").last().textContent()), "running totals");
 await weight.click();
 for (const key of ["7", "2", ",", "5"]) await button(key).click();
 await button("Next").click();
