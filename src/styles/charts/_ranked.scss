@@ -1,0 +1,60 @@
+.ranked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    width: 100%;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  button.ranked__item {
+    min-height: 44px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--fill);
+      }
+    }
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__track {
+    grid-column: 1 / -1;
+    height: 6px;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 0 4px 4px 0;
+      background: var(--tint);
+      transition: width var(--dur) var(--ease);
+    }
+  }
+}

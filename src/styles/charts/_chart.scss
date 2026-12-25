@@ -1,0 +1,99 @@
+.chart {
+  margin: 0;
+  min-width: 0;
+
+  &__readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      font-size: 1.5rem;
+    }
+
+    span {
+      font-size: 0.875rem;
+      color: var(--label-secondary);
+    }
+  }
+
+  &__plot {
+    display: block;
+    // Horizontal drags read values, vertical ones still scroll the page
+    touch-action: pan-y;
+    border-radius: 4px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  &__tick {
+    line {
+      stroke: var(--separator);
+    }
+
+    text {
+      fill: var(--label-secondary);
+      font-size: 0.6875rem;
+      font-variant-numeric: tabular-nums;
+      text-anchor: end;
+    }
+  }
+
+  &__cursor {
+    stroke: var(--fill-strong);
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--tint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    animation: draw-line 600ms var(--ease);
+  }
+
+  &__band {
+    fill: var(--green-wash);
+  }
+
+  &__trend {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+  }
+
+  &__dot {
+    fill: var(--tint);
+  }
+
+  &__marker {
+    fill: var(--tint);
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+
+  &__bar {
+    fill: var(--tint);
+    opacity: 0.55;
+    transform-origin: bottom;
+    transform-box: fill-box;
+    animation: grow-up 320ms var(--ease);
+
+    &--selected {
+      opacity: 1;
+    }
+  }
+
+  &__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+    color: var(--label-secondary);
+  }
+}

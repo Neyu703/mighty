@@ -1,0 +1,28 @@
+.weekGoal {
+  margin-bottom: 8px;
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+
+  &__bar {
+    display: flex;
+    gap: 4px;
+
+    span {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--fill);
+      transition: background-color var(--dur) var(--ease);
+    }
+
+    .weekGoal__done {
+      background: var(--green);
+    }
+  }
+}

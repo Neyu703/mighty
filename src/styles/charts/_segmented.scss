@@ -1,0 +1,32 @@
+// The app's segmented control, stretched across the whole width
+.segmented--fill {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+
+  button {
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // From four names on each gets the width it needs, and the row scrolls rather than wraps
+  &:has(> :nth-child(4)) {
+    grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    @media (max-width: 359px) {
+      button {
+        font-size: 0.8125rem;
+      }
+    }
+  }
+
+  &:has(> :nth-child(5)) button {
+    padding: 0 2px;
+    font-size: 0.8125rem;
+  }
+}

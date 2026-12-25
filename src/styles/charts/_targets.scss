@@ -1,0 +1,10 @@
+// A target needs its empty track to show what is missing
+.ranked--targets .ranked__track {
+  border-radius: 0 4px 4px 0;
+  background: var(--fill);
+}
+
+.chart__goal {
+  stroke: var(--green);
+  stroke-width: 2;
+}
