@@ -1,0 +1,36 @@
+# Mighty
+
+A workout tracker that runs in the browser, installs to the iPhone home screen and keeps every byte on the device.
+
+## What it does
+
+- Log sets with one tap, previous values prefilled, rest timer, screen stays on
+- Unlimited templates, supersets, warm-up, drop and failure sets, RPE, notes
+- Around 200 built-in exercises plus your own, tracked as weight, reps, body weight, time or distance
+- History and personal records per exercise, trained muscles on a 3D figure
+- Import from a Strong CSV export; backup, restore and CSV export
+- Works offline; English and German
+
+## Install on an iPhone
+
+Open the site in Safari, then Share → Add to Home Screen. Use the installed app: its data is separate from the Safari tab.
+
+## Development
+
+```sh
+pnpm install
+pnpm dev                    # local server
+pnpm build && pnpm preview  # production build
+pnpm test                   # unit tests with 100 % coverage of core, db and store
+pnpm e2e -- export.csv      # full flow in a headless browser (run pnpm build first)
+```
+
+Exercises live in `tools/build_exercises.py`, the product name in `src/config/app.ts`.
+
+## Limits
+
+No watch app, widgets or Apple Health, and the rest timer cannot ring while the phone is locked: browsers do not allow it.
+
+## Licence
+
+Code: [PolyForm Noncommercial 1.0.0](LICENSE). The anatomy model is CC BY-SA 4.0, see [NOTICE](src/assets/NOTICE.md).

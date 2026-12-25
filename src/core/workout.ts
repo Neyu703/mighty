@@ -1,0 +1,115 @@
+import { MEASUREMENTS, type Measurement } from "../data/measurements";
+import { newId } from "./ids";
+import type { SetEntry, Template, Workout, WorkoutExercise } from "./types";
+
+/** A blank set, optionally prefilled from another set. */
+export function createSet(from?: Partial<SetEntry>): SetEntry {
+  return {
+    type: "normal",
+    weight: null,
+    reps: null,
+    distance: null,
+    seconds: null,
+    rpe: null,
+    side: null,
+    ...from,
+    notes: "",
+    done: false,
+    id: newId(),
+  };
+}
+
+/** Copies exercises with fresh ids, unticked sets and no RPE, keeping superset grouping. */
+export function copyExercises(exercises: WorkoutExercise[]): WorkoutExercise[] {
+  return exercises.map((entry) => ({
+    ...entry,
+    id: newId(),
+    sets: entry.sets.map((set) => createSet({ ...set, rpe: null })),
+  }));
+}
+
+/** Starts a workout, empty or from a template. */
+export function createWorkout(name: string, now: number, template?: Template): Workout {
+  return {
+    id: newId(),
+    name: template?.name ?? name,
+    startedAt: now,
+    endedAt: null,
+    notes: template?.notes ?? "",
+    exercises: template ? copyExercises(template.exercises) : [],
+  };
+}
+
+/** Tells whether a set holds the values its measurement needs to be ticked off. */
+export function isLoggable(set: SetEntry, measurement: Measurement): boolean {
+  const { fields } = MEASUREMENTS[measurement];
+  return fields.every((field) => {
+    // Extra load is optional, and either distance or time is enough for cardio
+    if (field === "weight" && (measurement === "weightedBodyweight" || measurement === "assisted")) {
+      return true;
+    }
+    if (measurement === "distanceDuration") {
+      return set.distance !== null || set.seconds !== null;
+    }
+    return set[field] !== null;
+  });
+}
+
+/**
+ * Ends a workout: unticked sets and exercises without ticked sets are dropped.
+ * @returns the finished workout, or null when nothing was ticked off
+ */
+export function finishWorkout(workout: Workout, now: number): Workout | null {
+  const exercises = workout.exercises
+    .map((entry) => ({ ...entry, sets: entry.sets.filter((set) => set.done) }))
+    .filter((entry) => entry.sets.length > 0);
+  return exercises.length > 0 ? { ...workout, exercises, endedAt: now } : null;
+}
+
+/** Turns a finished or running workout into a reusable template. */
+export function toTemplate(workout: Workout, id: string = newId()): Template {
+  return { id, name: workout.name, notes: workout.notes, exercises: copyExercises(workout.exercises) };
+}
+
+/**
+ * Links an exercise with the one below into a superset, or removes the link.
+ * @returns a new list
+ */
+export function toggleSuperset(exercises: WorkoutExercise[], index: number): WorkoutExercise[] {
+  const current = exercises[index];
+  const next = exercises[index + 1];
+  if (!current || !next) {
+    return exercises;
+  }
+  const result = exercises.map((entry) => ({ ...entry }));
+  const linked = current.supersetId !== null && current.supersetId === next.supersetId;
+  if (linked) {
+    // Split the group after this exercise; single leftovers lose their id
+    const tail = newId();
+    for (let position = index + 1; result[position]?.supersetId === current.supersetId; position++) {
+      result[position]!.supersetId = tail;
+    }
+  } else {
+    const group = current.supersetId ?? next.supersetId ?? newId();
+    const absorbed = next.supersetId;
+    result[index]!.supersetId = group;
+    result.forEach((entry, position) => {
+      if (position === index + 1 || (absorbed !== null && entry.supersetId === absorbed)) {
+        entry.supersetId = group;
+      }
+    });
+  }
+  return result.map((entry) =>
+    entry.supersetId !== null && result.filter((other) => other.supersetId === entry.supersetId).length < 2
+      ? { ...entry, supersetId: null }
+      : entry,
+  );
+}
+
+/**
+ * Decides whether ticking a set starts the rest timer: inside a superset only the last exercise rests.
+ */
+export function restsAfter(exercises: WorkoutExercise[], index: number): boolean {
+  const group = exercises[index]?.supersetId ?? null;
+  return group === null || exercises[index + 1]?.supersetId !== group;
+}

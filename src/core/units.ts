@@ -1,0 +1,48 @@
+import type { WeightUnit } from "./types";
+
+const KG_PER_LB = 0.45359237;
+
+/** Converts stored kilograms into the display unit, rounded to two decimals. */
+export function fromKg(kilograms: number, unit: WeightUnit): number {
+  return Math.round((unit === "kg" ? kilograms : kilograms / KG_PER_LB) * 100) / 100;
+}
+
+/** Converts an entered value into stored kilograms. */
+export function toKg(value: number, unit: WeightUnit): number {
+  return unit === "kg" ? value : value * KG_PER_LB;
+}
+
+/**
+ * Parses user input with decimal comma or point.
+ * @returns a non-negative number, or null for empty or invalid input
+ */
+export function parseDecimal(text: string): number | null {
+  const value = Number(text.trim().replace(",", "."));
+  return text.trim() !== "" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+/**
+ * Parses a time input: "90" (seconds), "1:30", "1:02:03", or "130" as 1:30, because the phone's
+ * number pad has no colon.
+ * @returns seconds, or null for empty or invalid input
+ */
+export function parseClock(text: string): number | null {
+  const parts = text.trim().split(":");
+  if (text.trim() === "" || parts.length > 3 || parts.some((part) => !/^\d+$/.test(part))) {
+    return null;
+  }
+  const [only = ""] = parts;
+  if (parts.length === 1 && only.length > 2) {
+    return Number(only.slice(0, -2)) * 60 + Number(only.slice(-2));
+  }
+  return parts.reduce((total, part) => total * 60 + Number(part), 0);
+}
+
+/** Formats seconds as "m:ss" or "h:mm:ss". */
+export function formatClock(totalSeconds: number): string {
+  const whole = Math.max(0, Math.round(totalSeconds));
+  const seconds = String(whole % 60).padStart(2, "0");
+  const minutes = Math.floor(whole / 60) % 60;
+  const hours = Math.floor(whole / 3600);
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+}

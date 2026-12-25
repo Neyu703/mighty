@@ -1,0 +1,99 @@
+import { MEASUREMENTS, type Measurement } from "../data/measurements";
+import type { SetEntry, Workout } from "./types";
+
+/** One workout's sets of a single exercise. */
+export interface Session {
+  workoutId: string;
+  workoutName: string;
+  startedAt: number;
+  sets: SetEntry[];
+}
+
+export type RecordKey = "maxWeight" | "best1RM" | "bestSetVolume" | "maxReps" | "maxDistance" | "longestTime";
+
+export interface PersonalRecord {
+  key: RecordKey;
+  value: number;
+  startedAt: number;
+}
+
+const RECORDS: Record<Measurement, RecordKey[]> = {
+  weightReps: ["maxWeight", "best1RM", "bestSetVolume", "maxReps"],
+  weightedBodyweight: ["maxWeight", "maxReps"],
+  assisted: ["maxReps"],
+  reps: ["maxReps"],
+  duration: ["longestTime"],
+  weightDuration: ["maxWeight", "longestTime"],
+  distanceDuration: ["maxDistance", "longestTime"],
+};
+
+/** Epley one-rep-max estimate; a single rep counts as the weight itself. */
+export function estimate1RM(weight: number, reps: number): number {
+  if (reps <= 0) {
+    return 0;
+  }
+  return reps === 1 ? weight : weight * (1 + reps / 30);
+}
+
+const RECORD_VALUES: Record<RecordKey, (set: SetEntry) => number> = {
+  maxWeight: (set) => set.weight ?? 0,
+  best1RM: (set) => estimate1RM(set.weight ?? 0, set.reps ?? 0),
+  bestSetVolume: (set) => (set.weight ?? 0) * (set.reps ?? 0),
+  maxReps: (set) => set.reps ?? 0,
+  maxDistance: (set) => set.distance ?? 0,
+  longestTime: (set) => set.seconds ?? 0,
+};
+
+/** All finished sessions of an exercise, newest first. */
+export function sessionsOf(workouts: Workout[], exerciseId: string): Session[] {
+  return workouts
+    .flatMap((workout) => {
+      const sets = workout.exercises.filter((entry) => entry.exerciseId === exerciseId).flatMap((entry) => entry.sets);
+      return sets.length > 0
+        ? [{ workoutId: workout.id, workoutName: workout.name, startedAt: workout.startedAt, sets }]
+        : [];
+    })
+    .sort((first, second) => second.startedAt - first.startedAt);
+}
+
+/** Best values over all working sets; the date is the first time the value was reached. */
+export function recordsOf(sessions: Session[], measurement: Measurement): PersonalRecord[] {
+  const oldestFirst = [...sessions].sort((first, second) => first.startedAt - second.startedAt);
+  return RECORDS[measurement].flatMap((key) => {
+    let best: PersonalRecord | null = null;
+    for (const session of oldestFirst) {
+      for (const set of session.sets) {
+        const value = set.type === "warmup" ? 0 : RECORD_VALUES[key](set);
+        if (value > (best?.value ?? 0)) {
+          best = { key, value, startedAt: session.startedAt };
+        }
+      }
+    }
+    return best ? [best] : [];
+  });
+}
+
+/** Total weight × reps of the ticked working sets. */
+export function workoutVolume(workout: Workout, measurementOf: (exerciseId: string) => Measurement): number {
+  return workout.exercises
+    .filter((entry) => MEASUREMENTS[measurementOf(entry.exerciseId)].countsVolume)
+    .flatMap((entry) => entry.sets)
+    .filter((set) => set.done && set.type !== "warmup")
+    .reduce((total, set) => total + (set.weight ?? 0) * (set.reps ?? 0), 0);
+}
+
+/**
+ * The sets of the latest earlier session, matched to the current sets by position and set type,
+ * so warm-ups do not shift the previous values of the working sets.
+ */
+export function previousSets(last: Session | undefined, current: SetEntry[]): (SetEntry | null)[] {
+  const seen = { warmup: 0, working: 0 };
+  const pool = {
+    warmup: last?.sets.filter((set) => set.type === "warmup") ?? [],
+    working: last?.sets.filter((set) => set.type !== "warmup") ?? [],
+  };
+  return current.map((set) => {
+    const kind = set.type === "warmup" ? "warmup" : "working";
+    return pool[kind][seen[kind]++] ?? null;
+  });
+}

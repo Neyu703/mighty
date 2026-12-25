@@ -1,0 +1,43 @@
+import type { SetField } from "../data/measurements";
+import type { SetEntry, WeightUnit } from "../core/types";
+import { formatClock, fromKg, parseClock, parseDecimal, toKg } from "../core/units";
+
+/** Text shown in an input for one field of a set; distance is entered in kilometres. */
+export function fieldText(set: SetEntry, field: SetField, unit: WeightUnit): string {
+  const value = set[field];
+  if (value === null) {
+    return "";
+  }
+  if (field === "weight") {
+    return String(fromKg(value, unit));
+  }
+  if (field === "distance") {
+    return String(Math.round(value) / 1000);
+  }
+  return field === "seconds" ? formatClock(value) : String(value);
+}
+
+export function parseField(text: string, field: SetField, unit: WeightUnit): number | null {
+  if (field === "seconds") {
+    return parseClock(text);
+  }
+  const value = parseDecimal(text);
+  if (value === null) {
+    return null;
+  }
+  if (field === "weight") {
+    return toKg(value, unit);
+  }
+  return field === "distance" ? value * 1000 : Math.round(value);
+}
+
+/** One-line summary such as "80 kg × 8" or "2.5 km · 12:00". */
+export function setSummary(set: SetEntry, unit: WeightUnit): string {
+  const weight = set.weight === null ? "" : `${fieldText(set, "weight", unit)} ${unit}`;
+  const reps = set.reps === null ? "" : weight ? ` × ${set.reps}` : `× ${set.reps}`;
+  const rest = [
+    set.distance === null ? "" : `${fieldText(set, "distance", unit)} km`,
+    set.seconds === null ? "" : fieldText(set, "seconds", unit),
+  ];
+  return [weight + reps, ...rest].filter(Boolean).join(" · ") || "–";
+}

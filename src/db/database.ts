@@ -1,0 +1,89 @@
+import type { AppData, Exercise, Settings, Template, Workout } from "../core/types";
+import type { EditorState } from "../store/slices";
+
+export const COLLECTIONS = ["workouts", "templates", "exercises"] as const;
+export type Collection = (typeof COLLECTIONS)[number];
+const KEY_VALUE = "keyValue";
+
+/**
+ * Schema changes, one entry per database version. Append only: released entries must never change,
+ * so that an app update can never lose data.
+ */
+const MIGRATIONS: ((db: IDBDatabase) => void)[] = [
+  (db) => {
+    for (const name of COLLECTIONS) {
+      db.createObjectStore(name, { keyPath: "id" });
+    }
+    db.createObjectStore(KEY_VALUE);
+  },
+];
+
+export type Change =
+  | { store: Collection; put: Workout | Template | Exercise }
+  | { store: Collection; remove: string }
+  | { key: "settings"; value: Settings }
+  | { key: "editor"; value: EditorState };
+
+export interface StoredData extends Partial<Omit<AppData, "settings">> {
+  settings?: Settings;
+  editor?: EditorState;
+  workouts: Workout[];
+  templates: Template[];
+  customExercises: Exercise[];
+}
+
+const done = <Result>(request: IDBRequest<Result>): Promise<Result> =>
+  new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+export interface Database {
+  load(): Promise<StoredData>;
+  /** Writes all changes in one transaction. */
+  write(changes: Change[]): Promise<void>;
+  close(): void;
+}
+
+export async function openDatabase(name: string, factory: IDBFactory = indexedDB): Promise<Database> {
+  const request = factory.open(name, MIGRATIONS.length);
+  request.onupgradeneeded = (event) => {
+    for (const migrate of MIGRATIONS.slice(event.oldVersion)) {
+      migrate(request.result);
+    }
+  };
+  const db = await done(request);
+  // Let a newer app version in another tab upgrade instead of blocking it
+  db.onversionchange = () => db.close();
+
+  return {
+    async load() {
+      const transaction = db.transaction([...COLLECTIONS, KEY_VALUE], "readonly");
+      const [workouts, templates, customExercises, settings, editor] = await Promise.all([
+        done(transaction.objectStore("workouts").getAll() as IDBRequest<Workout[]>),
+        done(transaction.objectStore("templates").getAll() as IDBRequest<Template[]>),
+        done(transaction.objectStore("exercises").getAll() as IDBRequest<Exercise[]>),
+        done(transaction.objectStore(KEY_VALUE).get("settings") as IDBRequest<Settings | undefined>),
+        done(transaction.objectStore(KEY_VALUE).get("editor") as IDBRequest<EditorState | undefined>),
+      ]);
+      return { workouts, templates, customExercises, settings, editor };
+    },
+    write(changes) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([...COLLECTIONS, KEY_VALUE], "readwrite");
+        transaction.oncomplete = () => resolve();
+        transaction.onabort = () => reject(transaction.error);
+        for (const change of changes) {
+          if ("key" in change) {
+            transaction.objectStore(KEY_VALUE).put(change.value, change.key);
+          } else if ("put" in change) {
+            transaction.objectStore(change.store).put(change.put);
+          } else {
+            transaction.objectStore(change.store).delete(change.remove);
+          }
+        }
+      });
+    },
+    close: () => db.close(),
+  };
+}

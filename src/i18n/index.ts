@@ -1,0 +1,20 @@
+import { useAppSelector } from "../store";
+import { de } from "./de";
+import { en } from "./en";
+import type { Language } from "../core/types";
+
+const MESSAGES = { en, de };
+
+export const useMessages = () => MESSAGES[useAppSelector((state) => state.settings.language)];
+
+const LOCALES: Record<Language, string> = { en: "en-GB", de: "de-DE" };
+
+export function useFormat() {
+  const locale = LOCALES[useAppSelector((state) => state.settings.language)];
+  return {
+    number: (value: number, digits = 2) => value.toLocaleString(locale, { maximumFractionDigits: digits }),
+    day: (time: number) =>
+      new Date(time).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+    month: (time: number) => new Date(time).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+  };
+}

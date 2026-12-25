@@ -1,0 +1,227 @@
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type {
+  AppData,
+  Exercise,
+  RestTimer,
+  SetEntry,
+  Settings,
+  Template,
+  Workout,
+  WorkoutExercise,
+} from "../core/types";
+import { createSet, toggleSuperset } from "../core/workout";
+import { newId } from "../core/ids";
+
+export const DEFAULT_SETTINGS: Settings = {
+  unit: "kg",
+  language: "en",
+  restSeconds: 120,
+  sound: true,
+  lastBackupAt: null,
+};
+
+export const settingsSlice = createSlice({
+  name: "settings",
+  initialState: DEFAULT_SETTINGS,
+  reducers: {
+    settingsChanged: (state, action: PayloadAction<Partial<Settings>>) => ({ ...state, ...action.payload }),
+  },
+});
+
+const byId = <Item extends { id: string }>(items: Item[]): Record<string, Item> =>
+  Object.fromEntries(items.map((item) => [item.id, item]));
+
+function collectionSlice<Item extends { id: string }, Name extends string>(name: Name) {
+  return createSlice({
+    name,
+    initialState: {} as Record<string, Item>,
+    reducers: {
+      saved: (state, action: PayloadAction<Item[]>) => ({ ...state, ...byId(action.payload) }) as typeof state,
+      removed: (state, action: PayloadAction<string>) => {
+        delete (state as Record<string, unknown>)[action.payload];
+      },
+      replaced: (_state, action: PayloadAction<Item[]>) => byId(action.payload) as never,
+    },
+  });
+}
+
+export const historySlice = collectionSlice<Workout, "history">("history");
+export const templatesSlice = collectionSlice<Template, "templates">("templates");
+export const exercisesSlice = collectionSlice<Exercise, "exercises">("exercises");
+
+/** The workout (or template) being edited, and the rest timer that goes with a running workout. */
+export interface EditorState {
+  workout: Workout | null;
+  /** Set while a template is edited instead of a workout. */
+  template: Template | null;
+  rest: RestTimer | null;
+}
+
+const EMPTY_EDITOR: EditorState = { workout: null, template: null, rest: null };
+
+/** Which of the two documents an editor action changes. */
+export type Target = "workout" | "template";
+
+interface EntryRef {
+  target: Target;
+  entryId: string;
+}
+
+const entryOf = (state: EditorState, ref: EntryRef): WorkoutExercise | undefined =>
+  state[ref.target]?.exercises.find((entry) => entry.id === ref.entryId);
+
+export const editorSlice = createSlice({
+  name: "editor",
+  initialState: EMPTY_EDITOR,
+  reducers: {
+    workoutStarted: (state, action: PayloadAction<Workout>) => {
+      state.workout = action.payload;
+      state.rest = null;
+    },
+    workoutClosed: (state) => {
+      state.workout = null;
+      state.rest = null;
+    },
+    templateOpened: (state, action: PayloadAction<Template>) => {
+      state.template = action.payload;
+    },
+    templateClosed: (state) => {
+      state.template = null;
+    },
+    detailsChanged: (state, action: PayloadAction<{ target: Target; name?: string; notes?: string }>) => {
+      const { target, ...changes } = action.payload;
+      const document = state[target];
+      if (document) {
+        Object.assign(document, changes);
+      }
+    },
+    exercisesAdded: (
+      state,
+      action: PayloadAction<{ target: Target; exerciseIds: string[]; previous: SetEntry[][] }>,
+    ) => {
+      const { target, exerciseIds, previous } = action.payload;
+      state[target]?.exercises.push(
+        ...exerciseIds.map((exerciseId, index) => ({
+          id: newId(),
+          exerciseId,
+          notes: "",
+          supersetId: null,
+          restSeconds: null,
+          // Start with as many sets as last time, values filled in by the previous column
+          sets: previous[index]?.length
+            ? previous[index].map((set) => createSet({ type: set.type, side: set.side }))
+            : [createSet()],
+        })),
+      );
+    },
+    entryRemoved: (state, action: PayloadAction<EntryRef>) => {
+      const document = state[action.payload.target];
+      if (document) {
+        document.exercises = document.exercises.filter((entry) => entry.id !== action.payload.entryId);
+      }
+    },
+    entryMoved: (state, action: PayloadAction<EntryRef & { by: -1 | 1 }>) => {
+      const list = state[action.payload.target]?.exercises;
+      const from = list?.findIndex((entry) => entry.id === action.payload.entryId) ?? -1;
+      const to = from + action.payload.by;
+      if (list && from >= 0 && to >= 0 && to < list.length) {
+        const [moved] = list.splice(from, 1);
+        list.splice(to, 0, moved!);
+      }
+    },
+    entryChanged: (
+      state,
+      action: PayloadAction<EntryRef & { changes: Partial<Pick<WorkoutExercise, "notes" | "restSeconds">> }>,
+    ) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        Object.assign(entry, action.payload.changes);
+      }
+    },
+    supersetToggled: (state, action: PayloadAction<EntryRef>) => {
+      const document = state[action.payload.target];
+      if (document) {
+        const index = document.exercises.findIndex((entry) => entry.id === action.payload.entryId);
+        document.exercises = toggleSuperset(document.exercises, index);
+      }
+    },
+    setAdded: (state, action: PayloadAction<EntryRef>) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        const last = entry.sets.at(-1);
+        entry.sets.push(createSet(last && { ...last, rpe: null, type: last.type === "warmup" ? "normal" : last.type }));
+      }
+    },
+    setChanged: (state, action: PayloadAction<EntryRef & { setId: string; changes: Partial<SetEntry> }>) => {
+      const set = entryOf(state, action.payload)?.sets.find((item) => item.id === action.payload.setId);
+      if (set) {
+        Object.assign(set, action.payload.changes);
+      }
+    },
+    setRemoved: (state, action: PayloadAction<EntryRef & { setId: string }>) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        entry.sets = entry.sets.filter((set) => set.id !== action.payload.setId);
+      }
+    },
+    setRestored: (state, action: PayloadAction<EntryRef & { set: SetEntry; index: number }>) => {
+      entryOf(state, action.payload)?.sets.splice(action.payload.index, 0, action.payload.set);
+    },
+    restStarted: (state, action: PayloadAction<{ seconds: number; now: number }>) => {
+      const { seconds, now } = action.payload;
+      state.rest = seconds > 0 ? { endsAt: now + seconds * 1000, totalSeconds: seconds } : null;
+    },
+    restAdjusted: (state, action: PayloadAction<number>) => {
+      if (state.rest) {
+        state.rest.endsAt += action.payload * 1000;
+        state.rest.totalSeconds = Math.max(1, state.rest.totalSeconds + action.payload);
+      }
+    },
+    restStopped: (state) => {
+      state.rest = null;
+    },
+    editorRestored: (_state, action: PayloadAction<EditorState>) => action.payload,
+  },
+});
+
+/** Which overlays are open; never stored. */
+export interface UiState {
+  tab: "workout" | "history" | "exercises" | "settings";
+  editor: Target | null;
+  /** Target that picked exercises are added to. */
+  picker: Target | null;
+  exerciseId: string | null;
+  historyId: string | null;
+  /** Exercise form: an id to edit, or a proposed name for a new one. */
+  form: { id: string | null; name: string } | null;
+  toast: Toast | null;
+}
+
+export type Toast =
+  | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
+  | { kind: "message"; text: string };
+
+const INITIAL_UI: UiState = {
+  tab: "workout",
+  editor: null,
+  picker: null,
+  exerciseId: null,
+  historyId: null,
+  form: null,
+  toast: null,
+};
+
+export const uiSlice = createSlice({
+  name: "ui",
+  initialState: INITIAL_UI,
+  reducers: {
+    uiChanged: (state, action: PayloadAction<Partial<UiState>>) => ({ ...state, ...action.payload }),
+  },
+});
+
+export const dataLoaded = (data: AppData) => [
+  settingsSlice.actions.settingsChanged(data.settings),
+  historySlice.actions.replaced(data.workouts),
+  templatesSlice.actions.replaced(data.templates),
+  exercisesSlice.actions.replaced(data.customExercises),
+];

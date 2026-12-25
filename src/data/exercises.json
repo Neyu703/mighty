@@ -1,0 +1,1775 @@
+[
+  {
+    "id": "bench-press-barbell",
+    "name": "Bench Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bench-press-dumbbell",
+    "name": "Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bench-press-smith-machine",
+    "name": "Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bench-press-cable",
+    "name": "Bench Press (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bench-press-close-grip-barbell",
+    "name": "Bench Press - Close Grip (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": ["chest", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-bench-press-barbell",
+    "name": "Incline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-bench-press-dumbbell",
+    "name": "Incline Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-bench-press-smith-machine",
+    "name": "Incline Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "decline-bench-press-barbell",
+    "name": "Decline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "decline-bench-press-dumbbell",
+    "name": "Decline Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-press-machine",
+    "name": "Chest Press (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-chest-press-machine",
+    "name": "Incline Chest Press (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "decline-chest-press-machine",
+    "name": "Decline Chest Press (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-fly-dumbbell",
+    "name": "Chest Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-chest-fly-dumbbell",
+    "name": "Incline Chest Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-fly-machine",
+    "name": "Chest Fly (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "pec-deck-machine",
+    "name": "Pec Deck (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "cable-crossover",
+    "name": "Cable Crossover",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "low-cable-fly",
+    "name": "Low Cable Fly",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "push-up",
+    "name": "Push Up",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps", "abs"],
+    "unilateral": false
+  },
+  {
+    "id": "incline-push-up",
+    "name": "Incline Push Up",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "diamond-push-up",
+    "name": "Diamond Push Up",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["triceps"],
+    "secondary": ["chest", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-dip",
+    "name": "Chest Dip",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["chest"],
+    "secondary": ["triceps", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-dip-assisted",
+    "name": "Chest Dip (Assisted)",
+    "equipment": "machine",
+    "measurement": "assisted",
+    "primary": ["chest"],
+    "secondary": ["triceps", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "pullover-dumbbell",
+    "name": "Pullover (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["chest", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "pullover-machine",
+    "name": "Pullover (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["chest"],
+    "unilateral": false
+  },
+  {
+    "id": "overhead-press-barbell",
+    "name": "Overhead Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "overhead-press-dumbbell",
+    "name": "Overhead Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "overhead-press-smith-machine",
+    "name": "Overhead Press (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-overhead-press-barbell",
+    "name": "Seated Overhead Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-overhead-press-dumbbell",
+    "name": "Seated Overhead Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "shoulder-press-machine",
+    "name": "Shoulder Press (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "shoulder-press-plate-loaded",
+    "name": "Shoulder Press (Plate Loaded)",
+    "equipment": "plate",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "arnold-press-dumbbell",
+    "name": "Arnold Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "push-press-barbell",
+    "name": "Push Press (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["triceps", "quads"],
+    "unilateral": false
+  },
+  {
+    "id": "lateral-raise-dumbbell",
+    "name": "Lateral Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "lateral-raise-cable",
+    "name": "Lateral Raise (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "lateral-raise-machine",
+    "name": "Lateral Raise (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "front-raise-dumbbell",
+    "name": "Front Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "front-raise-cable",
+    "name": "Front Raise (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "front-raise-plate",
+    "name": "Front Raise (Plate)",
+    "equipment": "plate",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-fly-dumbbell",
+    "name": "Reverse Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-fly-machine",
+    "name": "Reverse Fly (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-fly-cable",
+    "name": "Reverse Fly (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "face-pull-cable",
+    "name": "Face Pull (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["shoulders"],
+    "secondary": ["upperBack", "traps"],
+    "unilateral": false
+  },
+  {
+    "id": "upright-row-barbell",
+    "name": "Upright Row (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders", "traps"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "upright-row-cable",
+    "name": "Upright Row (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["shoulders", "traps"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "shrug-barbell",
+    "name": "Shrug (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["traps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "shrug-dumbbell",
+    "name": "Shrug (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["traps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "shrug-machine",
+    "name": "Shrug (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["traps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "lat-pulldown-cable",
+    "name": "Lat Pulldown (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["biceps", "upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "lat-pulldown-machine",
+    "name": "Lat Pulldown (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["biceps", "upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "lat-pulldown-close-grip-cable",
+    "name": "Lat Pulldown - Close Grip (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "lat-pulldown-underhand-cable",
+    "name": "Lat Pulldown - Underhand (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "lat-pulldown-single-arm",
+    "name": "Lat Pulldown (Single Arm)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["biceps"],
+    "unilateral": true
+  },
+  {
+    "id": "straight-arm-pulldown-cable",
+    "name": "Straight Arm Pulldown (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["lats"],
+    "secondary": ["triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "pull-up",
+    "name": "Pull Up",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["lats"],
+    "secondary": ["biceps", "upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "pull-up-assisted",
+    "name": "Pull Up (Assisted)",
+    "equipment": "machine",
+    "measurement": "assisted",
+    "primary": ["lats"],
+    "secondary": ["biceps", "upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "pull-up-band",
+    "name": "Pull Up (Band)",
+    "equipment": "band",
+    "measurement": "reps",
+    "primary": ["lats"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "chin-up",
+    "name": "Chin Up",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["lats", "biceps"],
+    "secondary": ["upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "chin-up-assisted",
+    "name": "Chin Up (Assisted)",
+    "equipment": "machine",
+    "measurement": "assisted",
+    "primary": ["lats", "biceps"],
+    "secondary": ["upperBack"],
+    "unilateral": false
+  },
+  {
+    "id": "neutral-grip-pull-up",
+    "name": "Neutral Grip Pull Up",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["lats"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "muscle-up",
+    "name": "Muscle Up",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["lats"],
+    "secondary": ["triceps", "chest"],
+    "unilateral": false
+  },
+  {
+    "id": "bent-over-row-barbell",
+    "name": "Bent Over Row (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bent-over-row-dumbbell",
+    "name": "Bent Over Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "bent-over-row-underhand-barbell",
+    "name": "Bent Over Row - Underhand (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack", "lats"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "pendlay-row-barbell",
+    "name": "Pendlay Row (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps", "lowerBack"],
+    "unilateral": false
+  },
+  {
+    "id": "one-arm-row-dumbbell",
+    "name": "One Arm Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack", "lats"],
+    "secondary": ["biceps"],
+    "unilateral": true
+  },
+  {
+    "id": "seated-row-cable",
+    "name": "Seated Row (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-row-machine",
+    "name": "Seated Row (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-wide-grip-row-cable",
+    "name": "Seated Wide Grip Row (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "t-bar-row",
+    "name": "T Bar Row",
+    "equipment": "plate",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-supported-row-dumbbell",
+    "name": "Chest Supported Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-supported-row-machine",
+    "name": "Chest Supported Row (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "high-row-machine",
+    "name": "High Row (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["lats", "upperBack"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "iso-lateral-row-machine",
+    "name": "Iso-Lateral Row (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": true
+  },
+  {
+    "id": "inverted-row",
+    "name": "Inverted Row",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "deadlift-barbell",
+    "name": "Deadlift (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["lowerBack", "glutes", "hamstrings"],
+    "secondary": ["traps", "forearms", "quads"],
+    "unilateral": false
+  },
+  {
+    "id": "deadlift-dumbbell",
+    "name": "Deadlift (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["lowerBack", "glutes", "hamstrings"],
+    "secondary": ["traps", "forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "deadlift-smith-machine",
+    "name": "Deadlift (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["lowerBack", "glutes", "hamstrings"],
+    "secondary": ["traps"],
+    "unilateral": false
+  },
+  {
+    "id": "deadlift-trap-bar",
+    "name": "Deadlift (Trap Bar)",
+    "equipment": "other",
+    "measurement": "weightReps",
+    "primary": ["glutes", "quads", "lowerBack"],
+    "secondary": ["hamstrings", "traps"],
+    "unilateral": false
+  },
+  {
+    "id": "sumo-deadlift-barbell",
+    "name": "Sumo Deadlift (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "adductors"],
+    "secondary": ["hamstrings", "lowerBack", "quads"],
+    "unilateral": false
+  },
+  {
+    "id": "romanian-deadlift-barbell",
+    "name": "Romanian Deadlift (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lowerBack"],
+    "unilateral": false
+  },
+  {
+    "id": "romanian-deadlift-dumbbell",
+    "name": "Romanian Deadlift (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lowerBack"],
+    "unilateral": false
+  },
+  {
+    "id": "stiff-leg-deadlift-barbell",
+    "name": "Stiff Leg Deadlift (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["hamstrings"],
+    "secondary": ["glutes", "lowerBack"],
+    "unilateral": false
+  },
+  {
+    "id": "rack-pull-barbell",
+    "name": "Rack Pull (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["lowerBack", "traps"],
+    "secondary": ["glutes", "hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "good-morning-barbell",
+    "name": "Good Morning (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["hamstrings", "lowerBack"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "back-extension",
+    "name": "Back Extension",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["lowerBack"],
+    "secondary": ["glutes", "hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "back-extension-machine",
+    "name": "Back Extension (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["lowerBack"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "squat-barbell",
+    "name": "Squat (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes", "adductors", "lowerBack"],
+    "unilateral": false
+  },
+  {
+    "id": "front-squat-barbell",
+    "name": "Front Squat (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes", "abs"],
+    "unilateral": false
+  },
+  {
+    "id": "squat-smith-machine",
+    "name": "Squat (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "squat-dumbbell",
+    "name": "Squat (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "squat-bodyweight",
+    "name": "Squat (Bodyweight)",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "box-squat-barbell",
+    "name": "Box Squat (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "goblet-squat-kettlebell",
+    "name": "Goblet Squat (Kettlebell)",
+    "equipment": "kettlebell",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "hack-squat-machine",
+    "name": "Hack Squat (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "pendulum-squat-machine",
+    "name": "Pendulum Squat (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "belt-squat-machine",
+    "name": "Belt Squat (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "leg-press",
+    "name": "Leg Press",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes", "adductors"],
+    "unilateral": false
+  },
+  {
+    "id": "single-leg-press",
+    "name": "Single Leg Press",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": true
+  },
+  {
+    "id": "leg-extension-machine",
+    "name": "Leg Extension (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "lunge-barbell",
+    "name": "Lunge (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "lunge-dumbbell",
+    "name": "Lunge (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "lunge-bodyweight",
+    "name": "Lunge (Bodyweight)",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "walking-lunge-dumbbell",
+    "name": "Walking Lunge (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-lunge-dumbbell",
+    "name": "Reverse Lunge (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "quads"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "bulgarian-split-squat-dumbbell",
+    "name": "Bulgarian Split Squat (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "step-up-dumbbell",
+    "name": "Step Up (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "lying-leg-curl-machine",
+    "name": "Lying Leg Curl (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["hamstrings"],
+    "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-leg-curl-machine",
+    "name": "Seated Leg Curl (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["hamstrings"],
+    "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "standing-leg-curl-machine",
+    "name": "Standing Leg Curl (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "nordic-curl",
+    "name": "Nordic Curl",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "hip-thrust-barbell",
+    "name": "Hip Thrust (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "hip-thrust-machine",
+    "name": "Hip Thrust (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "glute-bridge-barbell",
+    "name": "Glute Bridge (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "glute-kickback-cable",
+    "name": "Glute Kickback (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "glute-kickback-machine",
+    "name": "Glute Kickback (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": true
+  },
+  {
+    "id": "cable-pull-through",
+    "name": "Cable Pull Through",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "equipment": "kettlebell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "hamstrings"],
+    "secondary": ["lowerBack", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "hip-abductor-machine",
+    "name": "Hip Abductor (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["abductors"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "hip-adductor-machine",
+    "name": "Hip Adductor (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["adductors"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "standing-calf-raise-machine",
+    "name": "Standing Calf Raise (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "seated-calf-raise-machine",
+    "name": "Seated Calf Raise (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "seated-calf-raise-plate-loaded",
+    "name": "Seated Calf Raise (Plate Loaded)",
+    "equipment": "plate",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "calf-press-on-leg-press",
+    "name": "Calf Press on Leg Press",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "calf-press-on-seated-leg-press",
+    "name": "Calf Press on Seated Leg Press",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "standing-calf-raise-dumbbell",
+    "name": "Standing Calf Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "standing-calf-raise-smith-machine",
+    "name": "Standing Calf Raise (Smith Machine)",
+    "equipment": "smith",
+    "measurement": "weightReps",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "bicep-curl-barbell",
+    "name": "Bicep Curl (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "bicep-curl-dumbbell",
+    "name": "Bicep Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "bicep-curl-cable",
+    "name": "Bicep Curl (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "bicep-curl-machine",
+    "name": "Bicep Curl (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "ez-bar-curl",
+    "name": "EZ Bar Curl",
+    "equipment": "ezBar",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "hammer-curl-dumbbell",
+    "name": "Hammer Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps", "forearms"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "hammer-curl-cable",
+    "name": "Hammer Curl (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["biceps", "forearms"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "incline-curl-dumbbell",
+    "name": "Incline Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "preacher-curl-barbell",
+    "name": "Preacher Curl (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "preacher-curl-dumbbell",
+    "name": "Preacher Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "preacher-curl-machine",
+    "name": "Preacher Curl (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "concentration-curl-dumbbell",
+    "name": "Concentration Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "spider-curl-dumbbell",
+    "name": "Spider Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-curl-barbell",
+    "name": "Reverse Curl (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["forearms"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "wrist-curl-barbell",
+    "name": "Wrist Curl (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["forearms"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "reverse-wrist-curl-dumbbell",
+    "name": "Reverse Wrist Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["forearms"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-pushdown-cable-straight-bar",
+    "name": "Triceps Pushdown (Cable - Straight Bar)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-pushdown-cable-rope",
+    "name": "Triceps Pushdown (Cable - Rope)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-extension-cable",
+    "name": "Triceps Extension (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-extension-dumbbell",
+    "name": "Triceps Extension (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-extension-machine",
+    "name": "Triceps Extension (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "overhead-triceps-extension-cable",
+    "name": "Overhead Triceps Extension (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "skullcrusher-barbell",
+    "name": "Skullcrusher (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "skullcrusher-dumbbell",
+    "name": "Skullcrusher (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-kickback-dumbbell",
+    "name": "Triceps Kickback (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "triceps-dip",
+    "name": "Triceps Dip",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["triceps"],
+    "secondary": ["chest", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "triceps-dip-assisted",
+    "name": "Triceps Dip (Assisted)",
+    "equipment": "machine",
+    "measurement": "assisted",
+    "primary": ["triceps"],
+    "secondary": ["chest", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-dip-machine",
+    "name": "Seated Dip (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["triceps"],
+    "secondary": ["chest"],
+    "unilateral": false
+  },
+  {
+    "id": "bench-dip",
+    "name": "Bench Dip",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["triceps"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "crunch-machine",
+    "name": "Crunch (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Cable Crunch",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "sit-up",
+    "name": "Sit Up",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "decline-crunch",
+    "name": "Decline Crunch",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "hanging-knee-raise",
+    "name": "Hanging Knee Raise",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": ["forearms"],
+    "unilateral": false
+  },
+  {
+    "id": "lying-leg-raise",
+    "name": "Lying Leg Raise",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "russian-twist",
+    "name": "Russian Twist",
+    "equipment": "bodyweight",
+    "measurement": "weightedBodyweight",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "torso-rotation-machine",
+    "name": "Torso Rotation (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "cable-woodchop",
+    "name": "Cable Woodchop",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["abs"],
+    "secondary": ["shoulders"],
+    "unilateral": true
+  },
+  {
+    "id": "ab-wheel",
+    "name": "Ab Wheel",
+    "equipment": "other",
+    "measurement": "reps",
+    "primary": ["abs"],
+    "secondary": ["lats"],
+    "unilateral": false
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": ["abs"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": true
+  },
+  {
+    "id": "hollow-hold",
+    "name": "Hollow Hold",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": ["abs"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "dead-hang",
+    "name": "Dead Hang",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": ["forearms"],
+    "secondary": ["lats"],
+    "unilateral": false
+  },
+  {
+    "id": "wall-sit",
+    "name": "Wall Sit",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "farmer-s-walk-dumbbell",
+    "name": "Farmer's Walk (Dumbbell)",
+    "equipment": "dumbbell",
+    "measurement": "weightDuration",
+    "primary": ["forearms", "traps"],
+    "secondary": ["abs"],
+    "unilateral": false
+  },
+  {
+    "id": "plate-pinch",
+    "name": "Plate Pinch",
+    "equipment": "plate",
+    "measurement": "weightDuration",
+    "primary": ["forearms"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "clean-barbell",
+    "name": "Clean (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "quads", "traps"],
+    "secondary": ["hamstrings", "shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "clean-and-jerk-barbell",
+    "name": "Clean and Jerk (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "shoulders", "glutes"],
+    "secondary": ["triceps", "traps"],
+    "unilateral": false
+  },
+  {
+    "id": "snatch-barbell",
+    "name": "Snatch (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "shoulders", "traps"],
+    "secondary": ["quads", "hamstrings"],
+    "unilateral": false
+  },
+  {
+    "id": "power-clean",
+    "name": "Power Clean",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["glutes", "hamstrings", "traps"],
+    "secondary": ["quads"],
+    "unilateral": false
+  },
+  {
+    "id": "thruster-barbell",
+    "name": "Thruster (Barbell)",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["quads", "shoulders"],
+    "secondary": ["glutes", "triceps"],
+    "unilateral": false
+  },
+  {
+    "id": "burpee",
+    "name": "Burpee",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["quads", "chest"],
+    "secondary": ["shoulders", "triceps", "abs"],
+    "unilateral": false
+  },
+  {
+    "id": "box-jump",
+    "name": "Box Jump",
+    "equipment": "bodyweight",
+    "measurement": "reps",
+    "primary": ["quads", "glutes"],
+    "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "jump-rope",
+    "name": "Jump Rope",
+    "equipment": "other",
+    "measurement": "duration",
+    "primary": ["calves"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "battle-ropes",
+    "name": "Battle Ropes",
+    "equipment": "other",
+    "measurement": "duration",
+    "primary": ["shoulders"],
+    "secondary": ["abs"],
+    "unilateral": false
+  },
+  {
+    "id": "sled-push",
+    "name": "Sled Push",
+    "equipment": "other",
+    "measurement": "weightDuration",
+    "primary": ["quads", "glutes"],
+    "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "running",
+    "name": "Running",
+    "equipment": "other",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "running-treadmill",
+    "name": "Running (Treadmill)",
+    "equipment": "machine",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "walking",
+    "name": "Walking",
+    "equipment": "other",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "cycling",
+    "name": "Cycling",
+    "equipment": "other",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "cycling-indoor",
+    "name": "Cycling (Indoor)",
+    "equipment": "machine",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "rowing-machine",
+    "name": "Rowing (Machine)",
+    "equipment": "machine",
+    "measurement": "distanceDuration",
+    "primary": ["upperBack"],
+    "secondary": ["lats", "quads"],
+    "unilateral": false
+  },
+  {
+    "id": "elliptical-machine",
+    "name": "Elliptical Machine",
+    "equipment": "machine",
+    "measurement": "distanceDuration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "stair-climber",
+    "name": "Stair Climber",
+    "equipment": "machine",
+    "measurement": "distanceDuration",
+    "primary": ["glutes", "quads"],
+    "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "swimming",
+    "name": "Swimming",
+    "equipment": "other",
+    "measurement": "distanceDuration",
+    "primary": ["lats"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "stretching",
+    "name": "Stretching",
+    "equipment": "bodyweight",
+    "measurement": "duration",
+    "primary": [],
+    "secondary": [],
+    "unilateral": false
+  }
+]
