@@ -3,7 +3,7 @@ import type { Exercise, SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { INTERVAL_PRESETS, MOST_ROUNDS, SHORTEST_WORK, type IntervalPlan } from "../../data/intervals";
 import { useMessages } from "../../i18n";
-import { signalEnd } from "../../platform/signal";
+import { ring } from "../alarm/alarm";
 import { unlockSound } from "../../platform/sound";
 import { useWakeLock } from "../../platform/wakeLock";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -39,7 +39,7 @@ export function IntervalTimer({ entryId, exercise, sets, onClose }: IntervalTime
   const change = running && phase!.kind !== "ready" ? `${phase!.kind} ${phase!.round}` : null;
   useEffect(() => {
     if (change) {
-      signalEnd(settings);
+      ring(settings);
     }
     // Only a new phase signals, not a changed setting
     // eslint-disable-next-line react-hooks/exhaustive-deps
