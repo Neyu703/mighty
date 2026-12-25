@@ -18,6 +18,8 @@ import { MuscleWeeks } from "./MuscleWeeks";
 import { Recovery } from "./Recovery";
 import { StuckLifts } from "./StuckLifts";
 import { WeekTargets } from "./WeekTargets";
+import { monthsOf } from "../../core/monthReport";
+import { MonthReport } from "./MonthReport";
 import { YearReview } from "./YearReview";
 
 /** Totals across all exercises. */
@@ -35,6 +37,8 @@ export function TrainingStats() {
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [recovery, setRecovery] = useState(false);
   const [year, setYear] = useState<number | null>(null);
+  const [month, setMonth] = useState<number | null>(null);
+  const [allMonths, setAllMonths] = useState(false);
   const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
   const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt, factorOf);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
@@ -116,6 +120,22 @@ export function TrainingStats() {
       </button>
       {recovery && <Recovery onClose={() => setRecovery(false)} />}
       <StuckLifts />
+      <h2 className="listTitle">{m.month.heading}</h2>
+      <div className="list">
+        {monthsOf(workouts)
+          .slice(0, allMonths ? undefined : 3)
+          .map((item) => (
+            <button key={item} type="button" className="row" onClick={() => setMonth(item)}>
+              <span className="row__text">{format.month(item)}</span>
+              <Icon name="chevron" />
+            </button>
+          ))}
+      </div>
+      {!allMonths && monthsOf(workouts).length > 3 && (
+        <button type="button" className="button button--quiet button--small" onClick={() => setAllMonths(true)}>
+          {m.month.all}
+        </button>
+      )}
       <h2 className="listTitle">{m.year.heading}</h2>
       <div className="list">
         {yearsOf(workouts).map((item) => (
@@ -125,6 +145,7 @@ export function TrainingStats() {
           </button>
         ))}
       </div>
+      {month !== null && <MonthReport month={month} workouts={workouts} onClose={() => setMonth(null)} />}
       {year !== null && <YearReview year={year} workouts={workouts} onClose={() => setYear(null)} />}
       {muscle && <MuscleWeeks muscle={muscle} onClose={() => setMuscle(null)} />}
     </>

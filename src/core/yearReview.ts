@@ -48,12 +48,13 @@ function longestStreak(workouts: Workout[]): number {
   return best;
 }
 
-function newRecords(workouts: Workout[], exerciseId: string, year: number): number {
+/** Sessions inside a span of time whose estimated 1RM beat everything before them. */
+export function newRecords(workouts: Workout[], exerciseId: string, inSpan: (time: number) => boolean): number {
   let best = 0;
   let count = 0;
   for (const { time, value } of seriesOf(sessionsOf(workouts, exerciseId), "best1RM")) {
     if (value > best) {
-      count += best > 0 && yearOf(time) === year ? 1 : 0;
+      count += best > 0 && inSpan(time) ? 1 : 0;
       best = value;
     }
   }
@@ -99,7 +100,7 @@ export function yearReviewOf(
       .slice(0, TOP_EXERCISES),
     records: [...exercises.keys()]
       .filter((id) => measurementOf(id) === "weightReps")
-      .reduce((total, id) => total + newRecords(workouts, id, year), 0),
+      .reduce((total, id) => total + newRecords(workouts, id, (time) => yearOf(time) === year), 0),
     month: volume > 0 ? largest(months) : null,
     weekday: largest(weekdays),
   };
