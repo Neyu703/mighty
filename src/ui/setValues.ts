@@ -1,6 +1,7 @@
-import type { SetField } from "../data/measurements";
+import type { Measurement, SetField } from "../data/measurements";
 import type { SetEntry, WeightUnit } from "../core/types";
 import { formatClock, fromKg, parseClock, parseDecimal, toKg } from "../core/units";
+import type { Messages } from "../i18n/en";
 
 /** Text shown in an input for one field of a set; distance is entered in kilometres. */
 export function fieldText(set: SetEntry, field: SetField, unit: WeightUnit): string {
@@ -47,4 +48,14 @@ export function setSummary(set: SetEntry, unit: WeightUnit): string {
     typeof set.calories === "number" ? `${set.calories} kcal` : "",
   ];
   return [weight + reps, ...rest].filter(Boolean).join(" · ") || "–";
+}
+
+export function fieldLabel(field: SetField, measurement: Measurement, unit: WeightUnit, m: Messages): string {
+  if (field !== "weight") {
+    return m.fields[field];
+  }
+  if (measurement === "weightedBodyweight") {
+    return m.fields.extraWeight;
+  }
+  return measurement === "assisted" ? m.fields.assistWeight : unit;
 }

@@ -9,6 +9,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectFieldsOf, selectUnitOf, selectWorkouts, selectWorkoutsFor } from "../../store/selectors";
 import { uiSlice, type Target } from "../../store/slices";
+import { fieldLabel } from "../setValues";
 import { Icon } from "./Icon";
 import { SetRow, type SetColumns } from "./SetRow";
 
@@ -58,15 +59,7 @@ export function SetTable({ target, entry, exercise, leaving, onOpenMenu, onRemov
     extras: fieldsOf(exercise.id, exercise.measurement).slice(fields.length),
     unit,
     reps: fields.includes("reps") ? repTarget(entry) : null,
-    label: (field) => {
-      if (field !== "weight") {
-        return m.fields[field];
-      }
-      if (exercise.measurement === "weightedBodyweight") {
-        return m.fields.extraWeight;
-      }
-      return exercise.measurement === "assisted" ? m.fields.assistWeight : unit;
-    },
+    label: (field) => fieldLabel(field, exercise.measurement, unit, m),
   };
 
   return (

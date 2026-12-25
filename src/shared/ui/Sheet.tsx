@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { leavesAsSheet } from "./leave";
 import { Icon, type IconName } from "./Icon";
+import { useReturnFocus } from "./useReturnFocus";
 
 /** Drag distance from which releasing closes the sheet. */
 const DISMISS_PX = 120;
@@ -12,6 +13,8 @@ const SWIPE_SHARE = 0.3;
 
 interface SheetProps {
   title: string;
+  /** Name of the dialog for screen readers, where the title changes all the time. */
+  label?: string | undefined;
   /** A second, small line under the title. */
   subtitle?: string;
   onClose: () => void;
@@ -32,6 +35,7 @@ interface SheetProps {
 /** Modal page that slides up; nested sheets stack in the browser's top layer. */
 export function Sheet({
   title,
+  label,
   subtitle,
   onClose,
   closeIcon = "back",
@@ -52,6 +56,7 @@ export function Sheet({
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  useReturnFocus();
 
   const body = useRef<HTMLDivElement>(null);
   // Always the newest one, for the listeners that are only added once
@@ -189,7 +194,7 @@ export function Sheet({
     <dialog
       ref={attach}
       className={`sheet${draggable ? " sheet--handle" : ""}${push ? " sheet--push" : ""}${leaving ? " sheet--leaving" : ""}`}
-      aria-label={title}
+      aria-label={label ?? title}
       onCancel={(event) => {
         // React lets the Escape of a nested dialog bubble up to here
         if (event.target !== ref.current) {

@@ -65,7 +65,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
         ref={ref}
         type="button"
         className={`restLine${rest ? " restLine--running" : set.done ? " restLine--done" : ""}`}
-        aria-label={m.rest.change(shown)}
+        aria-label={m.rest.change(shown, number)}
         aria-expanded={open}
         onClick={onToggle}
       >

@@ -131,6 +131,8 @@ export function Editor({ target }: { target: Target }) {
             ? m.history.editTitle
             : m.editor.templateTitle
       }
+      // The title of a running workout is its clock
+      label={running ? m.tabs.workout : undefined}
       subtitle={totals}
       onClose={running ? close : past ? closePast : closeTemplate}
       canClose={() => {

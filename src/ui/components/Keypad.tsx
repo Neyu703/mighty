@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { RPE_VALUES, type SetField } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
 import { WEIGHT_STEPS } from "../../data/progression";
@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkoutsFor, selectUnitOf, selectFieldsOf } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
-import { fieldText, parseField } from "../setValues";
+import { fieldLabel, fieldText, parseField } from "../setValues";
 import { ERASE, KeyGrid } from "../../shared/ui/KeyGrid";
 import { leavesAsPad } from "../../shared/ui/leave";
 import { Icon } from "./Icon";
@@ -52,11 +52,37 @@ export function Keypad() {
   const position = entry?.sets.findIndex((item) => item.id === active?.setId) ?? -1;
   const set = entry?.sets[position];
   const open = active !== null && set !== undefined && exercise !== undefined;
+  const described = useId();
+  const pad = useRef<HTMLDivElement>(null);
+  const cell = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setDraft(null);
     setRating(false);
   }, [active?.setId, active?.field]);
+
+  // The pad comes after the whole list, so a screen reader would not find it from the cell
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    cell.current = document.querySelector<HTMLElement>(".cell--active");
+    if (!pad.current!.contains(document.activeElement)) {
+      pad.current!.focus({ preventScroll: true });
+    }
+  }, [open, active?.setId, active?.field]);
+  useEffect(
+    () => () => {
+      if (document.activeElement === document.body) {
+        cell.current?.focus({ preventScroll: true });
+      }
+    },
+    [],
+  );
+  const attach = useCallback((node: HTMLDivElement | null) => {
+    pad.current = node;
+    return leavesAsPad(node);
+  }, []);
 
   const apply = (changes: Partial<SetEntry>) =>
     active && dispatch(editorSlice.actions.setChanged({ ...active, changes }));
@@ -141,7 +167,18 @@ export function Keypad() {
   return (
     <>
       <PlateHint />
-      <div ref={leavesAsPad} className="keypad" role="group" aria-label={m.keypad.label}>
+      <div
+        ref={attach}
+        className="keypad"
+        role="group"
+        tabIndex={-1}
+        aria-label={m.keypad.label}
+        aria-describedby={described}
+      >
+        {/* Which value is being typed and what it reads now */}
+        <p id={described} className="visuallyHidden" role="status">
+          {`${fieldLabel(active.field, exercise.measurement, unit, m)}, ${m.editor.set} ${position + 1}: ${fieldText(set, active.field, unit) || "–"}`}
+        </p>
         {rating ? (
           <>
             {RPE_VALUES.map((value) => (

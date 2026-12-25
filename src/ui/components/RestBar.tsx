@@ -1,5 +1,6 @@
 import { useInterval } from "@neyu703/react-lib";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { startsRest } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
@@ -23,12 +24,20 @@ export function useNow(active: boolean): number {
   return now;
 }
 
-/** Ends the running rest timer with the alarm; mounted once, so it also works while the workout is minimised. */
+/** Speaks the start and end of a pause and ends it with the alarm; mounted once, so it also works while the workout is minimised. */
 export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
   const settings = useAppSelector((state) => state.settings);
-  const over = useMessages().rest.over;
+  const { over, started } = useMessages().rest;
+  // A pause that was already running when the app started is not news
+  const seen = useRef(rest);
+  useEffect(() => {
+    if (startsRest(seen.current, rest)) {
+      dispatch(uiSlice.actions.uiChanged({ announcement: started(formatClock(rest!.totalSeconds)) }));
+    }
+    seen.current = rest;
+  }, [rest, started, dispatch]);
   useEffect(
     () =>
       rest

@@ -36,7 +36,7 @@ await page.locator('input[type="file"]').setInputFiles(csv);
 await shot("00-import-preview");
 check(await page.getByText("10 new workouts").isVisible(), "preview before importing");
 await button("Import").click();
-check((await page.getByRole("status").textContent()).includes("Imported 10 workouts"), "Strong import");
+check((await page.getByRole("status").first().textContent()).includes("Imported 10 workouts"), "Strong import");
 
 await button("Workout").click();
 await button("Start empty workout").click();

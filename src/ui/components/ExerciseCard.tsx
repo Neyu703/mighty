@@ -108,6 +108,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
     <section
       ref={card}
       className={`exercise${inSuperset ? " exercise--superset" : ""}`}
+      aria-label={exercise.name}
       style={{ viewTransitionName: `entry-${entry.id}` }}
     >
       <header className="exercise__head">
