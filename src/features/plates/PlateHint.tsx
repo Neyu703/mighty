@@ -4,6 +4,7 @@ import { load, loadingFor, plateId, type Loading } from "../../core/plates";
 import { previousSets, sessionsOf } from "../../core/stats";
 import { fromKg, inUnit } from "../../core/units";
 import { PLATE_SIZES } from "../../data/plates";
+import { PlateBar } from "./PlateBar";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts, selectUnitOf } from "../../store/selectors";
@@ -52,7 +53,6 @@ export function PlateHint() {
   const { perSide, total } = load(weight, loading);
   const list = perSide.length > 0 ? `${m.plates.perSide}: ${perSide.join(" + ")}` : m.plates.barOnly;
   const off = Math.abs(total - weight) >= 0.01;
-  const largest = PLATE_SIZES[unit][0]!;
 
   return (
     <>
@@ -62,13 +62,7 @@ export function PlateHint() {
       </button>
       {open && (
         <Prompt title={`${total} ${unit}`} body={m.plates.bar(`${loading.bar} ${unit}`)} onClose={() => setOpen(false)}>
-          <div className="plateBar" role="img" aria-label={list}>
-            {perSide.map((size, index) => (
-              <span key={index} className="plateBar__plate" style={{ height: `${40 + (60 * size) / largest}%` }}>
-                {size}
-              </span>
-            ))}
-          </div>
+          <PlateBar perSide={perSide} unit={unit} label={list} />
           <p className="plateBar__title">{m.plates.available}</p>
           <div className="chips chips--center">
             {PLATE_SIZES[unit].map((size) => {
