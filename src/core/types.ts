@@ -51,7 +51,14 @@ export interface SetEntry {
   restSeconds?: number | null;
 }
 
-export interface WorkoutExercise {
+/** What a routine aims for in one of its exercises; everything left out behaves as before. */
+export interface EntryTargets {
+  minReps?: number | null;
+  maxReps?: number | null;
+  targetRpe?: number | null;
+}
+
+export interface WorkoutExercise extends EntryTargets {
   id: string;
   exerciseId: string;
   notes: string;

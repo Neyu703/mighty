@@ -36,6 +36,10 @@ export interface SuggestInput {
   loading?: Loading | null;
   /** In a planned deload week: after how many weeks of training it comes. */
   deload?: number;
+  /** The targets of the routine for this exercise; it goes before every other range. */
+  targetRange?: [number, number];
+  /** Sets above this effort do not earn a step up. */
+  targetRpe?: number;
 }
 
 /** What one session amounts to: the hardest load and the sets done with it. */

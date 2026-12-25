@@ -44,7 +44,7 @@ export function buildContext(input: SuggestInput): RuleContext | null {
     ...input,
     ...top,
     daysSince: Math.floor((now - last.startedAt) / DAY),
-    range: exercise.repRange ?? input.range ?? repRange(exercise, Math.max(...reps)),
+    range: input.targetRange ?? exercise.repRange ?? input.range ?? repRange(exercise, Math.max(...reps)),
     lowestReps: Math.min(...reps),
     lowestSeconds: Math.min(...top.sets.map((set) => set.seconds ?? 0)),
     weighted: MEASUREMENTS[exercise.measurement].fields.some((field) => field === "weight"),

@@ -2,10 +2,10 @@
  * A template as text that can be passed on: the content of a file, or packed into the fragment of a
  * link, which browsers never send to a server. Everything read here is untrusted.
  */
-import { MEASUREMENT_IDS, SET_TYPES } from "../data/measurements";
+import { MEASUREMENT_IDS, RPE_VALUES, SET_TYPES } from "../data/measurements";
 import { EQUIPMENT, MUSCLES } from "../data/muscles";
 import { newId } from "./ids";
-import type { Exercise, SetEntry, Template, WorkoutExercise } from "./types";
+import type { EntryTargets, Exercise, SetEntry, Template, WorkoutExercise } from "./types";
 import { createSet } from "./workout";
 
 const APP = "mighty-template";
@@ -89,6 +89,15 @@ const readSet = (set: Loose): SetEntry =>
     side: set.side === "left" || set.side === "right" ? set.side : null,
   });
 
+/** Only targets that are set end up on the entry, so templates without them stay as they were. */
+function readTargets(entry: Loose): EntryTargets {
+  const reps = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null);
+  const minReps = reps(entry.minReps);
+  const maxReps = reps(entry.maxReps);
+  const targetRpe = RPE_VALUES.find((value) => value === entry.targetRpe);
+  return { ...(minReps && { minReps }), ...(maxReps && { maxReps }), ...(targetRpe && { targetRpe }) };
+}
+
 const readExercise = (exercise: Loose): Exercise => ({
   id: required(exercise.id, LIMITS.name),
   name: required(exercise.name, LIMITS.name),
@@ -143,6 +152,7 @@ export function readTemplate(input: string, known: Exercise[]): SharedTemplate |
         notes: text(entry.notes, LIMITS.notes),
         supersetId: supersets.get(entry.supersetId) ?? null,
         restSeconds: amount(entry.restSeconds),
+        ...readTargets(entry),
         sets: list(entry.sets, LIMITS.sets).map(readSet),
       };
     });

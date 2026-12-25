@@ -652,3 +652,12 @@ button.row:active {
     animation: none;
   }
 }
+
+.exercise__target {
+  color: var(--label-secondary);
+  font-size: 0.8125rem;
+}
+
+.exercise__meta .tag + .exercise__target {
+  margin-left: 0.5rem;
+}

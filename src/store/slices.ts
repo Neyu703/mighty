@@ -5,6 +5,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type {
   AppData,
   BodyEntry,
+  EntryTargets,
   Exercise,
   Programme,
   RestTimer,
@@ -169,7 +170,9 @@ export const editorSlice = createSlice({
     },
     entryChanged: (
       state,
-      action: PayloadAction<EntryRef & { changes: Partial<Pick<WorkoutExercise, "notes" | "restSeconds">> }>,
+      action: PayloadAction<
+        EntryRef & { changes: Partial<Pick<WorkoutExercise, "notes" | "restSeconds">> & EntryTargets }
+      >,
     ) => {
       const entry = entryOf(state, action.payload);
       if (entry) {
