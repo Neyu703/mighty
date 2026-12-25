@@ -19,6 +19,19 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  // Five names fit a phone only in the smaller size and as wide as each one needs
+  &:has(> :nth-child(5)) {
+    @media (min-width: 360px) {
+      grid-auto-columns: minmax(max-content, 1fr);
+      overflow-x: auto;
+    }
+
+    button {
+      padding: 0 2px;
+      font-size: 0.8125rem;
+    }
+  }
 }
 
 .chart {
