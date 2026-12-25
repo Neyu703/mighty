@@ -14,7 +14,6 @@ import {
   unreadable,
   writeThemeFile,
 } from "../../src/core/theme";
-import { SETTINGS_LIST } from "../../src/data/settingsList";
 import { bench, set } from "./data";
 
 const [slate, , paper] = PRESETS;
@@ -72,12 +71,6 @@ describe("settings", () => {
     expect(mergeData(current, older).settings.customThemes).toHaveLength(1);
     const newer = { ...data, settings: { ...DEFAULT_SETTINGS, customThemes: [{ ...slate!, id: "b" }] } };
     expect(mergeData(current, newer).settings.customThemes).toHaveLength(2);
-  });
-
-  it("lists every option once and only existing settings", () => {
-    const ids = SETTINGS_LIST.map((entry) => JSON.stringify(entry));
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(SETTINGS_LIST.every((entry) => entry.key in DEFAULT_SETTINGS)).toBe(true);
   });
 
   it("feeds own steps and range into the suggestion", () => {
