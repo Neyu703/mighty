@@ -30,7 +30,7 @@ export const training = defineSection(
     flashScreen: toggle({ en: "Flash the screen", de: "Bildschirm aufblinken lassen" }, false),
     strengthLevel: toggle({ en: "Show strength level", de: "Kraftniveau anzeigen" }, true),
     showRecords: toggle({ en: "Point out new records", de: "Neue Rekorde anzeigen" }, true),
-    idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Workout beenden anbieten" }, "20", {
+    idleMinutes: choice({ en: "Offer to end a forgotten workout", de: "Vergessenes Training beenden anbieten" }, "20", {
       "0": { en: "Never", de: "Nie" },
       "10": { en: "After 10 min", de: "Nach 10 min" },
       "20": { en: "After 20 min", de: "Nach 20 min" },
@@ -46,38 +46,27 @@ export const training = defineSection(
     appleHealth: toggle(
       { en: "Offer Apple Health after a workout", de: "Apple Health nach dem Training anbieten" },
       false,
-      { advanced: true },
     ),
-    showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true, { advanced: true }),
-    effortScale: choice(
-      { en: "Effort as", de: "Anstrengung als" },
-      "rpe",
-      { rpe: { en: "RPE", de: "RPE" }, rir: { en: "Reps in reserve", de: "Wdh in Reserve" } },
-      { advanced: true },
-    ),
-    nextAtEnd: choice(
-      { en: "Next on the last field", de: "Weiter im letzten Feld" },
-      "tick",
-      { tick: { en: "Ticks", de: "Hakt ab" }, close: { en: "Closes", de: "Schließt" } },
-      { advanced: true },
-    ),
-    dropShare: choice(
-      { en: "Drop set weight", de: "Gewicht im Dropsatz" },
-      "80",
-      {
-        "0": { en: "Leave as it is", de: "Unverändert" },
-        "70": { en: "70 % of the set above", de: "70 % vom Satz darüber" },
-        "80": { en: "80 % of the set above", de: "80 % vom Satz darüber" },
-        "90": { en: "90 % of the set above", de: "90 % vom Satz darüber" },
-      },
-      { advanced: true },
-    ),
+    showPrevious: toggle({ en: "Show previous column", de: "Spalte „Zuletzt“" }, true),
+    effortScale: choice({ en: "Effort as", de: "Anstrengung als" }, "rpe", {
+      rpe: { en: "RPE", de: "RPE" },
+      rir: { en: "Reps in reserve", de: "Wdh in Reserve" },
+    }),
+    nextAtEnd: choice({ en: "Next on the last field", de: "Weiter im letzten Feld" }, "tick", {
+      tick: { en: "Ticks", de: "Hakt ab" },
+      close: { en: "Closes", de: "Schließt" },
+    }),
+    dropShare: choice({ en: "Drop set weight", de: "Gewicht im Dropsatz" }, "80", {
+      "0": { en: "Leave as it is", de: "Unverändert" },
+      "70": { en: "70 % of the set above", de: "70 % vom Satz darüber" },
+      "80": { en: "80 % of the set above", de: "80 % vom Satz darüber" },
+      "90": { en: "90 % of the set above", de: "90 % vom Satz darüber" },
+    }),
     /** Own rest per set type; a missing one uses the default rest. */
     restByType: numberPerKey(SET_TYPES.filter((type) => type !== "normal") as SetType[], {
       label: (type) => ({ en: `Rest after ${en.editor.types[type]}`, de: `Pause nach ${de.editor.types[type]}` }),
       number: "duration",
       fallback: DEFAULT,
-      advanced: true,
     }),
   },
 );

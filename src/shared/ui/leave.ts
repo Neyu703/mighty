@@ -67,7 +67,11 @@ export const leavesAsSheet = (node: HTMLElement | null): (() => void) | undefine
   node
     ? () => {
         if (!node.classList.contains("sheet--leaving")) {
-          leave(node, { transform: "translateY(100%)" }, false);
+          leave(
+            node,
+            { transform: node.classList.contains("sheet--push") ? "translateX(100%)" : "translateY(100%)" },
+            false,
+          );
         }
       }
     : undefined;

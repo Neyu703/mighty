@@ -1,48 +1,49 @@
 import { useState } from "react";
-import { scheduleAlarm } from "../../features/alarm/alarm";
-import { unlockSound } from "../../platform/sound";
-import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
-import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
-import { GymPrompt } from "../../features/gyms/GymPrompt";
-import { useFormat, useMessages } from "../../i18n";
-import { useAppDispatch, useAppSelector } from "../../store";
-import { settingsSlice } from "../../store/slices";
-import { ExportSheet } from "../components/ExportSheet";
-import { ImportButton } from "../components/ImportButton";
-import { RestorePoints } from "../components/RestorePoints";
-import { Icon } from "../components/Icon";
+import { searchSettings } from "../../core/settingsPages";
+import { useFormat, useLanguage, useMessages } from "../../i18n";
+import { PAGE_GROUPS, PAGES, type Page } from "../../settings/pages";
+import { Icon, type IconName } from "../components/Icon";
 import { SettingRow, useText } from "../components/SettingRow";
-import { ThemeEditor } from "./ThemeEditor";
-import { saveBackup } from "../dataTransfer";
+import { SettingsPage } from "./settings/SettingsPage";
+import { useShown } from "./settings/useShown";
+
+const ICONS: Record<Page["id"], { icon: IconName; tone: "tint" | "green" | "orange" | "red" | "grey" }> = {
+  training: { icon: "workout", tone: "tint" },
+  rest: { icon: "timer", tone: "orange" },
+  gym: { icon: "plate", tone: "grey" },
+  suggestions: { icon: "bulb", tone: "green" },
+  look: { icon: "drop", tone: "tint" },
+  general: { icon: "globe", tone: "grey" },
+  goals: { icon: "chart", tone: "green" },
+  profile: { icon: "person", tone: "orange" },
+  health: { icon: "heart", tone: "red" },
+  data: { icon: "archive", tone: "grey" },
+};
+
+function PageRow({ page, onOpen }: { page: Page; onOpen: () => void }) {
+  const text = useText();
+  const shown = useShown();
+  const { icon, tone } = ICONS[page.id];
+  return (
+    <button type="button" className="row" onClick={onOpen}>
+      <span className={`settings__tile settings__tile--${tone}`}>
+        <Icon name={icon} />
+      </span>
+      <span className="row__text">{text(page.title)}</span>
+      {page.value && <span className="hint settings__value">{shown(page.value)}</span>}
+      <Icon name="chevron" />
+    </button>
+  );
+}
 
 export function Settings() {
   const m = useMessages();
   const format = useFormat();
-  const dispatch = useAppDispatch();
-  const settings = useAppSelector((state) => state.settings);
-  const [exporting, setExporting] = useState(false);
+  const language = useLanguage();
   const [query, setQuery] = useState("");
-  const [advanced, setAdvanced] = useState<string[]>([]);
-  const [theming, setTheming] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const gymName = settings.gyms.find((gym) => gym.id === settings.gymId)?.name;
-  const text = useText();
-  const needle = query.trim().toLowerCase();
-  const themeName =
-    settings.themeId === SYSTEM_THEME
-      ? m.theme.system
-      : resolveTheme(settings.themeId, settings.customThemes, true).name;
-  const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
-  const current = settings as unknown as Record<string, unknown>;
-  const differs = (key: string) => JSON.stringify(current[key]) !== JSON.stringify(defaults[key]);
-  const previewAlarm = () => {
-    unlockSound();
-    scheduleAlarm(settings, Date.now() + (settings.countdownBeeps ? 3100 : 0), () => undefined);
-  };
-  const reset = (keys: string[]) => {
-    const changes = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
-    dispatch(settingsSlice.actions.settingsChanged(changes));
-  };
+  const [opened, setOpened] = useState<Page["id"] | null>(null);
+  const page = PAGES.find((item) => item.id === opened);
+  const found = query.trim() ? searchSettings(query, language) : null;
   return (
     <>
       <h1 className="pageTitle">{m.settings.title}</h1>
@@ -54,91 +55,35 @@ export function Settings() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {SETTING_SECTIONS.map(({ id, title, fields }) => {
-        const all = Object.entries(fields).flatMap(([name, field]) => field.rows.map((row) => ({ name, row })));
-        const open = advanced.includes(id);
-        const shown = all.filter(({ row }) =>
-          needle ? text(row.label).toLowerCase().includes(needle) : open || !row.advanced,
-        );
-        if (shown.length === 0) {
-          return null;
-        }
-        return (
-          <section key={id} className="group">
-            <h2 className="listTitle">{text(title)}</h2>
-            <div className="list">
-              {id === "look" && !needle && (
-                <button type="button" className="row" onClick={() => setTheming(true)}>
-                  <span className="row__text">{m.theme.title}</span>
-                  <span className="hint">{themeName}</span>
-                  <Icon name="chevron" />
-                </button>
-              )}
-              {id === "plates" && !needle && (
-                <button type="button" className="row" onClick={() => setPicking(true)}>
-                  <span className="row__text">{m.gyms.title}</span>
-                  <span className="hint">{gymName}</span>
-                  <Icon name="chevron" />
-                </button>
-              )}
-              {shown.map(({ name, row }) => (
+      {found ? (
+        <>
+          {found.map(({ page: match, entries }) => (
+            <div key={match.id} className="list">
+              <PageRow page={match} onOpen={() => setOpened(match.id)} />
+              {entries.map(({ name, row }) => (
                 <SettingRow key={`${name}-${row.id}`} name={name} row={row} />
               ))}
-              {id === "training" && !needle && (
-                <button type="button" className="row row--action" onClick={previewAlarm}>
-                  {m.prefs.testAlarm}
-                </button>
-              )}
             </div>
-            {!needle && (
-              <div className="group__actions">
-                {all.some(({ row }) => row.advanced) && (
-                  <button
-                    type="button"
-                    className="button button--quiet button--small"
-                    aria-expanded={open}
-                    onClick={() => setAdvanced(open ? advanced.filter((item) => item !== id) : [...advanced, id])}
-                  >
-                    {open ? m.prefs.less : m.prefs.more}
-                  </button>
-                )}
-                {all.some(({ name }) => differs(name)) && (
-                  <button
-                    type="button"
-                    className="button button--quiet button--small group__reset"
-                    onClick={() => reset(all.map(({ name }) => name))}
-                  >
-                    {m.prefs.reset}
-                  </button>
-                )}
-              </div>
-            )}
-          </section>
-        );
-      })}
-      <h2 className="listTitle">{m.settings.data}</h2>
-      <div className="list">
-        <button type="button" className="row row--action" onClick={() => void dispatch(saveBackup())}>
-          {m.settings.backup}
-        </button>
-        <ImportButton className="row row--action" />
-        <button type="button" className="row row--action" onClick={() => setExporting(true)}>
-          {m.settings.export}
-        </button>
-      </div>
-      <p className="hint">
-        {settings.lastBackupAt ? m.settings.lastBackup(format.day(settings.lastBackupAt)) : m.settings.neverBackedUp}.{" "}
-        {m.settings.dataNote}
-      </p>
-      <RestorePoints />
-      <h2 className="listTitle">{m.settings.about}</h2>
-      <p className="hint">
-        {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}
-      </p>
-      <p className="hint">{m.settings.credit}</p>
-      {picking && <GymPrompt onClose={() => setPicking(false)} />}
-      {theming && <ThemeEditor onClose={() => setTheming(false)} />}
-      {exporting && <ExportSheet onClose={() => setExporting(false)} />}
+          ))}
+          {found.length === 0 && <p className="empty">{m.prefs.nothing}</p>}
+        </>
+      ) : (
+        <>
+          {PAGE_GROUPS.map((pages) => (
+            <div key={pages[0]!.id} className="list settings__menu">
+              {pages.map((item) => (
+                <PageRow key={item.id} page={item} onOpen={() => setOpened(item.id)} />
+              ))}
+            </div>
+          ))}
+          <p className="hint settings__about">
+            {m.settings.version} {__APP_VERSION__} · {format.day(__BUILD_TIME__)}
+            <br />
+            {m.settings.credit}
+          </p>
+        </>
+      )}
+      {page && <SettingsPage page={page} onClose={() => setOpened(null)} />}
     </>
   );
 }

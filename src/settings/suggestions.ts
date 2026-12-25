@@ -37,21 +37,19 @@ export const suggestions = defineSection(
     volumeFeedback: toggle({ en: "Ask how muscles felt", de: "Nach Muskelgefühl fragen" }, true),
     deloadEvery: count({ en: "Deload after weeks", de: "Deload nach Wochen" }, { en: "Off", de: "Aus" }),
     /** Fixed target range; 0 lets the app pick one from the last sets. */
-    repMin: count({ en: "Reps from", de: "Wdh von" }, AUTO, { advanced: true }),
-    repMax: count({ en: "Reps to", de: "Wdh bis" }, AUTO, { advanced: true }),
+    repMin: count({ en: "Reps from", de: "Wdh von" }, AUTO),
+    repMax: count({ en: "Reps to", de: "Wdh bis" }, AUTO),
     /** Muscles an injury rules out; stores the ones switched off. */
-    excludedMuscles: exclude(
-      MUSCLES,
-      (muscle) => ({ en: `Train ${en.muscles[muscle]}`, de: `${de.muscles[muscle]} trainieren` }),
-      { advanced: true },
-    ),
+    excludedMuscles: exclude(MUSCLES, (muscle) => ({
+      en: `Train ${en.muscles[muscle]}`,
+      de: `${de.muscles[muscle]} trainieren`,
+    })),
     /** Own weight steps, in the chosen unit. */
     steps: numberPerKey(STEP_EQUIPMENT, {
       label: (equipment) => ({ en: `Step: ${en.equipment[equipment]}`, de: `Schritt: ${de.equipment[equipment]}` }),
       number: "decimal",
       fallback: DEFAULT,
       shown: (equipment, all) => WEIGHT_STEPS[equipment][all["unit"] === "lb" ? "lb" : "kg"],
-      advanced: true,
     }),
   },
 );

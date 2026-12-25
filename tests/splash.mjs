@@ -43,6 +43,7 @@ const appAssets = /assets\/index-.*\.js/;
   await splash(page).waitFor({ state: "detached", timeout: 800 });
   check(true, "a tap skips it");
   await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: /^Appearance/ }).click();
   await page.getByLabel("Start animation").click();
   await page.waitForTimeout(300);
   // Blocked app file, so nothing rewrites the preference before it is read

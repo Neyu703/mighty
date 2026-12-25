@@ -20,7 +20,6 @@ export type Input = boolean | string | number | null;
 export interface Row<Value = unknown> {
   id: string;
   label: Label;
-  advanced?: boolean;
   control: Control;
   /** @param all every setting, for rows whose shown value depends on another one */
   read(value: Value, all: Readonly<Record<string, unknown>>): Input;
@@ -47,10 +46,6 @@ export const defineSection = <Fields>(id: string, title: Label, fields: Fields):
   fields,
 });
 
-interface RowOptions {
-  advanced?: boolean;
-}
-
 const whole = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
 export const hidden = <Value>(initial: Value, parse: Field<Value>["parse"]): Field<Value> => ({
@@ -59,17 +54,16 @@ export const hidden = <Value>(initial: Value, parse: Field<Value>["parse"]): Fie
   rows: [],
 });
 
-export const toggle = (label: Label, initial: boolean, options: RowOptions = {}): Field<boolean> => ({
+export const toggle = (label: Label, initial: boolean): Field<boolean> => ({
   initial,
   parse: (stored) => (typeof stored === "boolean" ? stored : undefined),
-  rows: [{ ...options, id: "", label, control: { kind: "toggle" }, read: (value) => value, write: (_, on) => !!on }],
+  rows: [{ id: "", label, control: { kind: "toggle" }, read: (value) => value, write: (_, on) => !!on }],
 });
 
 export function choice<Value extends string>(
   label: Label,
   initial: NoInfer<Value>,
   choices: Record<Value, Label>,
-  options: RowOptions = {},
 ): Field<Value> {
   const entries = (Object.entries(choices) as [Value, Label][]).map(([value, text]) => ({ value, label: text }));
   const parse = (stored: unknown) => entries.find((entry) => entry.value === stored)?.value;
@@ -78,7 +72,6 @@ export function choice<Value extends string>(
     parse,
     rows: [
       {
-        ...options,
         id: "",
         label,
         control: { kind: "choice", options: entries },
@@ -89,12 +82,11 @@ export function choice<Value extends string>(
   };
 }
 
-export const duration = (label: Label, initial: number, options: RowOptions = {}): Field<number> => ({
+export const duration = (label: Label, initial: number): Field<number> => ({
   initial,
   parse: (stored) => (whole(stored) ? stored : undefined),
   rows: [
     {
-      ...options,
       id: "",
       label,
       control: { kind: "number", number: "duration" },
@@ -105,12 +97,11 @@ export const duration = (label: Label, initial: number, options: RowOptions = {}
 });
 
 /** A whole number where 0 means "decide for me". */
-export const count = (label: Label, unset: Label, options: RowOptions = {}): Field<number> => ({
+export const count = (label: Label, unset: Label): Field<number> => ({
   initial: 0,
   parse: (stored) => (whole(stored) ? stored : undefined),
   rows: [
     {
-      ...options,
       id: "",
       label,
       control: { kind: "number", number: "integer", unset, clear: unset },
@@ -129,7 +120,6 @@ export function numberPerKey<Key extends string>(
     fallback: Label;
     /** What to show while there is no own value; nothing shows the fallback label. */
     shown?: (key: Key, all: Readonly<Record<string, unknown>>) => number;
-    advanced?: boolean;
   },
 ): Field<Partial<Record<Key, number>>> {
   type Value = Partial<Record<Key, number>>;
@@ -150,7 +140,6 @@ export function numberPerKey<Key extends string>(
     rows: keys.map((key) => ({
       id: key,
       label: row.label(key),
-      advanced: row.advanced,
       control: { kind: "number", number: row.number, unset: row.fallback, clear: row.fallback },
       read: (value, all) => value[key] ?? row.shown?.(key, all) ?? null,
       // A decimal of 0 is no step at all, a rest of 0 means "no rest"
@@ -163,16 +152,11 @@ export function numberPerKey<Key extends string>(
 }
 
 /** A list of things that can each be switched off; stores what is off. */
-export function exclude<Key extends string>(
-  keys: readonly Key[],
-  label: (key: Key) => Label,
-  options: RowOptions = {},
-): Field<Key[]> {
+export function exclude<Key extends string>(keys: readonly Key[], label: (key: Key) => Label): Field<Key[]> {
   return {
     initial: [],
     parse: (stored) => (Array.isArray(stored) ? keys.filter((key) => stored.includes(key)) : undefined),
     rows: keys.map((key) => ({
-      ...options,
       id: key,
       label: label(key),
       control: { kind: "toggle" },

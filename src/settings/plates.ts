@@ -23,10 +23,9 @@ export const plates = defineSection(
       shown: (bar, all) => BARS[bar][all["unit"] === "lb" ? "lb" : "kg"],
     }),
     /** Plate sizes the gym does not have. */
-    platesOff: exclude(
-      [...LABELS.keys()],
-      (id) => ({ en: `Plate ${LABELS.get(id)}`, de: `Scheibe ${LABELS.get(id)}` }),
-      { advanced: true },
-    ),
+    platesOff: exclude([...LABELS.keys()], (id) => ({
+      en: `Plate ${LABELS.get(id)}`,
+      de: `Scheibe ${LABELS.get(id)}`,
+    })),
   },
 );

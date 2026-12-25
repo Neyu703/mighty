@@ -17,11 +17,13 @@ export function slidingPill(row: HTMLElement | null): (() => void) | undefined {
       row.classList.remove("pill", "pill--moves");
       return;
     }
+    // The class makes the row the offset parent, so it has to be there before anything is measured
+    const first = !row.classList.contains("pill");
+    row.classList.add("pill");
     row.style.setProperty("--pill-x", `${chosen.offsetLeft}px`);
     row.style.setProperty("--pill-w", `${chosen.offsetWidth}px`);
     row.style.setProperty("--pill-scale", String(chosen.offsetWidth / BASE_PX));
-    if (!row.classList.contains("pill")) {
-      row.classList.add("pill");
+    if (first) {
       // The first placing must not glide in from the left edge
       frame = requestAnimationFrame(() => row.classList.add("pill--moves"));
     }

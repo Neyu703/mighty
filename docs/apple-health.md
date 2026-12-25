@@ -1,7 +1,8 @@
 # Apple Health
 
 A web app cannot write to Apple Health. A shortcut can, so Mighty hands it each workout through a
-link. Turn on **Settings > Training > Offer Apple Health after a workout**.
+link. Turn on **Settings > Apple Health > Offer Apple Health after a workout**; the same page shows
+these steps.
 
 Build the shortcut once in the Shortcuts app and name it `Mighty to Health`:
 
