@@ -25,6 +25,8 @@ interface SheetProps {
   canClose?: () => boolean;
   /** A sheet with a handle that can be pulled down. */
   draggable?: boolean;
+  /** A page one level deeper: comes in from the side instead of from below. */
+  push?: boolean;
 }
 
 /** Modal page that slides up; nested sheets stack in the browser's top layer. */
@@ -39,6 +41,7 @@ export function Sheet({
   footer,
   canClose,
   draggable,
+  push,
 }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const start = useRef<number | null>(null);
@@ -185,7 +188,7 @@ export function Sheet({
   return (
     <dialog
       ref={attach}
-      className={`sheet${draggable ? " sheet--handle" : ""}${leaving ? " sheet--leaving" : ""}`}
+      className={`sheet${draggable ? " sheet--handle" : ""}${push ? " sheet--push" : ""}${leaving ? " sheet--leaving" : ""}`}
       aria-label={title}
       onCancel={(event) => {
         // React lets the Escape of a nested dialog bubble up to here

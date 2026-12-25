@@ -25,16 +25,11 @@ export const appearance = defineSection(
       soft: { en: "Soft", de: "Weich" },
       round: { en: "Round", de: "Rund" },
     }),
-    buttons: choice(
-      { en: "Button shape", de: "Knopfform" },
-      "match",
-      {
-        match: { en: "As corners", de: "Wie Ecken" },
-        pill: { en: "Pill", de: "Pille" },
-        square: { en: "Square", de: "Eckig" },
-      },
-      { advanced: true },
-    ),
+    buttons: choice({ en: "Button shape", de: "Knopfform" }, "match", {
+      match: { en: "As corners", de: "Wie Ecken" },
+      pill: { en: "Pill", de: "Pille" },
+      square: { en: "Square", de: "Eckig" },
+    }),
     typeface: choice({ en: "Typeface", de: "Schriftart" }, "system", {
       system: { en: "System", de: "System" },
       rounded: { en: "Rounded", de: "Rund" },

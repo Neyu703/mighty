@@ -461,6 +461,16 @@ button.row:active {
     }
   }
 
+  &--push[open] {
+    @starting-style {
+      transform: translateX(100%);
+    }
+  }
+
+  &--push#{&}--leaving[open] {
+    transform: translateX(100%);
+  }
+
   &__bar {
     position: relative;
     display: flex;
@@ -768,5 +778,53 @@ button.row:active {
     justify-self: start;
     width: auto;
     white-space: nowrap;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > .hint {
+    padding-inline: 16px;
+  }
+
+  &__head,
+  &__fold {
+    margin: 8px 0 0;
+    padding-inline: 16px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--label-secondary);
+  }
+
+  &__fold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    margin: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--label);
+    font-size: 1rem;
+    font-weight: 400;
+    text-align: left;
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      color: var(--label-tertiary);
+      transition: rotate var(--dur) var(--ease);
+    }
+
+    &[aria-expanded="true"] .icon {
+      rotate: 90deg;
+    }
+
+    &:active {
+      background: var(--fill);
+    }
   }
 }

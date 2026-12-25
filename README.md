@@ -38,8 +38,9 @@ Exercises live in `tools/build_exercises.py`, the strength table is built by `to
 
 Each feature declares its settings in its own file under `src/settings`, using the builders in
 `src/settings/define.ts`. One entry gives the type, the default, the check for stored and imported
-values and the row on the settings page, in both languages. A new file is registered with one line in
-`src/core/settings.ts`.
+values and the row, in both languages. A new file is registered with one line in
+`src/core/settings.ts`, and the setting gets its place on a page and group in `src/settings/pages.ts`;
+a test fails for a setting without one.
 
 How the code is split: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

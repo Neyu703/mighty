@@ -100,6 +100,7 @@ await button("Exercises").click();
 await shot("08-exercises");
 await button("Settings").click();
 await shot("09-settings");
+await page.getByRole("button", { name: /^Backup and data/ }).click();
 const [download] = await Promise.all([page.waitForEvent("download").catch(() => null), button("Save backup").click()]);
 if (download) {
   const backup = JSON.parse(readFileSync(await download.path(), "utf8"));
@@ -107,6 +108,7 @@ if (download) {
 } else {
   check(false, "backup download");
 }
+await button("Back").click();
 await context.setOffline(false);
 
 await button("Workout").click();
@@ -197,18 +199,24 @@ await button("Minimise").click();
 await shot("15-resume");
 
 await button("Settings").click();
+await page.getByRole("button", { name: /^Rest timer/ }).click();
 await button("Default rest: 2:00").click();
 for (const key of ["1", "3", "0"]) await button(key).click();
 await shot("17-time-input");
 await button("Done").click();
 check(await button("Default rest: 1:30").isVisible(), "digits fill a duration from the right");
-await page.getByRole("button", { name: "Colours and themes" }).click();
+await button("Back").click();
+await step();
+await page.getByRole("button", { name: /^Appearance/ }).click();
+await page.getByRole("button", { name: /^Colours and themes/ }).click();
 await step();
 await shot("18-themes");
 await button("Paper").click();
 await step();
 check(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "theme applied at once");
 await shot("19-theme-paper");
+await button("Back").click();
+await step();
 await button("Back").click();
 await step();
 await shot("20-settings-light");

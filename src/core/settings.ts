@@ -1,7 +1,7 @@
 /**
  * Puts the settings of all features together. A new setting is one entry in its feature's file under
- * src/settings; a new feature adds its section to SETTING_SECTIONS. Type, default, validation and the
- * settings page follow from there.
+ * src/settings; a new feature adds its section to SETTING_SECTIONS. Type, default and validation follow
+ * from there; where a row shows up is decided in src/settings/pages.ts.
  */
 import { appearance } from "../settings/appearance";
 import type { Field, Section } from "../settings/define";
