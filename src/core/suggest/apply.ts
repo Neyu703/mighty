@@ -2,7 +2,15 @@ import type { SetEntry } from "../types";
 import type { Suggestion } from "./types";
 
 /** Reasons after which last time's better sets are a floor. */
-const BUILDS_UP: Suggestion["reason"]["kind"][] = ["moreWeight", "lessAssistance", "moreReps", "moreTime"];
+const BUILDS_UP: Suggestion["reason"]["kind"][] = [
+  "moreWeight",
+  "lessAssistance",
+  "moreReps",
+  "moreTime",
+  "linear",
+  "repeat",
+  "easy",
+];
 
 /**
  * The values to write into one set.

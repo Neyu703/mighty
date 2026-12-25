@@ -35,6 +35,7 @@ import { SetTimer } from "./SetTimer";
 import { SwipeRow } from "../../shared/ui/SwipeRow";
 import { TargetFields } from "../../features/targets/TargetFields";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
+import { SchemeField } from "../../features/suggest/SchemeField";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
 
@@ -397,6 +398,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           >
             {m.editor.pinnedNote}
           </button>
+          {settings.suggestions && <SchemeField exerciseId={exercise.id} />}
           <NumberField
             stacked
             label={m.editor.rest}
