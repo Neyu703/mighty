@@ -314,3 +314,40 @@
   stroke: var(--green);
   stroke-width: 2;
 }
+
+.summaryChange {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+  }
+
+  &--better small {
+    color: var(--green);
+  }
+}
+
+.summaryRecords {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 0.5px solid var(--separator);
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9375rem;
+  }
+
+  strong {
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+  }
+}

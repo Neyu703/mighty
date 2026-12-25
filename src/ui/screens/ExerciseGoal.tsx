@@ -1,3 +1,4 @@
+import { RECORD_UNITS } from "../../data/insights";
 import { useState } from "react";
 import { fromDateInput, toDateInput } from "../../core/body";
 import { firstReached, goalRecordOf, recordsOf, type Session } from "../../core/stats";
@@ -9,7 +10,6 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";
 import { RankedBars } from "../charts/RankedBars";
 import { NumberField } from "../components/NumberDialog";
-import { RECORD_UNITS } from "../recordUnits";
 import { useValueText } from "../useValueText";
 
 interface ExerciseGoalProps {

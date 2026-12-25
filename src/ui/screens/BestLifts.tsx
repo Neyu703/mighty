@@ -1,10 +1,10 @@
+import { RECORD_UNITS } from "../../data/insights";
 import { useState } from "react";
 import { bestLiftsOf } from "../../core/insights";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExercises, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
-import { RECORD_UNITS } from "../recordUnits";
 import { useValueText } from "../useValueText";
 
 /** The best of every trained exercise in one list. */

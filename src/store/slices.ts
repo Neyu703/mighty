@@ -254,6 +254,8 @@ export interface UiState {
   historyId: string | null;
   /** Finished workout whose template may be brought up to date. */
   templateOfferId: string | null;
+  /** Workout whose summary is shown after finishing. */
+  summaryId: string | null;
   /** Exercise form: an id to edit, or a proposed name for a new one. */
   form: { id: string | null; name: string } | null;
   toast: Toast | null;
@@ -286,6 +288,7 @@ const INITIAL_UI: UiState = {
   exerciseTab: null,
   historyId: null,
   templateOfferId: null,
+  summaryId: null,
   form: null,
   toast: null,
   field: null,

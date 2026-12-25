@@ -1,3 +1,4 @@
+import type { RecordKey } from "../core/stats";
 import type { Measurement, SetField } from "./measurements";
 
 /**
@@ -29,6 +30,16 @@ export const METRICS = {
 } satisfies Record<string, MetricRule>;
 
 export type MetricKey = keyof typeof METRICS;
+
+/** How each personal record is written. */
+export const RECORD_UNITS: Record<RecordKey, (typeof METRICS)[MetricKey]["unit"]> = {
+  maxWeight: "weight",
+  best1RM: "weight",
+  bestSetVolume: "weight",
+  maxReps: "count",
+  maxDistance: "distance",
+  longestTime: "clock",
+};
 
 /** Charts offered per way of tracking, the first one selected. */
 export const CHARTS: Record<Measurement, MetricKey[]> = {

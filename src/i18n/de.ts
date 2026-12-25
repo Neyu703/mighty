@@ -417,6 +417,14 @@ export const de: Messages = {
     saveNew: "Als neue Vorlage speichern",
     keep: "Vorlage so lassen",
   },
+  summary: {
+    title: "Training geschafft",
+    newRecords: (count) => `${count} ${count === 1 ? "neuer Rekord" : "neue Rekorde"}`,
+    noRecords: "Geloggt",
+    firstTime: "Erstes Mal, ab jetzt gilt das als Messlatte.",
+    same: "wie letztes Mal",
+    against: (difference) => `${difference} seit letztem Mal`,
+  },
   records: {
     maxWeight: "Höchstes Gewicht",
     best1RM: "Geschätztes 1RM",

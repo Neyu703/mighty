@@ -19,6 +19,7 @@ import { History, WorkoutDetail } from "./screens/History";
 import { Picker } from "./screens/Picker";
 import { Settings } from "./screens/Settings";
 import { Start } from "./screens/Start";
+import { WorkoutSummary } from "./screens/WorkoutSummary";
 import { ExerciseList } from "./components/ExerciseList";
 
 const TABS: UiState["tab"][] = ["workout", "history", "exercises", "settings"];
@@ -107,7 +108,8 @@ export function App() {
       </div>
       {/* Order matters: later dialogs stack above earlier ones */}
       {ui.historyId && <WorkoutDetail workoutId={ui.historyId} />}
-      {ui.templateOfferId && <TemplateOffer workoutId={ui.templateOfferId} />}
+      {ui.summaryId && <WorkoutSummary workoutId={ui.summaryId} />}
+      {ui.templateOfferId && !ui.summaryId && <TemplateOffer workoutId={ui.templateOfferId} />}
       {ui.editor && <Editor target={ui.editor} />}
       {ui.picker && <Picker target={ui.picker} />}
       {ui.exerciseId && <ExerciseDetail exerciseId={ui.exerciseId} />}

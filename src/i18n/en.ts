@@ -416,6 +416,14 @@ export const en = {
     saveNew: "Save as new template",
     keep: "Keep it as it was",
   },
+  summary: {
+    title: "Workout complete",
+    newRecords: (count: number) => `${count} new ${count === 1 ? "record" : "records"}`,
+    noRecords: "Logged",
+    firstTime: "First time, today sets the bar.",
+    same: "same as last time",
+    against: (difference: string) => `${difference} since last time`,
+  },
   records: {
     maxWeight: "Heaviest weight",
     best1RM: "Estimated 1RM",

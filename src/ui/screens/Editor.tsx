@@ -65,7 +65,15 @@ export function Editor({ target }: { target: Target }) {
     dispatch(historySlice.actions.saved([finished]));
     dispatch(editorSlice.actions.workoutClosed());
     const templateOfferId = source && changedFrom(source, finished) ? finished.id : null;
-    dispatch(uiSlice.actions.uiChanged({ editor: null, tab: "history", historyId: finished.id, templateOfferId }));
+    dispatch(
+      uiSlice.actions.uiChanged({
+        editor: null,
+        tab: "history",
+        historyId: finished.id,
+        summaryId: finished.id,
+        templateOfferId,
+      }),
+    );
   };
 
   const discard = () => {
