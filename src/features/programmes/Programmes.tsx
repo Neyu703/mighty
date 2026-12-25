@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { blockTemplate } from "../../core/block";
 import { newId } from "../../core/ids";
 import { adopt, nextPosition, scaled, sessionAt, started, statusOf, totalSessions } from "../../core/programme";
 import type { Programme } from "../../core/types";
@@ -11,6 +12,7 @@ import { Icon } from "../../ui/components/Icon";
 import { Prompt } from "../../ui/components/Prompt";
 import { startWorkout } from "../../ui/startWorkout";
 import { GeneratorSheet } from "./GeneratorSheet";
+import { effortText } from "./effortText";
 import { ProgrammeForm } from "./ProgrammeForm";
 
 /** The programmes on the start page, each with its next session. */
@@ -21,6 +23,7 @@ export function Programmes() {
   const templates = useAppSelector(selectTemplates);
   const workouts = useAppSelector(selectWorkouts);
   const unit = useAppSelector((state) => state.settings.unit);
+  const scale = useAppSelector((state) => state.settings.effortScale);
   const [menu, setMenu] = useState<Programme | null>(null);
   const [editing, setEditing] = useState<Programme | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -76,6 +79,13 @@ export function Programmes() {
                 : m.programmes.status[status]}
               {session && session.load !== 100 ? ` · ${session.load} %` : ""}
             </p>
+            {session?.target && (
+              <p className="programme__target">
+                {session.target.deload
+                  ? m.block.deloadWeek
+                  : `${m.block.sets(session.target.sets)} · ${effortText(session.target.rir, scale, m)}`}
+              </p>
+            )}
             {status !== "idle" && (
               <progress className="programme__progress" value={Math.min(position, total)} max={total} />
             )}
@@ -83,9 +93,16 @@ export function Programmes() {
               <button
                 type="button"
                 className="button button--primary"
-                onClick={() =>
-                  dispatch(startWorkout(m, scaled(template, session.load, unit), { id: programme.id, position }))
-                }
+                onClick={() => {
+                  const { target } = session;
+                  const planned = target ? blockTemplate(template, target) : template;
+                  const slot = {
+                    id: programme.id,
+                    position,
+                    ...(target && { target: { rir: target.rir, deload: target.deload } }),
+                  };
+                  dispatch(startWorkout(m, scaled(planned, session.load, unit), slot));
+                }}
               >
                 {m.programmes.train(template.name)}
               </button>

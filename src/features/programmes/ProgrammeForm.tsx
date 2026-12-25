@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fittedBlock } from "../../core/block";
 import type { Programme } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -7,6 +8,7 @@ import { programmesSlice } from "../../store/slices";
 import { Icon } from "../../ui/components/Icon";
 import { NumberField } from "../../ui/components/NumberDialog";
 import { Sheet } from "../../ui/components/Sheet";
+import { BlockEditor } from "./BlockEditor";
 
 const MAX_WEEKS = 52;
 const MAX_STEP = 10;
@@ -32,7 +34,8 @@ export function ProgrammeForm({ programme, onClose }: { programme: Programme; on
           className="button button--primary button--small"
           disabled={!valid}
           onClick={() => {
-            dispatch(programmesSlice.actions.saved([{ ...draft, name: draft.name.trim(), sessions }]));
+            const block = draft.block && fittedBlock(draft.block, draft.weeks);
+            dispatch(programmesSlice.actions.saved([{ ...draft, name: draft.name.trim(), sessions, block }]));
             onClose();
           }}
         >
@@ -63,6 +66,7 @@ export function ProgrammeForm({ programme, onClose }: { programme: Programme; on
           onChange={(value) => update({ step: Math.min(MAX_STEP, value ?? 0) })}
         />
       </div>
+      <BlockEditor block={draft.block} weeks={draft.weeks} onChange={(block) => update({ block })} />
       <h3 className="listTitle">{m.programmes.week}</h3>
       {sessions.length === 0 && <p className="empty">{m.programmes.noSessions}</p>}
       <ol className="list">

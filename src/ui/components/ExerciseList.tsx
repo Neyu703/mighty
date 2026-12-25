@@ -3,6 +3,7 @@ import { matchesName } from "../../core/exerciseNames";
 import { useState } from "react";
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
 import { alternativesTo } from "../../core/alternatives";
+import { limitOf } from "../../core/limits";
 import { listedExercises } from "../../core/favourites";
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
@@ -37,6 +38,9 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
   const [withHidden, setWithHidden] = useState(false);
   const favouriteIds = useAppSelector((state) => state.settings.favouriteExercises);
   const hiddenIds = useAppSelector((state) => state.settings.hiddenExercises);
+  const excludedExercises = useAppSelector((state) => state.settings.excludedExercises);
+  const excludedMuscles = useAppSelector((state) => state.settings.excludedMuscles);
+  const limits = { excludedExercises, excludedMuscles };
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matching = exercises.filter(
@@ -49,7 +53,7 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
   const listed = listedExercises(matching, favouriteIds, hiddenIds, withHidden || words.length > 0);
   const found = [...listed.favourites, ...listed.others];
   const unfiltered = words.length === 0 && muscle === "" && equipment === "";
-  const similar = unfiltered && similarTo ? alternativesTo(similarTo, found, recent) : [];
+  const similar = unfiltered && similarTo ? alternativesTo(similarTo, found, recent, limits) : [];
   const starred = unfiltered && !similarTo ? listed.favourites : [];
   const latest =
     unfiltered && !similarTo
@@ -80,6 +84,7 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
                   ...exercise.primary.map((item) => m.muscles[item]),
                   m.equipment[exercise.equipment],
                   ...(hiddenIds.includes(exercise.id) ? [m.exercises.hiddenMark] : []),
+                  ...(limitOf(exercise, limits) ? [m.exercises.offLimitsMark] : []),
                 ].join(" · ")}
               </small>
             </span>

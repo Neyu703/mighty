@@ -6,6 +6,7 @@ import { bench, entry, set, workout } from "./data";
 const workouts = [workout("a", 1, [entry("old", [set()]), entry("row", [])]), workout("b", 2, [entry("row", [])])];
 const data = {
   favouriteExercises: [] as string[],
+  excludedExercises: [] as string[],
   goals: {} as Record<string, { value: number; due: number | null }>,
   exerciseUnits: {} as Record<string, "kg" | "lb">,
   cardioFields: {} as Record<string, ("level" | "incline" | "calories")[]>,

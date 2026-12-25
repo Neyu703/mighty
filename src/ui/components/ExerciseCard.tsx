@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES, type SetField } from "../../data/measurements";
 import { effortMark, effortValue } from "../../core/effort";
 import { loadingFor } from "../../core/plates";
+import { limitOf } from "../../core/limits";
 import { runningRecords } from "../../core/runningRecords";
 import { dropWeight } from "../../core/suggest/load";
 import { previousSets, sessionsOf } from "../../core/stats";
@@ -38,6 +39,7 @@ import { InstructionsButton } from "../../features/instructions/InstructionsButt
 import { TrainingMaxField } from "../../features/trainingMax/TrainingMaxField";
 import { SchemeField } from "../../features/suggest/SchemeField";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
+import { VolumeHint } from "../../features/volume/VolumeHint";
 import { WarmupButton } from "../../features/warmup/WarmupButton";
 
 const LEAVE_MS = 180;
@@ -103,6 +105,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
     restSeconds: lastSet?.restSeconds ?? null,
   });
   const ref = { target, entryId: entry.id };
+  const limit = limitOf(exercise, settings);
   const records =
     target === "workout" && running && settings.showRecords
       ? runningRecords(running, workouts, exercise.id, exercise.measurement)
@@ -250,6 +253,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           {targetText && <span className="exercise__target">{m.editor.target(targetText)}</span>}
         </p>
       )}
+      {limit && (
+        <p className="exercise__warning">
+          {limit === "exercise" ? m.editor.offLimits : m.editor.muscleOffLimits(m.muscles[limit])}
+        </p>
+      )}
       <PinnedNote exerciseId={exercise.id} onEdit={() => setPinning(true)} />
       {(noting || entry.notes) && (
         <input
@@ -264,6 +272,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         />
       )}
       {target === "workout" && <SuggestionBox exercise={exercise} sets={entry.sets} targets={entry} onApply={change} />}
+      {target === "workout" && !limit && <VolumeHint entry={entry} />}
       <div
         className={`sets sets--${fields.length}${target === "template" ? " sets--template" : ""}${settings.showPrevious ? "" : " sets--noPrevious"}`}
       >

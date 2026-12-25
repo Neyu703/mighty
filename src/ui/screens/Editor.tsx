@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { changedFrom } from "../../core/templates";
 import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
+import { effortText } from "../../features/programmes/effortText";
 import { formatClock } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -29,6 +30,7 @@ export function Editor({ target }: { target: Target }) {
   const workout = useAppSelector((state) => state.editor.workout);
   const source = useAppSelector((state) => state.templates[state.editor.workout?.templateId ?? ""]);
   const original = useAppSelector((state) => state.history[state.editor.past?.id ?? ""]);
+  const scale = useAppSelector((state) => state.settings.effortScale);
   const [ask, setAsk] = useState<Ask>(null);
   const [unnamed, setUnnamed] = useState(false);
   const [noting, setNoting] = useState(false);
@@ -68,7 +70,10 @@ export function Editor({ target }: { target: Target }) {
     }
     dispatch(historySlice.actions.saved([finished]));
     dispatch(editorSlice.actions.workoutClosed());
-    const templateOfferId = source && changedFrom(source, finished) ? finished.id : null;
+    const templateOfferId =
+      source && !finished.shortened && !finished.programme?.target && changedFrom(source, finished)
+        ? finished.id
+        : null;
     dispatch(
       uiSlice.actions.uiChanged({
         editor: null,
@@ -197,6 +202,13 @@ export function Editor({ target }: { target: Target }) {
         <button type="button" className="chip gymChip" onClick={() => setPicking(true)}>
           {m.gyms.at(gym.name)}
         </button>
+      )}
+      {running && workout?.programme?.target && (
+        <p className="hint">
+          {workout.programme.target.deload
+            ? m.block.deloadAim
+            : m.block.aim(effortText(workout.programme.target.rir, scale, m))}
+        </p>
       )}
       {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
