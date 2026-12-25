@@ -56,6 +56,16 @@ await scan("set logged, rest running");
 // Every set is ticked, so there is no question in between
 await button("Finish").click();
 await scan("summary");
+// A fresh start leaves the summary and whatever it offers behind
+await page.reload();
+await page.getByRole("button", { name: "Settings", exact: true }).click();
+await scan("settings");
+for (const name of ["Rest timer", "Appearance", "Apple Health", "Backup and data"]) {
+  await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await scan(`settings: ${name}`);
+  await button("Back").click();
+  await page.waitForTimeout(400);
+}
 
 await browser.close();
 await server.close();
