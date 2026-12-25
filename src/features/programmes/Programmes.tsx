@@ -10,6 +10,7 @@ import { programmesSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Icon } from "../../ui/components/Icon";
 import { Prompt } from "../../ui/components/Prompt";
 import { startWorkout } from "../../ui/startWorkout";
+import { GeneratorSheet } from "./GeneratorSheet";
 import { ProgrammeForm } from "./ProgrammeForm";
 
 /** The programmes on the start page, each with its next session. */
@@ -23,6 +24,7 @@ export function Programmes() {
   const [menu, setMenu] = useState<Programme | null>(null);
   const [editing, setEditing] = useState<Programme | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const list = Object.values(programmes).sort((first, second) => first.name.localeCompare(second.name));
   const save = (programme: Programme) => dispatch(programmesSlice.actions.saved([programme]));
   /** Runs an entry of the menu and closes it. */
@@ -123,6 +125,16 @@ export function Programmes() {
             type="button"
             className="button button--primary"
             onClick={() => {
+              setGenerating(true);
+              setChoosing(false);
+            }}
+          >
+            {m.generator.open}
+          </button>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
               setEditing(blank());
               setChoosing(false);
             }}
@@ -167,6 +179,7 @@ export function Programmes() {
           </button>
         </Prompt>
       )}
+      {generating && <GeneratorSheet onClose={() => setGenerating(false)} />}
       {editing && <ProgrammeForm programme={editing} onClose={() => setEditing(null)} />}
     </>
   );
