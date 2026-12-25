@@ -3,8 +3,8 @@ import { repeated, stepped } from "../load";
 import type { Rule, RuleContext } from "../types";
 
 /** Every top set reached the top of the range and none of them was a maximal effort. */
-export function earnedMore({ sets, lowestReps, range }: RuleContext): boolean {
-  return lowestReps >= range[1] && Math.max(...sets.map((set) => set.rpe ?? 0)) <= MAX_RPE_TO_PROGRESS;
+export function earnedMore({ sets, lowestReps, range, targetRpe = MAX_RPE_TO_PROGRESS }: RuleContext): boolean {
+  return lowestReps >= range[1] && Math.max(...sets.map((set) => set.rpe ?? 0)) <= targetRpe;
 }
 
 /** Double progression, second half: take the next loadable step and start at the bottom again. */
