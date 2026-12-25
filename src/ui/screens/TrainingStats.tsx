@@ -15,6 +15,7 @@ import { MuscleHeatMap } from "../components/MuscleHeatMap";
 import { Icon } from "../components/Icon";
 import { MuscleWeeks } from "./MuscleWeeks";
 import { StuckLifts } from "./StuckLifts";
+import { WeekTargets } from "./WeekTargets";
 import { YearReview } from "./YearReview";
 
 /** Totals across all exercises. */
@@ -104,6 +105,7 @@ export function TrainingStats() {
         )}
         <p className="hint">{m.insights.muscleHint}</p>
       </section>
+      <WeekTargets onPick={setMuscle} />
       <StuckLifts />
       <h2 className="listTitle">{m.year.heading}</h2>
       <div className="list">
