@@ -10,7 +10,8 @@ page.setDefaultTimeout(8000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-await page.goto(server.resolvedUrls.local[0]);
+await page.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded", timeout: 60000 });
+await button("Start empty workout").waitFor({ timeout: 60000 });
 const button = (name) => page.getByRole("button", { name, exact: true }).last();
 let failed = 0;
 const check = (ok, what) => {
