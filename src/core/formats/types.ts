@@ -1,50 +1,94 @@
-import type { SetType } from "../../data/measurements";
-import type { Workout, WeightUnit } from "../types";
+import type { CardioField, SetType } from "../../data/measurements";
+import type { WeightUnit } from "../types";
 import type { CsvRow } from "../csv";
 
-/** One set as written in a file, with time and distance already normalised. */
-export interface RawSet {
-  workout: string;
-  /** Epoch milliseconds; NaN when the date is unreadable. */
+/** Raised whenever the shape below changes in a way older readers would get wrong. */
+export const EXCHANGE_VERSION = 1;
+
+/**
+ * The model every tracker is read into and written from, so no format is ever converted straight
+ * into another. Unknown values are null or "".
+ */
+export interface ExchangeLog {
+  version: typeof EXCHANGE_VERSION;
+  /** Unit of all weights; null when the file does not say. */
+  unit: WeightUnit | null;
+  workouts: ExchangeWorkout[];
+}
+
+export interface ExchangeWorkout {
+  name: string;
+  /** Instant in epoch milliseconds, local time of the device where a file has no zone; NaN when unreadable. */
   startedAt: number;
   /** Seconds, 0 when unknown. */
+  duration: number;
+  notes: string;
+  exercises: ExchangeExercise[];
+}
+
+export interface ExchangeExercise {
+  name: string;
+  notes: string;
+  /** Exercises of a workout sharing this text are a superset. */
+  superset: string;
+  /** Rest after each set in seconds, unless a set says otherwise. */
+  restSeconds: number | null;
+  sets: ExchangeSet[];
+}
+
+export interface ExchangeSet extends Partial<Record<CardioField, number | null>> {
+  type: SetType;
+  /** In the unit of the log. */
+  weight: number | null;
+  reps: number | null;
+  /** Metres. */
+  distance: number | null;
+  seconds: number | null;
+  rpe: number | null;
+  side: "left" | "right" | null;
+  notes: string;
+  /** Own rest after this set; null uses the one of the exercise. */
+  restSeconds: number | null;
+}
+
+/** One row of a flat file, before rows are grouped into workouts and exercises. */
+export interface FlatSet extends Omit<ExchangeSet, "restSeconds"> {
+  workout: string;
+  startedAt: number;
   duration: number;
   workoutNotes: string;
   exercise: string;
   exerciseNotes: string;
   superset: string;
-  type: SetType;
-  /** In the file's unit. */
-  weight: number;
-  reps: number;
-  /** Metres. */
-  distance: number;
-  seconds: number;
-  rpe: number | null;
-  notes: string;
   /** Rest after this set in seconds, when the file records it. */
   rest?: number;
 }
 
-export interface ParsedFile {
-  /** Unit of the weights; null when the file does not say. */
-  unit: WeightUnit | null;
-  sets: RawSet[];
-}
-
 /** Something a format cannot express. */
-export type Loss = "supersets" | "sides" | "exerciseNotes" | "setNotes" | "restTimes" | "setTypes" | "cardioExtras";
+export type Loss =
+  | "supersets"
+  | "sides"
+  | "exerciseNotes"
+  | "setNotes"
+  | "workoutNotes"
+  | "workoutNames"
+  | "times"
+  | "rpe"
+  | "restTimes"
+  | "setTypes"
+  | "dropSets"
+  | "warmups"
+  | "cardioExtras"
+  | "calories";
 
 export type FormatId = "strong" | "hevy" | "fitnotes" | "fitbod";
 
+/** The adapter of one app. A further tracker is added by writing its adapter and listing it. */
 export interface Format {
   id: FormatId;
   name: string;
   detect(headers: string[]): boolean;
-  read(rows: CsvRow[]): ParsedFile;
-  /** Present for formats that can be written. */
-  writer?: {
-    cannot: Loss[];
-    write(workouts: Workout[], nameOf: (exerciseId: string) => string, unit: WeightUnit): string;
-  };
+  read(rows: CsvRow[]): ExchangeLog;
+  cannot: Loss[];
+  write(log: ExchangeLog): string;
 }

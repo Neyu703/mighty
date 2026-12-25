@@ -1,6 +1,7 @@
 import { fileName } from "./exerciseNames";
-import type { Measurement } from "../data/measurements";
-import type { ParsedFile, RawSet } from "./formats/types";
+import { CARDIO_FIELDS, type Measurement } from "../data/measurements";
+import { workoutKey } from "./formats/exchange";
+import type { ExchangeExercise, ExchangeLog, ExchangeSet } from "./formats/types";
 import { newId } from "./ids";
 import { guessMuscles } from "./muscleGuess";
 import type { Exercise, SetEntry, WeightUnit, Workout, WorkoutExercise } from "./types";
@@ -9,9 +10,9 @@ import { toKg } from "./units";
 /** Picks the measurement of an exercise missing from the catalogue from what was logged. */
 export function inferMeasurement(
   name: string,
-  sets: Pick<RawSet, "weight" | "reps" | "distance" | "seconds">[],
+  sets: Pick<ExchangeSet, "weight" | "reps" | "distance" | "seconds">[],
 ): Measurement {
-  const has = (field: "weight" | "reps" | "distance" | "seconds"): boolean => sets.some((set) => set[field] > 0);
+  const has = (field: "weight" | "reps" | "distance" | "seconds"): boolean => sets.some((set) => (set[field] ?? 0) > 0);
   if (/\(assisted\)/i.test(name)) {
     return "assisted";
   }
@@ -38,11 +39,8 @@ export interface ImportPlan {
   unreadable: number;
 }
 
-/** Minute precision, because some formats drop the seconds. */
-const workoutKey = (startedAt: number, name: string): string => `${Math.floor(startedAt / 60_000)}|${name}`;
-
-function toSetEntry(raw: RawSet, measurement: Measurement, unit: WeightUnit): SetEntry {
-  const positive = (value: number): number | null => (value > 0 ? value : null);
+function toSetEntry(raw: ExchangeSet, measurement: Measurement, unit: WeightUnit): SetEntry {
+  const positive = (value: number | null): number | null => (value !== null && value > 0 ? value : null);
   const weight = positive(raw.weight);
   return {
     id: newId(),
@@ -51,39 +49,13 @@ function toSetEntry(raw: RawSet, measurement: Measurement, unit: WeightUnit): Se
     reps: measurement === "distanceDuration" ? null : positive(raw.reps),
     distance: positive(raw.distance),
     seconds: positive(raw.seconds),
-    rpe: raw.rpe !== null && raw.rpe > 0 ? raw.rpe : null,
-    side: null,
+    rpe: positive(raw.rpe),
+    side: raw.side,
     notes: raw.notes,
     done: true,
+    ...Object.fromEntries(CARDIO_FIELDS.flatMap((field) => (raw[field] ? [[field, raw[field]]] : []))),
+    ...(raw.restSeconds && { restSeconds: raw.restSeconds }),
   };
-}
-
-function groupBy<Item>(items: Item[], keyOf: (item: Item) => string): Map<string, Item[]> {
-  const groups = new Map<string, Item[]>();
-  for (const item of items) {
-    const key = keyOf(item);
-    const group = groups.get(key);
-    if (group) {
-      group.push(item);
-    } else {
-      groups.set(key, [item]);
-    }
-  }
-  return groups;
-}
-
-/** Splits into runs of neighbours, so an exercise done twice in a workout stays two blocks. */
-function runsBy<Item>(items: Item[], keyOf: (item: Item) => string): Item[][] {
-  const runs: Item[][] = [];
-  for (const item of items) {
-    const run = runs.at(-1);
-    if (run && keyOf(run[0]!) === keyOf(item)) {
-      run.push(item);
-    } else {
-      runs.push([item]);
-    }
-  }
-  return runs;
 }
 
 /** Keys every entry by exercise and how often that exercise came before it. */
@@ -95,6 +67,10 @@ function byOccurrence(entries: WorkoutExercise[]): [string, WorkoutExercise][] {
     return [`${entry.exerciseId}|${count}`, entry];
   });
 }
+
+const hasValue = (set: SetEntry): boolean =>
+  Boolean(set.weight || set.reps || set.distance || set.seconds || set.rpe || set.notes) ||
+  CARDIO_FIELDS.some((field) => Boolean(set[field]));
 
 /** Fills empty notes and rest times of a stored workout; returns null when nothing changes. */
 function completeDetails(stored: Workout, incoming: Workout): Workout | null {
@@ -109,11 +85,14 @@ function completeDetails(stored: Workout, incoming: Workout): Workout | null {
   const incomingEntries = new Map(byOccurrence(incoming.exercises));
   const exercises = byOccurrence(stored.exercises).map(([key, entry]) => {
     const match = incomingEntries.get(key);
+    // Earlier imports read note rows as sets without a single value; a fuller file clears them out
+    const kept = match?.sets.every(hasValue) ? entry.sets.filter(hasValue) : entry.sets;
+    changed ||= kept.length < entry.sets.length;
     return {
       ...entry,
       notes: fill(entry.notes, match?.notes ?? ""),
       restSeconds: fill(entry.restSeconds, match?.restSeconds ?? null),
-      sets: entry.sets.map((set, index) => ({ ...set, notes: fill(set.notes, match?.sets[index]?.notes ?? "") })),
+      sets: kept.map((set, index) => ({ ...set, notes: fill(set.notes, match?.sets[index]?.notes ?? "") })),
     };
   });
   const notes = fill(stored.notes, incoming.notes);
@@ -122,14 +101,14 @@ function completeDetails(stored: Workout, incoming: Workout): Workout | null {
 
 /**
  * Plans an import without changing anything, so it can be shown first.
- * @param file parsed file
+ * @param log parsed file
  * @param unit unit of the weights in the file
  * @param known catalogue and own exercises
  * @param existing stored workouts; one with the same start and name is not added again
  * @param mapping chosen exercise id per unknown name; unmapped names become new exercises
  */
 export function planImport(
-  file: ParsedFile,
+  log: ExchangeLog,
   unit: WeightUnit,
   known: Exercise[],
   existing: Workout[],
@@ -139,13 +118,19 @@ export function planImport(
   const byName = new Map(known.map((exercise) => [fileName(exercise).toLowerCase(), exercise]));
   const exercises: Exercise[] = [];
   const unknown: string[] = [];
-  for (const [key, sets] of groupBy(file.sets, (set) => set.exercise.toLowerCase())) {
+  const logged = new Map<string, ExchangeExercise[]>();
+  for (const entry of log.workouts.flatMap((workout) => workout.exercises)) {
+    const key = entry.name.toLowerCase();
+    logged.set(key, [...(logged.get(key) ?? []), entry]);
+  }
+  for (const [key, entries] of logged) {
     if (byName.has(key)) {
       continue;
     }
-    const name = sets[0]!.exercise;
+    const name = entries[0]!.name;
     unknown.push(name);
     const chosen = byId.get(mapping[name] ?? "");
+    const sets = entries.flatMap((entry) => entry.sets);
     const exercise = chosen ?? {
       id: newId(),
       name,
@@ -161,38 +146,32 @@ export function planImport(
   }
   const stored = new Map(existing.map((workout) => [workoutKey(workout.startedAt, workout.name), workout]));
   const plan: ImportPlan = { added: [], completed: [], unchanged: 0, exercises, unknown, unreadable: 0 };
-  for (const sets of groupBy(file.sets, (set) => workoutKey(set.startedAt, set.workout)).values()) {
-    const first = sets[0]!;
-    if (Number.isNaN(first.startedAt)) {
+  for (const source of log.workouts) {
+    if (Number.isNaN(source.startedAt)) {
       plan.unreadable++;
       continue;
     }
     const supersets = new Map<string, string>();
-    const entries = runsBy(sets, (set) => set.exercise.toLowerCase()).map((own): WorkoutExercise => {
-      const exercise = byName.get(own[0]!.exercise.toLowerCase())!;
-      const superset = own[0]!.superset;
-      if (superset !== "" && !supersets.has(superset)) {
-        supersets.set(superset, newId());
+    const entries = source.exercises.map((entry): WorkoutExercise => {
+      const exercise = byName.get(entry.name.toLowerCase())!;
+      if (entry.superset !== "" && !supersets.has(entry.superset)) {
+        supersets.set(entry.superset, newId());
       }
-      const rest = own.find((set) => set.rest)?.rest ?? null;
       return {
         id: newId(),
         exerciseId: exercise.id,
-        notes: own.find((set) => set.exerciseNotes !== "")?.exerciseNotes ?? "",
-        supersetId: supersets.get(superset) ?? null,
-        restSeconds: rest,
-        sets: own.map((raw) => ({
-          ...toSetEntry(raw, exercise.measurement, unit),
-          ...(raw.rest && raw.rest !== rest && { restSeconds: raw.rest }),
-        })),
+        notes: entry.notes,
+        supersetId: supersets.get(entry.superset) ?? null,
+        restSeconds: entry.restSeconds,
+        sets: entry.sets.map((set) => toSetEntry(set, exercise.measurement, unit)),
       };
     });
     const workout: Workout = {
       id: newId(),
-      name: first.workout,
-      startedAt: first.startedAt,
-      endedAt: first.startedAt + first.duration * 1000,
-      notes: sets.find((set) => set.workoutNotes !== "")?.workoutNotes ?? "",
+      name: source.name,
+      startedAt: source.startedAt,
+      endedAt: source.startedAt + source.duration * 1000,
+      notes: source.notes,
       exercises: entries,
     };
     const match = stored.get(workoutKey(workout.startedAt, workout.name));

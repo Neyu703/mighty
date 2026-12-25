@@ -70,7 +70,7 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
   const [unit, setUnit] = useState<WeightUnit>(defaultUnit);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const plan =
-    opened.kind === "tracker" ? planImport(opened.file, opened.file.unit ?? unit, known, workouts, mapping) : null;
+    opened.kind === "tracker" ? planImport(opened.log, opened.log.unit ?? unit, known, workouts, mapping) : null;
   const found =
     opened.kind === "backup" ? opened.backup.workouts : [...(plan?.added ?? []), ...(plan?.completed ?? [])];
   const starts = found.map((workout) => workout.startedAt);
@@ -96,7 +96,7 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
       }
     >
       <section className="card">
-        <h3 className="card__title">{opened.kind === "backup" ? m.settings.backupFile : opened.file.format.name}</h3>
+        <h3 className="card__title">{opened.kind === "backup" ? m.settings.backupFile : opened.format.name}</h3>
         {plan ? (
           <>
             <p>
@@ -118,7 +118,7 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
           </p>
         )}
       </section>
-      {opened.kind === "tracker" && opened.file.unit === null && (
+      {opened.kind === "tracker" && opened.log.unit === null && (
         <fieldset className="fieldset">
           <legend>
             {m.settings.unitTitle} {m.settings.unitBody}

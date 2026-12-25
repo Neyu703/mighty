@@ -1,29 +1,26 @@
 import { useState } from "react";
 import { scheduleAlarm } from "../../features/alarm/alarm";
 import { unlockSound } from "../../platform/sound";
-import { FORMATS, lossesOf } from "../../core/formats";
 import { DEFAULT_SETTINGS, SETTING_SECTIONS } from "../../core/settings";
 import { resolveTheme, SYSTEM_THEME } from "../../core/theme";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
+import { ExportSheet } from "../components/ExportSheet";
 import { ImportButton } from "../components/ImportButton";
 import { RestorePoints } from "../components/RestorePoints";
 import { Icon } from "../components/Icon";
-import { Prompt } from "../components/Prompt";
 import { SettingRow, useText } from "../components/SettingRow";
 import { ThemeEditor } from "./ThemeEditor";
-import { exportCsv, saveBackup } from "../dataTransfer";
+import { saveBackup } from "../dataTransfer";
 
 export function Settings() {
   const m = useMessages();
   const format = useFormat();
   const dispatch = useAppDispatch();
   const settings = useAppSelector((state) => state.settings);
-  const workouts = useAppSelector(selectWorkouts);
-  const [exporting, setExporting] = useState<"strong" | "hevy" | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [query, setQuery] = useState("");
   const [advanced, setAdvanced] = useState<string[]>([]);
   const [theming, setTheming] = useState(false);
@@ -125,11 +122,9 @@ export function Settings() {
           {m.settings.backup}
         </button>
         <ImportButton className="row row--action" />
-        {(["strong", "hevy"] as const).map((format) => (
-          <button key={format} type="button" className="row row--action" onClick={() => setExporting(format)}>
-            {m.settings.exportFor(FORMATS[format].name)}
-          </button>
-        ))}
+        <button type="button" className="row row--action" onClick={() => setExporting(true)}>
+          {m.settings.export}
+        </button>
       </div>
       <p className="hint">
         {settings.lastBackupAt ? m.settings.lastBackup(format.day(settings.lastBackupAt)) : m.settings.neverBackedUp}.{" "}
@@ -143,35 +138,7 @@ export function Settings() {
       <p className="hint">{m.settings.credit}</p>
       {picking && <GymPrompt onClose={() => setPicking(false)} />}
       {theming && <ThemeEditor onClose={() => setTheming(false)} />}
-      {exporting && (
-        <Prompt
-          title={m.settings.exportFor(FORMATS[exporting].name)}
-          body={
-            lossesOf(workouts, FORMATS[exporting]).length > 0
-              ? m.settings.exportLoses(
-                  lossesOf(workouts, FORMATS[exporting])
-                    .map((loss) => m.settings.losses[loss])
-                    .join(", "),
-                )
-              : m.settings.exportComplete
-          }
-          onClose={() => setExporting(null)}
-        >
-          <button
-            type="button"
-            className="button button--primary"
-            onClick={() => {
-              void dispatch(exportCsv(exporting));
-              setExporting(null);
-            }}
-          >
-            {m.settings.export}
-          </button>
-          <button type="button" className="button" onClick={() => setExporting(null)}>
-            {m.common.cancel}
-          </button>
-        </Prompt>
-      )}
+      {exporting && <ExportSheet onClose={() => setExporting(false)} />}
     </>
   );
 }

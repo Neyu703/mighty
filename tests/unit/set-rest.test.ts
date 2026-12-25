@@ -1,7 +1,7 @@
+import { exchangeOf } from "../../src/core/formats/exchange";
 import { describe, expect, it } from "vitest";
-import { readTrackerCsv, lossesOf, writeTrackerCsv } from "../../src/core/formats";
+import { readTrackerCsv, lossesOf } from "../../src/core/formats";
 import { FORMATS } from "../../src/core/formats/index";
-import type { Format } from "../../src/core/formats/types";
 import { planImport } from "../../src/core/importing";
 import { DEFAULT_SETTINGS } from "../../src/core/settings";
 import { changedFrom } from "../../src/core/templates";
@@ -63,12 +63,16 @@ describe("rest of a single set", () => {
   it("survives a round trip through Strong", () => {
     const sets = [set({ reps: 5, weight: 60 }), set({ reps: 5, weight: 60, restSeconds: 180 })];
     const original = workout("w", new Date(2026, 0, 2, 10).getTime(), [{ ...entry("bench", sets), restSeconds: 120 }]);
-    const strong = FORMATS.strong as Format & Required<Pick<Format, "writer">>;
-    const file = readTrackerCsv(writeTrackerCsv(strong, [original], () => bench.name, "kg"));
-    const imported = planImport(file, "kg", [bench], []).added[0]!.exercises[0]!;
+    const text = FORMATS.strong.write(exchangeOf([original], () => bench.name, "kg"));
+    const imported = planImport(readTrackerCsv(text).log, "kg", [bench], []).added[0]!.exercises[0]!;
     expect(imported.restSeconds).toBe(120);
     expect(imported.sets.map((item) => item.restSeconds)).toEqual([undefined, 180]);
     const own = workout("o", 1, [entry("bench", [set({ restSeconds: 60 })])]);
-    expect(lossesOf([own], FORMATS.hevy)).toContain("restTimes");
+    expect(
+      lossesOf(
+        exchangeOf([own], (id) => id, "kg"),
+        FORMATS.hevy,
+      ),
+    ).toContain("restTimes");
   });
 });

@@ -1,15 +1,32 @@
 import { CARDIO_FIELDS } from "../../data/measurements";
 import { parseCsv } from "../csv";
-import type { Workout } from "../types";
 import { fitbod } from "./fitbod";
 import { fitnotes } from "./fitnotes";
 import { hevy } from "./hevy";
 import { baseName } from "./shared";
 import { strong } from "./strong";
-import type { Format, FormatId, Loss, ParsedFile } from "./types";
+import type { ExchangeLog, Format, FormatId, Loss } from "./types";
 
-/** A further tracker is added by writing its definition and listing it here. */
 export const FORMATS: Record<FormatId, Format> = { strong, hevy, fitnotes, fitbod };
+
+/** A place an export can go: which adapter writes the file, and in which unit the place needs it. */
+export interface Target {
+  format: Format;
+  /** Fixed unit; otherwise the one the app shows. */
+  unit?: "kg";
+}
+
+export const TARGETS = {
+  strong: { format: strong },
+  // Hevy imports nothing but Strong's export, in kilograms
+  hevy: { format: strong, unit: "kg" },
+  hevyCsv: { format: hevy },
+  fitnotes: { format: fitnotes },
+  fitbod: { format: fitbod },
+} satisfies Record<string, Target>;
+
+export type TargetId = keyof typeof TARGETS;
+export const TARGET_IDS = Object.keys(TARGETS) as TargetId[];
 
 export type ImportErrorCode = "unknownFormat" | "noData";
 
@@ -23,43 +40,40 @@ export class ImportError extends Error {
  * Recognises the app a CSV came from and reads it.
  * @throws ImportError for unknown files and files without sets
  */
-export function readTrackerCsv(text: string): ParsedFile & { format: Format } {
+export function readTrackerCsv(text: string): { format: Format; log: ExchangeLog } {
   const rows = parseCsv(text);
   const headers = Object.keys(rows[0] ?? {}).map(baseName);
   const format = Object.values(FORMATS).find((candidate) => candidate.detect(headers));
   if (!format) {
     throw new ImportError(rows.length === 0 ? "noData" : "unknownFormat");
   }
-  const file = format.read(rows);
-  if (file.sets.length === 0) {
+  const log = format.read(rows);
+  if (log.workouts.length === 0) {
     throw new ImportError("noData");
   }
-  return { ...file, format };
+  return { format, log };
 }
 
-/** What would not survive an export of these workouts, so it can be said beforehand. */
-export function lossesOf(workouts: Workout[], format: Format): Loss[] {
+/** What would not survive writing this log in a format, so it can be said beforehand. */
+export function lossesOf(log: ExchangeLog, format: Format): Loss[] {
+  const { workouts } = log;
   const entries = workouts.flatMap((workout) => workout.exercises);
   const sets = entries.flatMap((entry) => entry.sets);
   const present: Record<Loss, boolean> = {
-    supersets: entries.some((entry) => entry.supersetId !== null),
+    supersets: entries.some((entry) => entry.superset !== ""),
     sides: sets.some((set) => set.side !== null),
     exerciseNotes: entries.some((entry) => entry.notes !== ""),
     setNotes: sets.some((set) => set.notes !== ""),
+    workoutNotes: workouts.some((workout) => workout.notes !== ""),
+    workoutNames: workouts.some((workout) => workout.name !== ""),
+    times: workouts.length > 0,
+    rpe: sets.some((set) => set.rpe !== null),
     restTimes: entries.some((entry) => Boolean(entry.restSeconds)) || sets.some((set) => Boolean(set.restSeconds)),
     setTypes: sets.some((set) => set.type === "partial" || set.type === "myo"),
+    dropSets: sets.some((set) => set.type === "drop" || set.type === "failure"),
+    warmups: sets.some((set) => set.type === "warmup"),
+    calories: sets.some((set) => typeof set.calories === "number"),
     cardioExtras: sets.some((set) => CARDIO_FIELDS.some((field) => typeof set[field] === "number")),
   };
-  return (format.writer?.cannot ?? []).filter((loss) => present[loss]);
-}
-
-export function writeTrackerCsv(
-  format: Format & Required<Pick<Format, "writer">>,
-  workouts: Workout[],
-  ...rest: [(exerciseId: string) => string, "kg" | "lb"]
-): string {
-  return format.writer.write(
-    [...workouts].sort((first, second) => first.startedAt - second.startedAt),
-    ...rest,
-  );
+  return format.cannot.filter((loss) => present[loss]);
 }

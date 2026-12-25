@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FORMATS, lossesOf, readTrackerCsv, writeTrackerCsv } from "../../src/core/formats";
+import { FORMATS, lossesOf, readTrackerCsv, TARGET_IDS, TARGETS } from "../../src/core/formats";
+import { exchangeOf } from "../../src/core/formats/exchange";
 import { parseFitbodDate } from "../../src/core/formats/fitbod";
 import { parseHevyDate } from "../../src/core/formats/hevy";
 import { parseDuration } from "../../src/core/formats/strong";
-import type { Format } from "../../src/core/formats/types";
+import type { ExchangeLog, Format } from "../../src/core/formats/types";
 import { inferMeasurement, planImport } from "../../src/core/importing";
 import type { Workout } from "../../src/core/types";
 import { bench, entry, set, workout } from "./data";
@@ -23,66 +24,84 @@ const WITH_NOTES = OLD.replace("Seconds,RPE", "Seconds,Notes,Workout Notes,RPE")
   .map((line, index) => (index === 0 ? line : line.replace(/,(\d*)$/, ',set note,"day note",$1')))
   .join("\n");
 
+const read = (text: string): ExchangeLog => readTrackerCsv(text).log;
+
+/** Every set of a file with the names of what it belongs to. */
+const flat = (log: ExchangeLog) =>
+  log.workouts.flatMap((item) =>
+    item.exercises.flatMap((e) => e.sets.map((s) => ({ ...s, exercise: e.name, rest: e.restSeconds }))),
+  );
+
+const writeTrackerCsv = (format: Format, workouts: Workout[], nameOf: (id: string) => string, unit: "kg" | "lb") =>
+  format.write(exchangeOf(workouts, nameOf, unit));
+
+const losses = (workouts: Workout[], format: Format) =>
+  lossesOf(
+    exchangeOf(workouts, (id) => id, "kg"),
+    format,
+  );
+
 const plan = (text: string, existing: Workout[] = [], unit: "kg" | "lb" = "kg") =>
-  planImport(readTrackerCsv(text), unit, [bench], existing);
+  planImport(read(text), unit, [bench], existing);
 
 describe("reading", () => {
   it("reads the old Strong format without unit and rest timers", () => {
-    const file = readTrackerCsv(OLD);
-    expect([file.format.id, file.unit, file.sets.length]).toEqual(["strong", null, 5]);
-    expect(file.sets[2]).toMatchObject({ distance: 3500 });
+    const { format, log } = readTrackerCsv(OLD);
+    expect([format.id, log.unit, flat(log).length]).toEqual(["strong", null, 5]);
+    expect(flat(log)[2]).toMatchObject({ distance: 3500 });
   });
 
   it("detects units and metres in the new Strong format", () => {
     const header =
       "Workout #;Date;Workout Name;Duration (sec);Exercise Name;Set Order;Weight (lb);Reps;RPE;Distance (meters)";
-    const file = readTrackerCsv(`${header}\n1;2022-01-01 10:00:00;A;60;Run;F;100;5;;200\n1;;A;60;Run;1;1;1;;0`);
-    expect(file).toMatchObject({ unit: "lb", sets: [{ distance: 200, rpe: null, type: "failure" }] });
-    expect(readTrackerCsv(`${header.replace("(lb)", "(kg)")}\n1;2022-01-01 10:00:00;A;60;Run;1;1;1;;0`).unit).toBe(
-      "kg",
-    );
+    const log = read(`${header}\n1;2022-01-01 10:00:00;A;60;Run;F;100;5;;200\n1;;A;60;Run;1;1;1;;0`);
+    expect(log.unit).toBe("lb");
+    expect(flat(log)).toMatchObject([{ distance: 200, rpe: null, type: "failure" }]);
+    expect(read(`${header.replace("(lb)", "(kg)")}\n1;2022-01-01 10:00:00;A;60;Run;1;1;1;;0`).unit).toBe("kg");
   });
 
   it("reads Hevy in both unit systems", () => {
     const header = "title,start_time,end_time,exercise_title,superset_id,set_type,weight_kg,reps,distance_km,rpe";
-    const file = readTrackerCsv(
+    const log = read(
       `${header}\nA,"22 Dec 2025, 08:00","22 Dec 2025, 08:37",Row,0,dropset,20,5,1,8\nB,x,y,Row,,odd,1,1,,`,
     );
-    expect(file.sets[0]).toMatchObject({ duration: 2220, type: "drop", distance: 1000, superset: "0" });
-    expect(file.sets[1]).toMatchObject({ duration: 0, type: "normal" });
-    const imperial = readTrackerCsv(
+    expect(log.workouts[0]).toMatchObject({ duration: 2220, exercises: [{ superset: "0" }] });
+    expect(flat(log)[0]).toMatchObject({ type: "drop", distance: 1000 });
+    expect(log.workouts[1]).toMatchObject({ duration: 0, exercises: [{ sets: [{ type: "normal" }] }] });
+    const imperial = read(
       `${header.replace("weight_kg", "weight_lbs").replace("distance_km", "distance_miles")}\nA,"1 Jan 2025, 08:00",,Row,,normal,100,5,1,`,
     );
-    expect([imperial.unit, imperial.sets[0]!.distance]).toEqual(["lb", 1609.344]);
+    expect([imperial.unit, flat(imperial)[0]!.distance]).toEqual(["lb", 1609.344]);
     expect(parseHevyDate("32 Foo 2025, 08:00")).toBeNaN();
   });
 
   it("reads FitNotes with the unit in a column or header", () => {
     const current = "Date,Exercise,Category,Weight,Weight Unit,Reps,Distance,Distance Unit,Time,Comment";
-    const file = readTrackerCsv(`${current}\n2025-01-01,Squat,Legs,100,lbs,5,2,mi,0:01:30,ok`);
-    expect(file).toMatchObject({ unit: "lb", sets: [{ seconds: 90, distance: 3218.688, notes: "ok" }] });
+    const log = read(`${current}\n2025-01-01,Squat,Legs,100,lbs,5,2,mi,0:01:30,ok`);
+    expect(log.unit).toBe("lb");
+    expect(flat(log)).toMatchObject([{ seconds: 90, distance: 3218.688, notes: "ok" }]);
     const old = "Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time";
-    expect(readTrackerCsv(`${old}\n2025-01-01,Squat,Legs,100,5,1,,`).unit).toBe("kg");
-    expect(readTrackerCsv(`${old.replace(" (kgs)", "")}\n2025-01-01,Squat,Legs,100,5,,,`).unit).toBeNull();
-    expect(FORMATS.fitnotes.read([]).sets).toEqual([]);
+    expect(read(`${old}\n2025-01-01,Squat,Legs,100,5,1,,`).unit).toBe("kg");
+    expect(read(`${old.replace(" (kgs)", "")}\n2025-01-01,Squat,Legs,100,5,,,`).unit).toBeNull();
+    expect(FORMATS.fitnotes.read([]).workouts).toEqual([]);
   });
 
   it("ignores a rest timer without a set before it", () => {
-    const file = readTrackerCsv("Date,Exercise Name,Set Order,Seconds\nd,Row,Rest Timer,90\nd,Row,1,0");
-    expect(file.sets.map((s) => s.rest)).toEqual([undefined]);
+    const log = read("Date,Exercise Name,Set Order,Seconds\nd,Row,Rest Timer,90\nd,Row,1,0");
+    expect(flat(log).map((s) => s.rest)).toEqual([null]);
   });
 
   it("reads Fitbod with warm-ups", () => {
     const header = "Date,Exercise,Reps,Weight(kg),Duration(s),Distance(m),Incline,Resistance,isWarmup,Note,multiplier";
-    const file = readTrackerCsv(
-      `${header}\n2025-01-31 18:04:05 +0000,Deadlift,5,100,0,0,0,0,true,go,1\n2025-01-31 18:04:05 +0000,Deadlift,5,140,0,0,0,0,false,,1`,
+    const { format, log } = readTrackerCsv(
+      `${header}\n2025-01-31 18:04:05 +0000,Deadlift,5,100,0,0,2,3,true,go,1\n2025-01-31 18:04:05 +0000,Deadlift,5,140,0,0,0,0,false,,1`,
     );
-    expect([file.format.id, file.unit]).toEqual(["fitbod", "kg"]);
-    expect(file.sets.map((s) => [s.type, s.weight, s.notes])).toEqual([
-      ["warmup", 100, "go"],
-      ["normal", 140, ""],
+    expect([format.id, log.unit]).toEqual(["fitbod", "kg"]);
+    expect(flat(log).map((s) => [s.type, s.weight, s.notes, s.incline, s.level])).toEqual([
+      ["warmup", 100, "go", 2, 3],
+      ["normal", 140, "", null, null],
     ]);
-    expect(file.sets[0]!.startedAt).toBe(Date.UTC(2025, 0, 31, 18, 4, 5));
+    expect(log.workouts[0]!.startedAt).toBe(Date.UTC(2025, 0, 31, 18, 4, 5));
     expect(parseFitbodDate("2025-01-31T18:04Z")).toBe(Date.UTC(2025, 0, 31, 18, 4));
     expect(parseFitbodDate("2025-01-31 18:04")).toBe(new Date(2025, 0, 31, 18, 4).getTime());
     expect(parseFitbodDate("x")).toBeNaN();
@@ -96,7 +115,7 @@ describe("reading", () => {
 
   it("parses durations and infers measurements", () => {
     expect(["2520", "1h 8m", "42m", "5s", "x"].map(parseDuration)).toEqual([2520, 4080, 2520, 5, 0]);
-    const values = { weight: 0, reps: 0, distance: 0, seconds: 0 };
+    const values = { weight: null, reps: 0, distance: 0, seconds: 0 };
     expect(inferMeasurement("Dip (Assisted)", [values])).toBe("assisted");
     expect(inferMeasurement("a", [{ ...values, reps: 1, weight: 1 }])).toBe("weightReps");
     expect(inferMeasurement("a", [{ ...values, reps: 1 }])).toBe("reps");
@@ -113,7 +132,7 @@ describe("planning an import", () => {
     expect(result.unknown).toEqual(["Running", "Empty Bar", "Odd Press"]);
     expect(result.exercises).toHaveLength(3);
     expect(result.added[0]!.exercises[0]!.sets[1]).toMatchObject({ weight: 60.5, reps: 8, rpe: 8 });
-    const mapped = planImport(readTrackerCsv(OLD), "kg", [bench], [], { "Odd Press": bench.id });
+    const mapped = planImport(read(OLD), "kg", [bench], [], { "Odd Press": bench.id });
     expect(mapped.exercises).toHaveLength(2);
     expect(mapped.added[1]!.exercises[0]!.exerciseId).toBe(bench.id);
   });
@@ -121,16 +140,16 @@ describe("planning an import", () => {
   it("never adds a workout twice and takes over notes from a fuller export", () => {
     const first = plan(OLD);
     const known = [bench, ...first.exercises];
-    const again = planImport(readTrackerCsv(OLD), "kg", known, first.added);
+    const again = planImport(read(OLD), "kg", known, first.added);
     expect(again).toMatchObject({ added: [], completed: [], unchanged: 2 });
-    const fuller = planImport(readTrackerCsv(WITH_NOTES), "kg", known, first.added);
+    const fuller = planImport(read(WITH_NOTES), "kg", known, first.added);
     expect(fuller.added).toEqual([]);
     expect(fuller.completed).toHaveLength(2);
     expect(fuller.completed[0]).toMatchObject({ id: first.added[0]!.id, notes: "day note" });
     expect(fuller.completed[0]!.exercises[0]!.sets[0]!.notes).toBe("set note");
-    expect(planImport(readTrackerCsv(WITH_NOTES), "kg", known, fuller.completed).unchanged).toBe(2);
+    expect(planImport(read(WITH_NOTES), "kg", known, fuller.completed).unchanged).toBe(2);
     const shorter = { ...first.added[0]!, exercises: [entry("gone", [set()])] };
-    expect(planImport(readTrackerCsv(OLD), "kg", known, [shorter]).unchanged).toBe(1);
+    expect(planImport(read(OLD), "kg", known, [shorter]).unchanged).toBe(1);
   });
 
   it("converts pounds, keeps zero weight for lifts and counts unreadable dates", () => {
@@ -174,14 +193,14 @@ describe("writing", () => {
     }));
 
   it.each(["strong", "hevy"] as const)("survives a round trip through %s", (id) => {
-    const format = FORMATS[id] as Format & Required<Pick<Format, "writer">>;
-    const once = planImport(readTrackerCsv(writeTrackerCsv(format, [full, running], names, "kg")), "kg", [bench], []);
+    const format = FORMATS[id];
+    const once = planImport(read(writeTrackerCsv(format, [full, running], names, "kg")), "kg", [bench], []);
     const onceNames = [bench, ...once.exercises];
     expect(content(once.added, onceNames)).toEqual(content([running, full]));
     const text = writeTrackerCsv(format, once.added, (x) => idOf(onceNames, x), "kg");
-    const twice = planImport(readTrackerCsv(text), "kg", [bench], []);
+    const twice = planImport(read(text), "kg", [bench], []);
     expect(content(twice.added, [bench, ...twice.exercises])).toEqual(content(once.added, onceNames));
-    expect(planImport(readTrackerCsv(text), "kg", onceNames, once.added).unchanged).toBe(2);
+    expect(planImport(read(text), "kg", onceNames, once.added).unchanged).toBe(2);
     if (id === "hevy") {
       const [first, second] = once.added[1]!.exercises;
       expect(first!.supersetId).toBe(second!.supersetId);
@@ -195,33 +214,108 @@ describe("writing", () => {
       entry("run", [set({ seconds: 60 })]),
       entry("bench", [set({ reps: 3, weight: 80 })]),
     ]);
-    const strong = FORMATS.strong as Format & Required<Pick<Format, "writer">>;
-    const text = writeTrackerCsv(strong, [original], names, "kg");
-    const result = planImport(readTrackerCsv(text), "kg", [bench], []);
+    const text = writeTrackerCsv(FORMATS.strong, [original], names, "kg");
+    const result = planImport(read(text), "kg", [bench], []);
     expect(result.added[0]!.exercises.map((e) => [e.sets.length, e.restSeconds])).toEqual([
       [2, 120],
       [1, null],
       [1, null],
     ]);
-    expect(lossesOf([original], FORMATS.hevy)).toEqual(["restTimes"]);
+    expect(losses([original], FORMATS.hevy)).toEqual(["restTimes"]);
     // Rest times reach a workout that was stored without them; an exercise done twice stays apart
     const bare = result.added.map((item) => ({
       ...item,
       exercises: item.exercises.map((e) => ({ ...e, restSeconds: null })),
     }));
-    const completed = planImport(readTrackerCsv(text), "kg", [bench, ...result.exercises], bare).completed;
+    const completed = planImport(read(text), "kg", [bench, ...result.exercises], bare).completed;
     expect(completed[0]!.exercises.map((e) => e.restSeconds)).toEqual([120, null, null]);
   });
 
   it("creates no exercise for workouts that are already stored", () => {
     const first = plan(OLD);
-    const again = planImport(readTrackerCsv(OLD), "kg", [bench], first.added);
+    const again = planImport(read(OLD), "kg", [bench], first.added);
     expect([again.exercises, again.unchanged]).toEqual([[], 2]);
   });
 
   it("says beforehand what gets lost", () => {
-    expect(lossesOf([full], FORMATS.strong)).toEqual(["supersets", "sides", "exerciseNotes"]);
-    expect(lossesOf([full], FORMATS.hevy)).toEqual(["sides", "setNotes"]);
-    expect(lossesOf([full], FORMATS.fitnotes)).toEqual([]);
+    expect(losses([full], FORMATS.strong)).toEqual(["supersets", "sides"]);
+    expect(losses([full], FORMATS.hevy)).toEqual(["sides", "setNotes"]);
+    expect(losses([full], FORMATS.fitnotes)).toEqual([
+      "workoutNames",
+      "times",
+      "workoutNotes",
+      "exerciseNotes",
+      "rpe",
+      "warmups",
+      "dropSets",
+      "supersets",
+      "sides",
+    ]);
+    expect(losses([full], FORMATS.fitbod)).not.toContain("warmups");
+    expect(losses([], FORMATS.fitnotes)).toEqual([]);
+  });
+
+  it("writes exercise notes as Strong does, and reads them back", () => {
+    const text = writeTrackerCsv(FORMATS.strong, [full], names, "kg");
+    expect(text).toContain('"Running";"Note";"";"";"";"";"";"steady"');
+    const back = read(text);
+    expect(back.workouts[0]!.exercises.map((e) => [e.notes, e.sets.length])).toEqual([
+      ["", 2],
+      ["steady", 1],
+    ]);
+  });
+
+  it("clears the empty sets an earlier import made out of note rows", () => {
+    const head = "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Notes";
+    const row = "2022-01-01 10:00:00,A,Bench Press (Barbell),1,50,5,";
+    const file = `${head}\n2022-01-01 10:00:00,A,Bench Press (Barbell),Note,,,wide grip\n${row}`;
+    const stored = plan(`${head}\n${row}`).added;
+    const empty = set({ weight: 0, reps: null });
+    const phantom = stored.map((w) => ({
+      ...w,
+      exercises: w.exercises.map((e) => ({ ...e, sets: [empty, ...e.sets] })),
+    }));
+    const [fixed] = planImport(read(file), "kg", [bench], phantom).completed;
+    expect(fixed!.exercises[0]).toMatchObject({ notes: "wide grip", sets: [{ weight: 50, reps: 5 }] });
+    expect(planImport(read(`${head}\n${row}`), "kg", [bench], phantom).completed[0]!.exercises[0]!.sets).toHaveLength(
+      1,
+    );
+  });
+
+  it("writes FitNotes and Fitbod files that read back the same", () => {
+    const lifted = workout("A", start, [
+      entry("bench", [set({ reps: 5, weight: 60, notes: "n" })]),
+      entry("run", [set({ distance: 1500, seconds: 3725 })]),
+    ]);
+    for (const format of [FORMATS.fitnotes, FORMATS.fitbod]) {
+      for (const unit of ["kg", "lb"] as const) {
+        const back = read(writeTrackerCsv(format, [lifted], names, unit));
+        const [first, second] = flat(back);
+        expect([first!.exercise, first!.reps, first!.notes]).toEqual([bench.name, 5, "n"]);
+        expect([second!.distance, second!.seconds, second!.weight]).toEqual([1500, 3725, null]);
+      }
+    }
+    const fitbod = read(writeTrackerCsv(FORMATS.fitbod, [lifted], names, "lb"));
+    expect([fitbod.workouts[0]!.startedAt, fitbod.unit, flat(fitbod)[0]!.weight! > 59.9]).toEqual([start, "kg", true]);
+    const level = workout("B", start, [entry("run", [{ ...set({ seconds: 5 }), level: 4, incline: 2 }])]);
+    expect(flat(read(writeTrackerCsv(FORMATS.fitbod, [level], names, "kg")))[0]).toMatchObject({
+      level: 4,
+      incline: 2,
+    });
+    const restored = planImport(read(writeTrackerCsv(FORMATS.fitbod, [level], names, "kg")), "kg", [bench], []);
+    expect(restored.added[0]!.exercises[0]!.sets[0]).toMatchObject({ level: 4, incline: 2 });
+  });
+
+  it("offers every target a file that its adapter reads back", () => {
+    for (const id of TARGET_IDS) {
+      const { format } = TARGETS[id];
+      expect(readTrackerCsv(writeTrackerCsv(format, [full], names, "kg")).format).toBe(format);
+    }
+    expect([TARGETS.hevy.format.id, TARGETS.hevy.unit]).toEqual(["strong", "kg"]);
+    // A file that never said its unit is written as kilograms
+    const unitless = { ...exchangeOf([full], names, "kg"), unit: null };
+    for (const format of Object.values(FORMATS)) {
+      expect(format.write(unitless)).toBe(format.write({ ...unitless, unit: "kg" }));
+    }
   });
 });

@@ -1,9 +1,11 @@
 import type { SetType } from "../../data/measurements";
-import { fromKg } from "../units";
-import { columnsOf, optionalNumber, pad, parseNumber, parseStamp, writeCsv } from "./shared";
-import type { Format, RawSet } from "./types";
+import { groupRows } from "./exchange";
+import { columnsOf, localStamp, measured, optionalNumber, parseNumber, parseStamp, writeCsv } from "./shared";
+import type { ExchangeExercise, Format, FlatSet } from "./types";
 
 const REST_TIMER_MARKER = "Rest Timer";
+/** A note on an exercise is a row of its own. */
+const NOTE_MARKER = "Note";
 const TYPE_BY_MARKER: Record<string, SetType> = { W: "warmup", D: "drop", F: "failure" };
 const MARKER_BY_TYPE: Partial<Record<SetType, string>> = { warmup: "W", drop: "D", failure: "F" };
 
@@ -16,13 +18,9 @@ export function parseDuration(text: string): number {
   return Number(hours ?? 0) * 3600 + Number(minutes ?? 0) * 60 + Number(seconds ?? 0);
 }
 
-function localStamp(time: number): string {
-  const date = new Date(time);
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
 /**
  * Strong: the old comma export with or without note columns, and the newer semicolon export.
+ * The newer layout is also what Hevy's importer takes.
  */
 export const strong: Format = {
   id: "strong",
@@ -32,84 +30,96 @@ export const strong: Format = {
     const { header, cell } = columnsOf(rows);
     // The new export gives metres, the old one kilometres
     const metresPerUnit = /meter/i.test(header("Distance")) ? 1 : 1000;
-    const sets: RawSet[] = [];
+    const sets: FlatSet[] = [];
+    const notes = new Map<string, string[]>();
+    const exerciseOf = (date: string, name: string): string => `${date}|${name}`;
+    const keys: string[] = [];
     for (const row of rows) {
       const marker = cell(row, "Set Order");
+      const name = cell(row, "Exercise Name").trim();
+      const key = exerciseOf(cell(row, "Date"), name);
       if (marker === REST_TIMER_MARKER) {
         // A rest timer row follows the set it belongs to
         const previous = sets.at(-1);
-        if (previous?.exercise === cell(row, "Exercise Name").trim()) {
+        if (previous?.exercise === name) {
           previous.rest = parseNumber(cell(row, "Seconds"));
         }
+      } else if (marker === NOTE_MARKER) {
+        notes.set(key, [...(notes.get(key) ?? []), cell(row, "Notes")]);
       } else if (cell(row, "Date") !== "") {
+        keys.push(key);
         sets.push({
           workout: cell(row, "Workout Name"),
           startedAt: parseStamp(cell(row, "Date")),
           duration: parseDuration(cell(row, "Duration")),
           workoutNotes: cell(row, "Workout Notes"),
-          exercise: cell(row, "Exercise Name").trim(),
+          exercise: name,
           exerciseNotes: "",
           superset: "",
           type: TYPE_BY_MARKER[marker] ?? "normal",
-          weight: parseNumber(cell(row, "Weight")),
-          reps: parseNumber(cell(row, "Reps")),
-          distance: parseNumber(cell(row, "Distance")) * metresPerUnit,
-          seconds: parseNumber(cell(row, "Seconds")),
+          weight: measured(parseNumber(cell(row, "Weight"))),
+          reps: measured(parseNumber(cell(row, "Reps"))),
+          distance: measured(parseNumber(cell(row, "Distance")) * metresPerUnit),
+          seconds: measured(parseNumber(cell(row, "Seconds"))),
           rpe: optionalNumber(cell(row, "RPE")),
+          side: null,
           notes: cell(row, "Notes"),
         });
       }
     }
+    sets.forEach((set, index) => {
+      set.exerciseNotes = notes.get(keys[index]!)?.join("\n") ?? "";
+    });
     const weight = header("Weight");
-    return { unit: /\blbs?\b/i.test(weight) ? "lb" : /\bkg\b/i.test(weight) ? "kg" : null, sets };
+    return groupRows(sets, /\blbs?\b/i.test(weight) ? "lb" : /\bkg\b/i.test(weight) ? "kg" : null);
   },
-  writer: {
-    cannot: ["cardioExtras", "setTypes", "supersets", "sides", "exerciseNotes"],
-    write(workouts, nameOf, unit) {
-      const header = [
-        "Workout #",
-        "Date",
-        "Workout Name",
-        "Duration (sec)",
-        "Exercise Name",
-        "Set Order",
-        `Weight (${unit})`,
-        "Reps",
-        "RPE",
-        "Distance (meters)",
-        "Seconds",
-        "Notes",
-        "Workout Notes",
+  cannot: ["cardioExtras", "setTypes", "supersets", "sides"],
+  write(log) {
+    const header = [
+      "Workout #",
+      "Date",
+      "Workout Name",
+      "Duration (sec)",
+      "Exercise Name",
+      "Set Order",
+      `Weight (${log.unit ?? "kg"})`,
+      "Reps",
+      "RPE",
+      "Distance (meters)",
+      "Seconds",
+      "Notes",
+      "Workout Notes",
+    ];
+    const lines = log.workouts.flatMap((workout, index) => {
+      const start = (entry: ExchangeExercise) => [
+        index + 1,
+        localStamp(workout.startedAt),
+        workout.name,
+        workout.duration,
+        entry.name,
       ];
-      const lines = workouts.flatMap((workout, index) =>
-        workout.exercises.flatMap((entry) => {
-          let order = 0;
-          const start = [
-            index + 1,
-            localStamp(workout.startedAt),
-            workout.name,
-            Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000),
-            nameOf(entry.exerciseId),
+      return workout.exercises.flatMap((entry) => {
+        let order = 0;
+        const note = [...start(entry), NOTE_MARKER, null, null, null, null, null, entry.notes, workout.notes];
+        const sets = entry.sets.flatMap((set) => {
+          const line = [
+            ...start(entry),
+            MARKER_BY_TYPE[set.type] ?? ++order,
+            set.weight,
+            set.reps,
+            set.rpe,
+            set.distance,
+            set.seconds,
+            set.notes,
+            workout.notes,
           ];
-          return entry.sets.flatMap((set) => {
-            const line = [
-              ...start,
-              MARKER_BY_TYPE[set.type] ?? ++order,
-              set.weight === null ? null : fromKg(set.weight, unit),
-              set.reps,
-              set.rpe,
-              set.distance,
-              set.seconds,
-              set.notes,
-              workout.notes,
-            ];
-            const seconds = set.restSeconds ?? entry.restSeconds;
-            const rest = [...start, REST_TIMER_MARKER, null, null, null, null, seconds, null, null];
-            return seconds ? [line, rest] : [line];
-          });
-        }),
-      );
-      return writeCsv([header, ...lines], ";");
-    },
+          const seconds = set.restSeconds ?? entry.restSeconds;
+          const rest = [...start(entry), REST_TIMER_MARKER, null, null, null, null, seconds, null, workout.notes];
+          return seconds ? [line, rest] : [line];
+        });
+        return entry.notes ? [note, ...sets] : sets;
+      });
+    });
+    return writeCsv([header, ...lines], ";", true);
   },
 };

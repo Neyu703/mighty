@@ -1,5 +1,7 @@
-import { columnsOf, parseNumber } from "./shared";
-import type { Format, RawSet } from "./types";
+import { toKg } from "../units";
+import { groupRows } from "./exchange";
+import { columnsOf, measured, parseNumber, writeCsv } from "./shared";
+import type { Format, FlatSet } from "./types";
 
 /** Parses "2025-01-31 18:04:05 +0000"; without an offset the time is local. NaN when unreadable. */
 export function parseFitbodDate(text: string): number {
@@ -9,9 +11,14 @@ export function parseFitbodDate(text: string): number {
   return new Date(`${day}T${time}${zone}`).getTime();
 }
 
+function fitbodDate(time: number): string {
+  const [day, clock] = new Date(time).toISOString().split("T");
+  return `${day} ${clock!.slice(0, 8)} +0000`;
+}
+
 /**
  * Fitbod's WorkoutExport.csv. Weights are always kilograms; there are no workout names, so rows
- * sharing a time stamp form one workout. Import only.
+ * sharing a time stamp form one workout.
  */
 export const fitbod: Format = {
   id: "fitbod",
@@ -19,7 +26,7 @@ export const fitbod: Format = {
   detect: (headers) => headers.includes("Exercise") && headers.includes("isWarmup"),
   read(rows) {
     const { cell } = columnsOf(rows);
-    const sets = rows.map((row): RawSet => ({
+    const sets = rows.map((row): FlatSet => ({
       workout: "Fitbod",
       startedAt: parseFitbodDate(cell(row, "Date")),
       duration: 0,
@@ -29,13 +36,61 @@ export const fitbod: Format = {
       superset: "",
       type: cell(row, "isWarmup").toLowerCase() === "true" ? "warmup" : "normal",
       // "multiplier" doubles a dumbbell weight in Fitbod's totals; the set keeps the weight as logged
-      weight: parseNumber(cell(row, "Weight")),
-      reps: parseNumber(cell(row, "Reps")),
-      distance: parseNumber(cell(row, "Distance")),
-      seconds: parseNumber(cell(row, "Duration")),
+      weight: measured(parseNumber(cell(row, "Weight"))),
+      reps: measured(parseNumber(cell(row, "Reps"))),
+      distance: measured(parseNumber(cell(row, "Distance"))),
+      seconds: measured(parseNumber(cell(row, "Duration"))),
       rpe: null,
+      incline: measured(parseNumber(cell(row, "Incline"))),
+      level: measured(parseNumber(cell(row, "Resistance"))),
+      side: null,
       notes: cell(row, "Note"),
     }));
-    return { unit: "kg", sets };
+    return groupRows(sets, "kg");
+  },
+  cannot: [
+    "workoutNames",
+    "workoutNotes",
+    "exerciseNotes",
+    "rpe",
+    "restTimes",
+    "supersets",
+    "sides",
+    "setTypes",
+    "dropSets",
+    "calories",
+  ],
+  write(log) {
+    const header = [
+      "Date",
+      "Exercise",
+      "Reps",
+      "Weight(kg)",
+      "Duration(s)",
+      "Distance(m)",
+      "Incline",
+      "Resistance",
+      "isWarmup",
+      "Note",
+      "multiplier",
+    ];
+    const lines = log.workouts.flatMap((workout) =>
+      workout.exercises.flatMap((entry) =>
+        entry.sets.map((set) => [
+          fitbodDate(workout.startedAt),
+          entry.name,
+          set.reps ?? 0,
+          set.weight === null ? 0 : toKg(set.weight, log.unit ?? "kg"),
+          set.seconds ?? 0,
+          set.distance ?? 0,
+          set.incline ?? 0,
+          set.level ?? 0,
+          String(set.type === "warmup"),
+          set.notes,
+          1,
+        ]),
+      ),
+    );
+    return writeCsv([header, ...lines], ",");
   },
 };

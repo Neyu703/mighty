@@ -1,3 +1,4 @@
+import { exchangeOf } from "../../src/core/formats/exchange";
 import { describe, expect, it } from "vitest";
 import { FORMATS, lossesOf } from "../../src/core/formats";
 import { repRecordsOf, seriesOf } from "../../src/core/insights";
@@ -19,8 +20,13 @@ describe("partial reps", () => {
   });
 
   it("are named as lost by formats that cannot hold them", () => {
-    for (const format of Object.values(FORMATS).filter((item) => item.writer)) {
-      expect(lossesOf([logged], format)).toContain("setTypes");
+    for (const format of Object.values(FORMATS)) {
+      expect(
+        lossesOf(
+          exchangeOf([logged], (id) => id, "kg"),
+          format,
+        ),
+      ).toContain("setTypes");
     }
   });
 });
