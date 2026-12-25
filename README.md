@@ -30,7 +30,24 @@ pnpm dev                    # local server
 pnpm build && pnpm preview  # production build
 pnpm test                   # unit tests with 100 % coverage of core, db and store
 pnpm e2e                    # full flow in a headless browser (run pnpm build first)
+pnpm check                  # everything CI runs: commit authors, tests, build, browser tests, update test
 ```
+
+Before the first `pnpm check`, run `pnpm exec playwright install chromium` once.
+
+### Parallel work
+
+Give each task its own worktree, outside the checkout, so that several can run at once:
+
+```sh
+git fetch origin
+git worktree add --no-track -b feat/<name> <worktrees>/<name> origin/develop
+cd <worktrees>/<name>
+pnpm install
+```
+
+Before pushing, merge `origin/develop` and run `pnpm check`, then push with
+`git push origin HEAD:develop`. When the task is done: `git worktree remove <worktrees>/<name>`.
 
 Exercises live in `tools/build_exercises.py`, the strength table is built by `tools/build_strength.py`, the product name in `src/config/app.ts`.
 

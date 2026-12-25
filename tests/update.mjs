@@ -23,8 +23,9 @@ const server = createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end("not found");
   }
-}).listen(4600);
-const url = "http://localhost:4600/mighty/";
+}).listen(0);
+// A free port, so that checks in two worktrees do not collide
+const url = `http://localhost:${server.address().port}/mighty/`;
 const browser = await chromium.launch();
 const check = (condition, what) => {
   console.log(`${condition ? "ok  " : "FAIL"} ${what}`);
@@ -33,7 +34,7 @@ const check = (condition, what) => {
 
 async function device() {
   root = previous;
-  const context = await browser.newContext({ ...devices["iPhone 13"], defaultBrowserType: undefined });
+  const context = await browser.newContext({ locale: "en-US", ...devices["iPhone 13"], defaultBrowserType: undefined });
   let page = await context.newPage();
   const open = async () => {
     await page.close();
@@ -96,7 +97,7 @@ const forgetHttpCache = async (context, page) => (await context.newCDPSession(pa
 // Scripts that do not load: an explanation with a backup instead of a black screen
 {
   root = next;
-  const context = await browser.newContext({ serviceWorkers: "block" });
+  const context = await browser.newContext({ locale: "en-US", serviceWorkers: "block" });
   const page = await context.newPage();
   await page.route(/assets\/index-.*\.js/, (route) => route.abort());
   await page.goto(url);

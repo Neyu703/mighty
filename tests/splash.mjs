@@ -13,6 +13,7 @@ const check = (condition, what) => {
 
 async function device(options = {}) {
   const context = await browser.newContext({
+    locale: "en-US",
     ...devices["iPhone 13"],
     defaultBrowserType: undefined,
     serviceWorkers: "block",

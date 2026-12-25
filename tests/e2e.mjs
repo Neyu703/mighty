@@ -1,15 +1,17 @@
 // Full flow against the production build: import, workout, restart, offline, history, backup.
 // Run `pnpm build` first, then `pnpm e2e`; the fixture is invented data.
 import { mkdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { chromium, devices } from "playwright";
 import { preview } from "vite";
 
-const csv = process.argv[2] ?? new URL("./fixtures/strong.csv", import.meta.url).pathname;
+const csv = process.argv[2] ?? fileURLToPath(new URL("./fixtures/strong.csv", import.meta.url));
 mkdirSync("shots", { recursive: true });
 const server = await preview({ preview: { port: 4173 } });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({
+  locale: "en-US",
   ...devices["iPhone 13"],
   defaultBrowserType: undefined,
   acceptDownloads: true,

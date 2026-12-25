@@ -8,6 +8,7 @@ const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const server = await preview({ preview: { port: 4175 } });
 const browser = await chromium.launch();
 const context = await browser.newContext({
+  locale: "en-US",
   ...devices["iPhone 13"],
   defaultBrowserType: undefined,
   serviceWorkers: "block",
