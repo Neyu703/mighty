@@ -319,6 +319,25 @@
     font-size: 1.0625rem;
   }
 
+  // The keys of the fourth column; digits flow into the other three
+  .keypad__side,
+  .keypad__steps,
+  .keypad__next {
+    grid-column: 4;
+  }
+
+  .keypad__side {
+    grid-row: 1;
+  }
+
+  .keypad__steps {
+    grid-row: 2;
+  }
+
+  .keypad__next {
+    grid-row: 3 / span 2;
+  }
+
   @media (max-height: 480px) {
     button {
       min-height: 34px;
