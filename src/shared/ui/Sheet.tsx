@@ -6,6 +6,8 @@ const DISMISS_PX = 120;
 /** A quick flick closes it too, in pixels per millisecond. */
 const FLING = 0.6;
 const LEAVE_MS = 220;
+/** Share of the width from which letting go of an edge swipe closes the sheet. */
+const SWIPE_SHARE = 0.3;
 
 interface SheetProps {
   title: string;
@@ -76,6 +78,29 @@ export function Sheet({
     }
   };
 
+  // Swiping in from the left edge goes back, following the finger
+  const swipeStart = useRef<number | null>(null);
+  const swipe = (event: PointerEvent<HTMLElement>) => {
+    if (swipeStart.current !== null) {
+      ref.current!.style.translate = `${Math.max(0, event.clientX - swipeStart.current)}px 0`;
+    }
+  };
+  const swiped = (event: PointerEvent<HTMLElement>) => {
+    if (swipeStart.current === null) {
+      return;
+    }
+    const dialog = ref.current!;
+    const distance = event.clientX - swipeStart.current;
+    swipeStart.current = null;
+    dialog.style.transition = "";
+    if (event.type === "pointerup" && distance > dialog.offsetWidth * SWIPE_SHARE) {
+      dialog.style.translate = "100% 0";
+      setTimeout(onClose, LEAVE_MS);
+    } else {
+      dialog.style.translate = "";
+    }
+  };
+
   return (
     <dialog
       ref={ref}
@@ -111,6 +136,20 @@ export function Sheet({
         <div className="sheet__action">{action}</div>
       </header>
       <div className="sheet__body">{children}</div>
+      {!draggable && (
+        <div
+          className="sheet__edge"
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            swipeStart.current = event.clientX;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            ref.current!.style.transition = "none";
+          }}
+          onPointerMove={swipe}
+          onPointerUp={swiped}
+          onPointerCancel={swiped}
+        />
+      )}
       {footer && <footer className="sheet__footer">{footer}</footer>}
     </dialog>
   );

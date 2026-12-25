@@ -1,4 +1,5 @@
-import { formatClock } from "../core/units";
+import { useLayoutEffect, useRef } from "react";
+import { ResumeBar } from "../features/resume/ResumeBar";
 import { TemplateOffer } from "../features/templateOffer/TemplateOffer";
 import { useMessages } from "../i18n";
 import { useWakeLock } from "../platform/wakeLock";
@@ -10,7 +11,7 @@ import { Icon } from "./components/Icon";
 import { InstallHint } from "./components/InstallHint";
 import { Toast } from "./components/Toast";
 import { useLook } from "./theme";
-import { RestWatcher, useNow } from "./components/RestBar";
+import { RestWatcher } from "./components/RestBar";
 import { StopwatchWatcher } from "./components/SetTimer";
 import { Editor } from "./screens/Editor";
 import { ExerciseDetail } from "./screens/ExerciseDetail";
@@ -24,32 +25,6 @@ import { ExerciseList } from "./components/ExerciseList";
 
 const TABS: UiState["tab"][] = ["workout", "history", "exercises", "settings"];
 
-function ResumeBar() {
-  const m = useMessages();
-  const dispatch = useAppDispatch();
-  const workout = useAppSelector((state) => state.editor.workout);
-  const rest = useAppSelector((state) => state.editor.rest);
-  const now = useNow(workout !== null);
-  if (!workout) {
-    return null;
-  }
-  return (
-    <button
-      type="button"
-      className="resumeBar"
-      onClick={() => dispatch(uiSlice.actions.uiChanged({ editor: "workout" }))}
-    >
-      <span className="resumeBar__name">{workout.name}</span>
-      <span>
-        {rest
-          ? `${m.rest.label} ${formatClock(Math.ceil((rest.endsAt - now) / 1000))}`
-          : formatClock((now - workout.startedAt) / 1000)}
-      </span>
-      <span className="resumeBar__action">{m.app.resume}</span>
-    </button>
-  );
-}
-
 export function App() {
   const m = useMessages();
   const dispatch = useAppDispatch();
@@ -61,6 +36,20 @@ export function App() {
   useWakeLock(running && keepAwake);
   useLook();
   useSplashPreference(running);
+  // Each tab keeps its own scroll position
+  const scrolled = useRef<Partial<Record<UiState["tab"], number>>>({});
+  useLayoutEffect(() => {
+    // In braces: newer browsers return a promise, which React would take for a cleanup function
+    void window.scrollTo(0, scrolled.current[ui.tab] ?? 0);
+  }, [ui.tab]);
+  const showTab = (tab: UiState["tab"]) => {
+    if (tab === ui.tab) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    scrolled.current[ui.tab] = window.scrollY;
+    dispatch(uiSlice.actions.uiChanged({ tab }));
+  };
 
   return (
     <>
@@ -95,10 +84,7 @@ export function App() {
               type="button"
               className="tabBar__tab"
               aria-current={ui.tab === tab ? "page" : undefined}
-              onClick={() => {
-                dispatch(uiSlice.actions.uiChanged({ tab }));
-                window.scrollTo(0, 0);
-              }}
+              onClick={() => showTab(tab)}
             >
               <Icon name={tab} />
               <span>{m.tabs[tab]}</span>

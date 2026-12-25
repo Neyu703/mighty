@@ -18,6 +18,29 @@ body {
     -apple-system,
     sans-serif;
   overflow-wrap: anywhere;
+  // Behaves like an app: no rubber band reload, no text selection or callout on a long press
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+// Notes and typed text stay selectable; below 16px iOS zooms into a focused field
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.notes {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+input:not([type="checkbox"], [type="color"]),
+textarea {
+  font-size: max(16px, 1em);
 }
 
 h1,

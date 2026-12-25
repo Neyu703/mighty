@@ -275,6 +275,7 @@ export interface ActiveField {
 export type Toast =
   | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
   | { kind: "entryChanged"; target: Target; entry: WorkoutExercise; index: number; change: "removed" | "replaced" }
+  | { kind: "templateRemoved"; template: Template }
   | { kind: "message"; text: string }
   | { kind: "record"; records: RecordKey[] }
   | { kind: "merged"; exercise: Exercise; name: string; before: MergeData };

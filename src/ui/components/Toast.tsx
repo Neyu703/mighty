@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { editorSlice, uiSlice } from "../../store/slices";
+import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { undoMerge } from "../actions";
 
 const TOAST_MS = 5000;
@@ -29,15 +29,17 @@ export function Toast() {
   return (
     <div className="toast" role="status">
       <span>
-        {toast.kind === "merged"
-          ? m.merge.done(toast.name)
-          : toast.kind === "record"
-            ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
-            : toast.kind === "message"
-              ? toast.text
-              : toast.kind === "setRemoved"
-                ? m.editor.setRemoved
-                : m.editor[toast.change]}
+        {toast.kind === "templateRemoved"
+          ? m.start.templateRemoved
+          : toast.kind === "merged"
+            ? m.merge.done(toast.name)
+            : toast.kind === "record"
+              ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
+              : toast.kind === "message"
+                ? toast.text
+                : toast.kind === "setRemoved"
+                  ? m.editor.setRemoved
+                  : m.editor[toast.change]}
       </span>
       {toast.kind === "merged" && (
         <button
@@ -48,15 +50,17 @@ export function Toast() {
           {m.common.undo}
         </button>
       )}
-      {(toast.kind === "setRemoved" || toast.kind === "entryChanged") && (
+      {(toast.kind === "setRemoved" || toast.kind === "entryChanged" || toast.kind === "templateRemoved") && (
         <button
           type="button"
           className="toast__action"
           onClick={() => {
             dispatch(
-              toast.kind === "setRemoved"
-                ? editorSlice.actions.setRestored(toast)
-                : editorSlice.actions.entryRestored(toast),
+              toast.kind === "templateRemoved"
+                ? templatesSlice.actions.saved([toast.template])
+                : toast.kind === "setRemoved"
+                  ? editorSlice.actions.setRestored(toast)
+                  : editorSlice.actions.entryRestored(toast),
             );
             dispatch(uiSlice.actions.uiChanged({ toast: null }));
           }}

@@ -23,5 +23,5 @@ export const startWorkout =
     const hour = new Date(now).getHours();
     const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
     dispatch(editorSlice.actions.workoutStarted(createWorkout(messages.start.defaultName[part], now, template)));
-    dispatch(uiSlice.actions.uiChanged({ editor: "workout", historyId: null }));
+    dispatch(uiSlice.actions.uiChanged({ editor: "workout", historyId: null, toast: null }));
   };

@@ -92,8 +92,112 @@
 
 .templates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
   gap: 12px;
+}
+
+.templateCard {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  transition: transform var(--dur-fast) var(--ease);
+
+  &:has(.templateCard__open:active) {
+    transform: scale(0.97);
+    background: var(--fill);
+  }
+
+  &__open {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 150px;
+    padding: 14px;
+    text-align: left;
+  }
+
+  &__name {
+    padding-right: 40px;
+    font-weight: 600;
+  }
+
+  &__exercises {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    font-size: 0.875rem;
+    color: var(--label-secondary);
+  }
+
+  &__ago {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    font-size: 0.8125rem;
+    color: var(--label-secondary);
+
+    .icon {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+  }
+
+  &__more {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--tint);
+  }
+}
+
+.templatePreview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.folder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 700;
+
+    .icon {
+      transition: rotate var(--dur) var(--ease);
+    }
+
+    &[aria-expanded="false"] .icon {
+      rotate: -90deg;
+    }
+  }
+
+  &__new {
+    display: flex;
+    gap: 8px;
+
+    .textInput {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 }
 
 .list {
@@ -216,28 +320,60 @@ button.row:active {
 }
 
 .resumeBar {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 2px;
   width: 100%;
   max-width: 640px;
-  min-height: 52px;
+  min-height: 62px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 14px 16px 6px;
+  touch-action: none;
   font-variant-numeric: tabular-nums;
+  animation: rise-in var(--dur) var(--ease);
+
+  // The grabber says it can be pulled up
+  &::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--fill-strong);
+  }
+
+  &:active {
+    background: var(--fill);
+  }
 
   &__name {
-    flex: 1;
+    max-width: 100%;
     overflow: hidden;
-    text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 600;
   }
 
-  &__action {
-    color: var(--tint);
+  &__time {
+    color: var(--label-secondary);
+  }
+
+  &__rest {
+    color: var(--rest);
     font-weight: 600;
+  }
+
+  &__progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--rest);
+    transform-origin: left;
+    transition: transform 250ms linear;
   }
 }
 
@@ -348,6 +484,15 @@ button.row:active {
     }
   }
 
+  &__edge {
+    position: absolute;
+    top: calc(64px + env(safe-area-inset-top));
+    bottom: 0;
+    left: 0;
+    width: 18px;
+    touch-action: pan-y;
+  }
+
   &__footer {
     padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
@@ -446,4 +591,14 @@ button.row:active {
 .sheet__footer .toast {
   position: static;
   margin-bottom: 8px;
+}
+
+.folder__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.folder__more {
+  position: static;
 }

@@ -69,7 +69,14 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/shared/number.ts", "src/core/**", "src/db/**", "src/store/**", "src/settings/**"],
+      include: [
+        "src/features/**/logic.ts",
+        "src/shared/number.ts",
+        "src/core/**",
+        "src/db/**",
+        "src/store/**",
+        "src/settings/**",
+      ],
       exclude: ["src/core/types.ts"],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },

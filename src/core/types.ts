@@ -67,6 +67,8 @@ export interface Workout {
 export interface Template {
   id: string;
   name: string;
+  /** Absent or empty: in no folder. */
+  folder?: string;
   notes: string;
   exercises: WorkoutExercise[];
 }
