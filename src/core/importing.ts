@@ -1,3 +1,4 @@
+import { fileName } from "./exerciseNames";
 import type { Measurement } from "../data/measurements";
 import type { ParsedFile, RawSet } from "./formats/types";
 import { newId } from "./ids";
@@ -135,7 +136,7 @@ export function planImport(
   mapping: Record<string, string> = {},
 ): ImportPlan {
   const byId = new Map(known.map((exercise) => [exercise.id, exercise]));
-  const byName = new Map(known.map((exercise) => [exercise.name.toLowerCase(), exercise]));
+  const byName = new Map(known.map((exercise) => [fileName(exercise).toLowerCase(), exercise]));
   const exercises: Exercise[] = [];
   const unknown: string[] = [];
   for (const [key, sets] of groupBy(file.sets, (set) => set.exercise.toLowerCase())) {

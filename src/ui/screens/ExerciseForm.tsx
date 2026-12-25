@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MEASUREMENT_IDS } from "../../data/measurements";
 import { EQUIPMENT, MUSCLES, type Muscle } from "../../data/muscles";
+import { asStored } from "../../core/exerciseNames";
 import { newId } from "../../core/ids";
 import type { Exercise } from "../../core/types";
 import { useMessages } from "../../i18n";
@@ -45,7 +46,7 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
     }
     const [low, high] = range.map((text) => Number.parseInt(text, 10));
     const repRange: Exercise["repRange"] = low! > 0 && high! >= low! ? [low!, high!] : undefined;
-    dispatch(exercisesSlice.actions.saved([{ ...draft, name: trimmed, repRange }]));
+    dispatch(exercisesSlice.actions.saved([asStored({ ...draft, name: trimmed, repRange })]));
     close();
   };
 

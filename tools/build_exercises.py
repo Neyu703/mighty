@@ -225,6 +225,213 @@ Swimming|ot|dd|la|sh
 Stretching|bw|du||
 """
 
+# English name | German name | further search words, comma separated
+GERMAN = """
+Bench Press (Barbell)|Bankdrücken (Langhantel)|Flachbank
+Bench Press (Dumbbell)|Bankdrücken (Kurzhantel)|Flachbank
+Bench Press (Smith Machine)|Bankdrücken (Multipresse)
+Bench Press (Cable)|Bankdrücken (Kabelzug)
+Bench Press - Close Grip (Barbell)|Enges Bankdrücken (Langhantel)
+Incline Bench Press (Barbell)|Schrägbankdrücken (Langhantel)
+Incline Bench Press (Dumbbell)|Schrägbankdrücken (Kurzhantel)
+Incline Bench Press (Smith Machine)|Schrägbankdrücken (Multipresse)
+Decline Bench Press (Barbell)|Negativ-Bankdrücken (Langhantel)
+Decline Bench Press (Dumbbell)|Negativ-Bankdrücken (Kurzhantel)
+Chest Press (Machine)|Brustpresse (Maschine)
+Incline Chest Press (Machine)|Schräge Brustpresse (Maschine)
+Decline Chest Press (Machine)|Negative Brustpresse (Maschine)
+Chest Fly (Dumbbell)|Fliegende (Kurzhantel)
+Incline Chest Fly (Dumbbell)|Schrägbank-Fliegende (Kurzhantel)
+Chest Fly (Machine)|Fliegende (Maschine)|Butterfly
+Pec Deck (Machine)|Butterfly (Maschine)
+Cable Crossover|Kabelzug über Kreuz|Cable Cross
+Low Cable Fly|Fliegende am Kabel von unten
+Push Up|Liegestütz
+Incline Push Up|Schräger Liegestütz
+Diamond Push Up|Diamant-Liegestütz|enge Liegestütze
+Chest Dip|Brust-Dips|Barrenstütz
+Chest Dip (Assisted)|Brust-Dips (unterstützt)
+Pullover (Dumbbell)|Überzüge (Kurzhantel)
+Pullover (Machine)|Überzugmaschine
+Overhead Press (Barbell)|Schulterdrücken (Langhantel)|Überkopfdrücken,Military Press
+Overhead Press (Dumbbell)|Schulterdrücken (Kurzhantel)|Überkopfdrücken
+Overhead Press (Smith Machine)|Schulterdrücken (Multipresse)
+Seated Overhead Press (Barbell)|Schulterdrücken sitzend (Langhantel)
+Seated Overhead Press (Dumbbell)|Schulterdrücken sitzend (Kurzhantel)
+Shoulder Press (Machine)|Schulterpresse (Maschine)
+Shoulder Press (Plate Loaded)|Schulterpresse (Hantelscheiben)
+Arnold Press (Dumbbell)|Arnold-Press (Kurzhantel)
+Push Press (Barbell)|Schwungdrücken (Langhantel)
+Lateral Raise (Dumbbell)|Seitheben (Kurzhantel)
+Lateral Raise (Cable)|Seitheben (Kabelzug)
+Lateral Raise (Machine)|Seitheben (Maschine)
+Front Raise (Dumbbell)|Frontheben (Kurzhantel)
+Front Raise (Cable)|Frontheben (Kabelzug)
+Front Raise (Plate)|Frontheben (Scheibe)
+Reverse Fly (Dumbbell)|Reverse Butterfly (Kurzhantel)|vorgebeugtes Seitheben
+Reverse Fly (Machine)|Reverse Butterfly (Maschine)
+Reverse Fly (Cable)|Reverse Butterfly (Kabelzug)
+Face Pull (Cable)|Face Pull (Kabelzug)|Gesichtszug
+Upright Row (Barbell)|Aufrechtes Rudern (Langhantel)
+Upright Row (Cable)|Aufrechtes Rudern (Kabelzug)
+Shrug (Barbell)|Schulterheben (Langhantel)|Shrugs,Nackenheben
+Shrug (Dumbbell)|Schulterheben (Kurzhantel)|Shrugs,Nackenheben
+Shrug (Machine)|Schulterheben (Maschine)|Shrugs
+Lat Pulldown (Cable)|Latzug (Kabelzug)
+Lat Pulldown (Machine)|Latzug (Maschine)
+Lat Pulldown - Close Grip (Cable)|Enger Latzug (Kabelzug)
+Lat Pulldown - Underhand (Cable)|Latzug im Untergriff (Kabelzug)
+Lat Pulldown (Single Arm)|Einarmiger Latzug
+Straight Arm Pulldown (Cable)|Überzug am Kabel|gestreckter Latzug
+Pull Up|Klimmzug
+Pull Up (Assisted)|Klimmzug (unterstützt)
+Pull Up (Band)|Klimmzug (Band)
+Chin Up|Klimmzug im Untergriff
+Chin Up (Assisted)|Klimmzug im Untergriff (unterstützt)
+Neutral Grip Pull Up|Klimmzug im Neutralgriff
+Muscle Up|Muscle-up|Zugstemme
+Bent Over Row (Barbell)|Langhantelrudern vorgebeugt
+Bent Over Row (Dumbbell)|Kurzhantelrudern vorgebeugt
+Bent Over Row - Underhand (Barbell)|Langhantelrudern im Untergriff
+Pendlay Row (Barbell)|Pendlay-Rudern (Langhantel)
+One Arm Row (Dumbbell)|Einarmiges Rudern (Kurzhantel)
+Seated Row (Cable)|Rudern sitzend (Kabelzug)
+Seated Row (Machine)|Rudern sitzend (Maschine)
+Seated Wide-Grip Row (Cable)|Breites Rudern sitzend (Kabelzug)
+T Bar Row|T-Bar-Rudern
+Chest Supported Row (Dumbbell)|Rudern mit Brustauflage (Kurzhantel)
+Chest Supported Row (Machine)|Rudern mit Brustauflage (Maschine)
+High Row (Machine)|Hohes Rudern (Maschine)
+Iso-Lateral Row (Machine)|Iso-Rudern (Maschine)
+Inverted Row|Umgekehrtes Rudern|Australian Pull-up
+Deadlift (Barbell)|Kreuzheben (Langhantel)
+Deadlift (Dumbbell)|Kreuzheben (Kurzhantel)
+Deadlift (Smith Machine)|Kreuzheben (Multipresse)
+Trap Bar Deadlift|Kreuzheben (Trap Bar)
+Sumo Deadlift (Barbell)|Sumo-Kreuzheben (Langhantel)
+Romanian Deadlift (Barbell)|Rumänisches Kreuzheben (Langhantel)|RDL
+Romanian Deadlift (Dumbbell)|Rumänisches Kreuzheben (Kurzhantel)|RDL
+Stiff Leg Deadlift (Barbell)|Kreuzheben mit gestreckten Beinen
+Rack Pull (Barbell)|Rack Pull (Langhantel)|Kreuzheben aus dem Rack
+Good Morning (Barbell)|Good Mornings (Langhantel)
+Back Extension|Rückenstrecken|Hyperextensions
+Back Extension (Machine)|Rückenstrecker (Maschine)
+Squat (Barbell)|Kniebeuge (Langhantel)
+Front Squat (Barbell)|Frontkniebeuge (Langhantel)
+Squat (Smith Machine)|Kniebeuge (Multipresse)
+Squat (Dumbbell)|Kniebeuge (Kurzhantel)
+Squat (Bodyweight)|Kniebeuge (Körpergewicht)
+Box Squat (Barbell)|Box-Kniebeuge (Langhantel)
+Goblet Squat (Kettlebell)|Goblet-Kniebeuge (Kettlebell)
+Hack Squat (Machine)|Hackenschmidt-Kniebeuge|Hackenschmidt
+Pendulum Squat (Machine)|Pendel-Kniebeuge (Maschine)
+Belt Squat (Machine)|Gürtel-Kniebeuge (Maschine)
+Leg Press|Beinpresse
+Single Leg Press|Einbeinige Beinpresse
+Leg Extension (Machine)|Beinstrecker (Maschine)
+Lunge (Barbell)|Ausfallschritte (Langhantel)
+Lunge (Dumbbell)|Ausfallschritte (Kurzhantel)
+Lunge (Bodyweight)|Ausfallschritte (Körpergewicht)
+Walking Lunge (Dumbbell)|Ausfallschritte im Gehen (Kurzhantel)
+Reverse Lunge (Dumbbell)|Ausfallschritte rückwärts (Kurzhantel)
+Bulgarian Split Squat (Dumbbell)|Bulgarische Split-Kniebeuge (Kurzhantel)
+Step Up (Dumbbell)|Aufsteiger (Kurzhantel)|Step-ups
+Lying Leg Curl (Machine)|Beinbeuger liegend (Maschine)
+Seated Leg Curl (Machine)|Beinbeuger sitzend (Maschine)
+Standing Leg Curl (Machine)|Beinbeuger stehend (Maschine)
+Nordic Curl|Nordic Curls
+Hip Thrust (Barbell)|Hüftstoßen (Langhantel)
+Hip Thrust (Machine)|Hüftstoßen (Maschine)
+Glute Bridge (Barbell)|Beckenheben (Langhantel)
+Glute Kickback (Cable)|Kickbacks fürs Gesäß (Kabelzug)
+Glute Kickback (Machine)|Kickbacks fürs Gesäß (Maschine)
+Cable Pull Through|Hüftstrecken am Kabel
+Kettlebell Swing|Kettlebell-Schwung
+Hip Abductor (Machine)|Abduktorenmaschine
+Hip Adductor (Machine)|Adduktorenmaschine
+Standing Calf Raise (Machine)|Wadenheben stehend (Maschine)
+Seated Calf Raise (Machine)|Wadenheben sitzend (Maschine)
+Seated Calf Raise (Plate Loaded)|Wadenheben sitzend (Hantelscheiben)
+Calf Press on Leg Press|Wadenheben an der Beinpresse
+Calf Press on Seated Leg Press|Wadenheben an der sitzenden Beinpresse
+Standing Calf Raise (Dumbbell)|Wadenheben stehend (Kurzhantel)
+Standing Calf Raise (Smith Machine)|Wadenheben stehend (Multipresse)
+Bicep Curl (Barbell)|Bizeps-Curls (Langhantel)
+Bicep Curl (Dumbbell)|Bizeps-Curls (Kurzhantel)
+Bicep Curl (Cable)|Bizeps-Curls (Kabelzug)
+Bicep Curl (Machine)|Bizeps-Curls (Maschine)
+EZ Bar Curl|SZ-Curls
+Hammer Curl (Dumbbell)|Hammer-Curls (Kurzhantel)
+Hammer Curl (Cable)|Hammer-Curls (Kabelzug)
+Incline Curl (Dumbbell)|Schrägbank-Curls (Kurzhantel)
+Preacher Curl (Barbell)|Scott-Curls (Langhantel)|Predigerbank
+Preacher Curl (Dumbbell)|Scott-Curls (Kurzhantel)|Predigerbank
+Preacher Curl (Machine)|Scott-Curls (Maschine)|Predigerbank
+Concentration Curl (Dumbbell)|Konzentrations-Curls (Kurzhantel)
+Spider Curl (Dumbbell)|Spider-Curls (Kurzhantel)
+Reverse Curl (Barbell)|Reverse-Curls (Langhantel)
+Wrist Curl (Barbell)|Handgelenkbeugen (Langhantel)
+Reverse Wrist Curl (Dumbbell)|Handgelenkstrecken (Kurzhantel)
+Triceps Pushdown (Cable - Straight Bar)|Trizepsdrücken am Kabel (gerade Stange)
+Triceps Pushdown (Cable - Rope)|Trizepsdrücken am Kabel (Seil)
+Triceps Extension (Cable)|Trizepsstrecken (Kabelzug)
+Triceps Extension (Dumbbell)|Trizepsstrecken (Kurzhantel)
+Triceps Extension (Machine)|Trizepsstrecken (Maschine)
+Overhead Triceps Extension (Cable)|Trizepsstrecken über Kopf (Kabelzug)
+Skullcrusher (Barbell)|Stirndrücken (Langhantel)|French Press
+Skullcrusher (Dumbbell)|Stirndrücken (Kurzhantel)|French Press
+Triceps Kickback (Dumbbell)|Trizeps-Kickbacks (Kurzhantel)
+Triceps Dip|Trizeps-Dips|Barrenstütz
+Triceps Dip (Assisted)|Trizeps-Dips (unterstützt)
+Seated Dip (Machine)|Dips sitzend (Maschine)
+Bench Dip|Bank-Dips
+Crunch|Crunches|Bauchpressen
+Crunch (Machine)|Bauchmaschine
+Cable Crunch|Crunches am Kabel
+Sit Up|Sit-ups|Rumpfbeugen
+Decline Crunch|Negativ-Crunches
+Hanging Leg Raise|Beinheben hängend
+Hanging Knee Raise|Knieheben hängend
+Lying Leg Raise|Beinheben liegend
+Russian Twist|Russian Twist|Rumpfdrehen
+Torso Rotation (Machine)|Rumpfrotation (Maschine)
+Cable Woodchop|Holzhacker am Kabel|Woodchopper
+Ab Wheel|Bauchroller|Ab Roller
+Plank|Unterarmstütz|Planke
+Side Plank|Seitstütz
+Hollow Hold|Hollow Hold|Schiffchen
+Dead Hang|Hängen an der Stange
+Wall Sit|Wandsitzen
+Farmer's Walk (Dumbbell)|Farmer's Walk (Kurzhantel)|Koffertragen
+Plate Pinch|Scheiben halten (Zangengriff)
+Clean (Barbell)|Umsetzen (Langhantel)
+Clean and Jerk (Barbell)|Umsetzen und Stoßen (Langhantel)
+Snatch (Barbell)|Reißen (Langhantel)
+Power Clean|Standumsetzen
+Thruster (Barbell)|Thruster (Langhantel)
+Burpee|Burpees|Liegestützsprung
+Box Jump|Kastensprung
+Jump Rope|Seilspringen
+Battle Ropes|Battle Ropes|Schwungseil
+Sled Push|Schlitten schieben
+Chest Fly|Fliegende
+Chest Fly (Cable)|Fliegende (Kabelzug)
+Upright Row|Aufrechtes Rudern
+Spider Curl|Spider-Curls
+V Squat|V-Kniebeuge
+Seated Leg Press (Machine)|Beinpresse sitzend (Maschine)
+Running|Laufen|Joggen
+Running (Treadmill)|Laufen (Laufband)|Joggen
+Walking|Gehen|Spazieren
+Cycling|Radfahren
+Cycling (Indoor)|Radfahren (Indoor)|Ergometer,Spinning
+Rowing (Machine)|Rudern (Rudergerät)
+Elliptical Machine|Crosstrainer
+Stair Climber|Treppensteiger|Stepper
+Swimming|Schwimmen
+Stretching|Dehnen
+"""
+
 
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
@@ -232,6 +439,7 @@ def slug(name: str) -> str:
 
 def main() -> None:
     rows: list[dict[str, object]] = []
+    german = {line.split("|")[0]: line.split("|")[1:] for line in GERMAN.strip().splitlines()}
     for line in TABLE.strip().splitlines():
         parts = line.split("|") + [""]
         name, equipment, measurement, primary, secondary, unilateral = parts[:6]
@@ -244,6 +452,8 @@ def main() -> None:
                 "primary": [MUSCLES[key] for key in primary.split()],
                 "secondary": [MUSCLES[key] for key in secondary.split()],
                 "unilateral": unilateral == "1",
+                "germanName": german[name][0],
+                **({"aliases": german[name][1].split(",")} if len(german[name]) > 1 else {}),
             }
         )
     ids = [row["id"] for row in rows]

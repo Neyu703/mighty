@@ -1,3 +1,4 @@
+import { matchesName } from "../../core/exerciseNames";
 import { useState } from "react";
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
 import { alternativesTo } from "../../core/alternatives";
@@ -39,7 +40,7 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matching = exercises.filter(
     (exercise) =>
-      words.every((word) => exercise.name.toLowerCase().includes(word)) &&
+      matchesName(exercise, words) &&
       (muscle === "" || exercise.primary.includes(muscle) || exercise.secondary.includes(muscle)) &&
       (equipment === "" || exercise.equipment === equipment),
   );

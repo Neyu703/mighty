@@ -1,3 +1,4 @@
+import { fileName } from "../core/exerciseNames";
 import { BackupError, mergeData, readBackup, writeBackup, type Backup } from "../core/backup";
 import { FORMATS, ImportError, readTrackerCsv, writeTrackerCsv } from "../core/formats";
 import type { Format, FormatId } from "../core/formats/types";
@@ -29,7 +30,10 @@ export const exportCsv =
     const csv = writeTrackerCsv(
       format,
       Object.values(state.history),
-      (id) => names.get(id)?.name ?? id,
+      (id) => {
+        const exercise = names.get(id);
+        return exercise ? fileName(exercise) : id;
+      },
       state.settings.unit,
     );
     await saveFile(`mighty-${formatId}-${today()}.csv`, csv, "text/csv");

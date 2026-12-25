@@ -119,7 +119,11 @@ export function History() {
   const [shown, setShown] = useState(PAGE);
   const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
   const needle = query.trim();
-  const found = searchWorkouts(workouts, query, (id) => exercises.get(id)?.name ?? "");
+  const found = searchWorkouts(workouts, query, (id) => {
+    // Either language finds it
+    const exercise = exercises.get(id);
+    return `${exercise?.name ?? ""} ${exercise?.englishName ?? exercise?.germanName ?? ""}`;
+  });
   let month = "";
 
   return (

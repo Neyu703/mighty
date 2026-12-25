@@ -10,6 +10,11 @@ export type { Settings };
 export interface Exercise {
   id: string;
   name: string;
+  /** Built-in exercises only, with further words a search should find. */
+  germanName?: string;
+  aliases?: string[];
+  /** Set on copies shown under their German name; exports and imports use this one. */
+  englishName?: string;
   equipment: Equipment;
   measurement: Measurement;
   primary: Muscle[];

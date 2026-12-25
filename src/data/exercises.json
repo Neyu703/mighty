@@ -6,7 +6,9 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bankdr\u00fccken (Langhantel)",
+    "aliases": ["Flachbank"]
   },
   {
     "id": "bench-press-dumbbell",
@@ -15,7 +17,9 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bankdr\u00fccken (Kurzhantel)",
+    "aliases": ["Flachbank"]
   },
   {
     "id": "bench-press-smith-machine",
@@ -24,7 +28,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bankdr\u00fccken (Multipresse)"
   },
   {
     "id": "bench-press-cable",
@@ -33,7 +38,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bankdr\u00fccken (Kabelzug)"
   },
   {
     "id": "bench-press-close-grip-barbell",
@@ -42,7 +48,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": ["chest", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Enges Bankdr\u00fccken (Langhantel)"
   },
   {
     "id": "incline-bench-press-barbell",
@@ -51,7 +58,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4gbankdr\u00fccken (Langhantel)"
   },
   {
     "id": "incline-bench-press-dumbbell",
@@ -60,7 +68,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4gbankdr\u00fccken (Kurzhantel)"
   },
   {
     "id": "incline-bench-press-smith-machine",
@@ -69,7 +78,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4gbankdr\u00fccken (Multipresse)"
   },
   {
     "id": "decline-bench-press-barbell",
@@ -78,7 +88,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Negativ-Bankdr\u00fccken (Langhantel)"
   },
   {
     "id": "decline-bench-press-dumbbell",
@@ -87,7 +98,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Negativ-Bankdr\u00fccken (Kurzhantel)"
   },
   {
     "id": "chest-press-machine",
@@ -96,7 +108,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Brustpresse (Maschine)"
   },
   {
     "id": "incline-chest-press-machine",
@@ -105,7 +118,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4ge Brustpresse (Maschine)"
   },
   {
     "id": "decline-chest-press-machine",
@@ -114,7 +128,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Negative Brustpresse (Maschine)"
   },
   {
     "id": "chest-fly-dumbbell",
@@ -123,7 +138,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Fliegende (Kurzhantel)"
   },
   {
     "id": "incline-chest-fly-dumbbell",
@@ -132,7 +148,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4gbank-Fliegende (Kurzhantel)"
   },
   {
     "id": "chest-fly-machine",
@@ -141,7 +158,9 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Fliegende (Maschine)",
+    "aliases": ["Butterfly"]
   },
   {
     "id": "pec-deck-machine",
@@ -150,7 +169,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Butterfly (Maschine)"
   },
   {
     "id": "cable-crossover",
@@ -159,7 +179,9 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kabelzug \u00fcber Kreuz",
+    "aliases": ["Cable Cross"]
   },
   {
     "id": "low-cable-fly",
@@ -168,7 +190,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Fliegende am Kabel von unten"
   },
   {
     "id": "push-up",
@@ -177,7 +200,8 @@
     "measurement": "reps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps", "abs"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Liegest\u00fctz"
   },
   {
     "id": "incline-push-up",
@@ -186,7 +210,8 @@
     "measurement": "reps",
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4ger Liegest\u00fctz"
   },
   {
     "id": "diamond-push-up",
@@ -195,7 +220,9 @@
     "measurement": "reps",
     "primary": ["triceps"],
     "secondary": ["chest", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Diamant-Liegest\u00fctz",
+    "aliases": ["enge Liegest\u00fctze"]
   },
   {
     "id": "chest-dip",
@@ -204,7 +231,9 @@
     "measurement": "weightedBodyweight",
     "primary": ["chest"],
     "secondary": ["triceps", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Brust-Dips",
+    "aliases": ["Barrenst\u00fctz"]
   },
   {
     "id": "chest-dip-assisted",
@@ -213,7 +242,8 @@
     "measurement": "assisted",
     "primary": ["chest"],
     "secondary": ["triceps", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Brust-Dips (unterst\u00fctzt)"
   },
   {
     "id": "pullover-dumbbell",
@@ -222,7 +252,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["chest", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "\u00dcberz\u00fcge (Kurzhantel)"
   },
   {
     "id": "pullover-machine",
@@ -231,7 +262,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["chest"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "\u00dcberzugmaschine"
   },
   {
     "id": "overhead-press-barbell",
@@ -240,7 +272,9 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterdr\u00fccken (Langhantel)",
+    "aliases": ["\u00dcberkopfdr\u00fccken", "Military Press"]
   },
   {
     "id": "overhead-press-dumbbell",
@@ -249,7 +283,9 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterdr\u00fccken (Kurzhantel)",
+    "aliases": ["\u00dcberkopfdr\u00fccken"]
   },
   {
     "id": "overhead-press-smith-machine",
@@ -258,7 +294,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterdr\u00fccken (Multipresse)"
   },
   {
     "id": "seated-overhead-press-barbell",
@@ -267,7 +304,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterdr\u00fccken sitzend (Langhantel)"
   },
   {
     "id": "seated-overhead-press-dumbbell",
@@ -276,7 +314,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterdr\u00fccken sitzend (Kurzhantel)"
   },
   {
     "id": "shoulder-press-machine",
@@ -285,7 +324,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterpresse (Maschine)"
   },
   {
     "id": "shoulder-press-plate-loaded",
@@ -294,7 +334,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterpresse (Hantelscheiben)"
   },
   {
     "id": "arnold-press-dumbbell",
@@ -303,7 +344,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Arnold-Press (Kurzhantel)"
   },
   {
     "id": "push-press-barbell",
@@ -312,7 +354,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["triceps", "quads"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schwungdr\u00fccken (Langhantel)"
   },
   {
     "id": "lateral-raise-dumbbell",
@@ -321,7 +364,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Seitheben (Kurzhantel)"
   },
   {
     "id": "lateral-raise-cable",
@@ -330,7 +374,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Seitheben (Kabelzug)"
   },
   {
     "id": "lateral-raise-machine",
@@ -339,7 +384,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Seitheben (Maschine)"
   },
   {
     "id": "front-raise-dumbbell",
@@ -348,7 +394,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Frontheben (Kurzhantel)"
   },
   {
     "id": "front-raise-cable",
@@ -357,7 +404,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Frontheben (Kabelzug)"
   },
   {
     "id": "front-raise-plate",
@@ -366,7 +414,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Frontheben (Scheibe)"
   },
   {
     "id": "reverse-fly-dumbbell",
@@ -375,7 +424,9 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Reverse Butterfly (Kurzhantel)",
+    "aliases": ["vorgebeugtes Seitheben"]
   },
   {
     "id": "reverse-fly-machine",
@@ -384,7 +435,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Reverse Butterfly (Maschine)"
   },
   {
     "id": "reverse-fly-cable",
@@ -393,7 +445,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Reverse Butterfly (Kabelzug)"
   },
   {
     "id": "face-pull-cable",
@@ -402,7 +455,9 @@
     "measurement": "weightReps",
     "primary": ["shoulders"],
     "secondary": ["upperBack", "traps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Face Pull (Kabelzug)",
+    "aliases": ["Gesichtszug"]
   },
   {
     "id": "upright-row-barbell",
@@ -411,7 +466,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders", "traps"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Aufrechtes Rudern (Langhantel)"
   },
   {
     "id": "upright-row-cable",
@@ -420,7 +476,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders", "traps"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Aufrechtes Rudern (Kabelzug)"
   },
   {
     "id": "shrug-barbell",
@@ -429,7 +486,9 @@
     "measurement": "weightReps",
     "primary": ["traps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterheben (Langhantel)",
+    "aliases": ["Shrugs", "Nackenheben"]
   },
   {
     "id": "shrug-dumbbell",
@@ -438,7 +497,9 @@
     "measurement": "weightReps",
     "primary": ["traps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterheben (Kurzhantel)",
+    "aliases": ["Shrugs", "Nackenheben"]
   },
   {
     "id": "shrug-machine",
@@ -447,7 +508,9 @@
     "measurement": "weightReps",
     "primary": ["traps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schulterheben (Maschine)",
+    "aliases": ["Shrugs"]
   },
   {
     "id": "lat-pulldown-cable",
@@ -456,7 +519,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["biceps", "upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Latzug (Kabelzug)"
   },
   {
     "id": "lat-pulldown-machine",
@@ -465,7 +529,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["biceps", "upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Latzug (Maschine)"
   },
   {
     "id": "lat-pulldown-close-grip-cable",
@@ -474,7 +539,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Enger Latzug (Kabelzug)"
   },
   {
     "id": "lat-pulldown-underhand-cable",
@@ -483,7 +549,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Latzug im Untergriff (Kabelzug)"
   },
   {
     "id": "lat-pulldown-single-arm",
@@ -492,7 +559,8 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["biceps"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Einarmiger Latzug"
   },
   {
     "id": "straight-arm-pulldown-cable",
@@ -501,7 +569,9 @@
     "measurement": "weightReps",
     "primary": ["lats"],
     "secondary": ["triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "\u00dcberzug am Kabel",
+    "aliases": ["gestreckter Latzug"]
   },
   {
     "id": "pull-up",
@@ -510,7 +580,8 @@
     "measurement": "weightedBodyweight",
     "primary": ["lats"],
     "secondary": ["biceps", "upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug"
   },
   {
     "id": "pull-up-assisted",
@@ -519,7 +590,8 @@
     "measurement": "assisted",
     "primary": ["lats"],
     "secondary": ["biceps", "upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug (unterst\u00fctzt)"
   },
   {
     "id": "pull-up-band",
@@ -528,7 +600,8 @@
     "measurement": "reps",
     "primary": ["lats"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug (Band)"
   },
   {
     "id": "chin-up",
@@ -537,7 +610,8 @@
     "measurement": "weightedBodyweight",
     "primary": ["lats", "biceps"],
     "secondary": ["upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug im Untergriff"
   },
   {
     "id": "chin-up-assisted",
@@ -546,7 +620,8 @@
     "measurement": "assisted",
     "primary": ["lats", "biceps"],
     "secondary": ["upperBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug im Untergriff (unterst\u00fctzt)"
   },
   {
     "id": "neutral-grip-pull-up",
@@ -555,7 +630,8 @@
     "measurement": "weightedBodyweight",
     "primary": ["lats"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Klimmzug im Neutralgriff"
   },
   {
     "id": "muscle-up",
@@ -564,7 +640,9 @@
     "measurement": "weightedBodyweight",
     "primary": ["lats"],
     "secondary": ["triceps", "chest"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Muscle-up",
+    "aliases": ["Zugstemme"]
   },
   {
     "id": "bent-over-row-barbell",
@@ -573,7 +651,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Langhantelrudern vorgebeugt"
   },
   {
     "id": "bent-over-row-dumbbell",
@@ -582,7 +661,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kurzhantelrudern vorgebeugt"
   },
   {
     "id": "bent-over-row-underhand-barbell",
@@ -591,7 +671,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack", "lats"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Langhantelrudern im Untergriff"
   },
   {
     "id": "pendlay-row-barbell",
@@ -600,7 +681,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps", "lowerBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Pendlay-Rudern (Langhantel)"
   },
   {
     "id": "one-arm-row-dumbbell",
@@ -609,7 +691,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack", "lats"],
     "secondary": ["biceps"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Einarmiges Rudern (Kurzhantel)"
   },
   {
     "id": "seated-row-cable",
@@ -618,7 +701,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rudern sitzend (Kabelzug)"
   },
   {
     "id": "seated-row-machine",
@@ -627,7 +711,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rudern sitzend (Maschine)"
   },
   {
     "id": "seated-wide-grip-row-cable",
@@ -636,7 +721,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Breites Rudern sitzend (Kabelzug)"
   },
   {
     "id": "t-bar-row",
@@ -645,7 +731,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "T-Bar-Rudern"
   },
   {
     "id": "chest-supported-row-dumbbell",
@@ -654,7 +741,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rudern mit Brustauflage (Kurzhantel)"
   },
   {
     "id": "chest-supported-row-machine",
@@ -663,7 +751,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rudern mit Brustauflage (Maschine)"
   },
   {
     "id": "high-row-machine",
@@ -672,7 +761,8 @@
     "measurement": "weightReps",
     "primary": ["lats", "upperBack"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Hohes Rudern (Maschine)"
   },
   {
     "id": "iso-lateral-row-machine",
@@ -681,7 +771,8 @@
     "measurement": "weightReps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Iso-Rudern (Maschine)"
   },
   {
     "id": "inverted-row",
@@ -690,7 +781,9 @@
     "measurement": "reps",
     "primary": ["upperBack"],
     "secondary": ["lats", "biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Umgekehrtes Rudern",
+    "aliases": ["Australian Pull-up"]
   },
   {
     "id": "deadlift-barbell",
@@ -699,7 +792,8 @@
     "measurement": "weightReps",
     "primary": ["lowerBack", "glutes", "hamstrings"],
     "secondary": ["traps", "forearms", "quads"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kreuzheben (Langhantel)"
   },
   {
     "id": "deadlift-dumbbell",
@@ -708,7 +802,8 @@
     "measurement": "weightReps",
     "primary": ["lowerBack", "glutes", "hamstrings"],
     "secondary": ["traps", "forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kreuzheben (Kurzhantel)"
   },
   {
     "id": "deadlift-smith-machine",
@@ -717,7 +812,8 @@
     "measurement": "weightReps",
     "primary": ["lowerBack", "glutes", "hamstrings"],
     "secondary": ["traps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kreuzheben (Multipresse)"
   },
   {
     "id": "trap-bar-deadlift",
@@ -726,7 +822,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "quads", "lowerBack"],
     "secondary": ["hamstrings", "traps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kreuzheben (Trap Bar)"
   },
   {
     "id": "sumo-deadlift-barbell",
@@ -735,7 +832,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "adductors"],
     "secondary": ["hamstrings", "lowerBack", "quads"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Sumo-Kreuzheben (Langhantel)"
   },
   {
     "id": "romanian-deadlift-barbell",
@@ -744,7 +842,9 @@
     "measurement": "weightReps",
     "primary": ["hamstrings", "glutes"],
     "secondary": ["lowerBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rum\u00e4nisches Kreuzheben (Langhantel)",
+    "aliases": ["RDL"]
   },
   {
     "id": "romanian-deadlift-dumbbell",
@@ -753,7 +853,9 @@
     "measurement": "weightReps",
     "primary": ["hamstrings", "glutes"],
     "secondary": ["lowerBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rum\u00e4nisches Kreuzheben (Kurzhantel)",
+    "aliases": ["RDL"]
   },
   {
     "id": "stiff-leg-deadlift-barbell",
@@ -762,7 +864,8 @@
     "measurement": "weightReps",
     "primary": ["hamstrings"],
     "secondary": ["glutes", "lowerBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kreuzheben mit gestreckten Beinen"
   },
   {
     "id": "rack-pull-barbell",
@@ -771,7 +874,9 @@
     "measurement": "weightReps",
     "primary": ["lowerBack", "traps"],
     "secondary": ["glutes", "hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rack Pull (Langhantel)",
+    "aliases": ["Kreuzheben aus dem Rack"]
   },
   {
     "id": "good-morning-barbell",
@@ -780,7 +885,8 @@
     "measurement": "weightReps",
     "primary": ["hamstrings", "lowerBack"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Good Mornings (Langhantel)"
   },
   {
     "id": "back-extension",
@@ -789,7 +895,9 @@
     "measurement": "weightedBodyweight",
     "primary": ["lowerBack"],
     "secondary": ["glutes", "hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "R\u00fcckenstrecken",
+    "aliases": ["Hyperextensions"]
   },
   {
     "id": "back-extension-machine",
@@ -798,7 +906,8 @@
     "measurement": "weightReps",
     "primary": ["lowerBack"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "R\u00fcckenstrecker (Maschine)"
   },
   {
     "id": "squat-barbell",
@@ -807,7 +916,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes", "adductors", "lowerBack"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kniebeuge (Langhantel)"
   },
   {
     "id": "front-squat-barbell",
@@ -816,7 +926,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes", "abs"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Frontkniebeuge (Langhantel)"
   },
   {
     "id": "squat-smith-machine",
@@ -825,7 +936,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kniebeuge (Multipresse)"
   },
   {
     "id": "squat-dumbbell",
@@ -834,7 +946,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kniebeuge (Kurzhantel)"
   },
   {
     "id": "squat-bodyweight",
@@ -843,7 +956,8 @@
     "measurement": "reps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kniebeuge (K\u00f6rpergewicht)"
   },
   {
     "id": "box-squat-barbell",
@@ -852,7 +966,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Box-Kniebeuge (Langhantel)"
   },
   {
     "id": "goblet-squat-kettlebell",
@@ -861,7 +976,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Goblet-Kniebeuge (Kettlebell)"
   },
   {
     "id": "hack-squat-machine",
@@ -870,7 +986,9 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Hackenschmidt-Kniebeuge",
+    "aliases": ["Hackenschmidt"]
   },
   {
     "id": "pendulum-squat-machine",
@@ -879,7 +997,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Pendel-Kniebeuge (Maschine)"
   },
   {
     "id": "belt-squat-machine",
@@ -888,7 +1007,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "G\u00fcrtel-Kniebeuge (Maschine)"
   },
   {
     "id": "leg-press",
@@ -897,7 +1017,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes", "adductors"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinpresse"
   },
   {
     "id": "single-leg-press",
@@ -906,7 +1027,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Einbeinige Beinpresse"
   },
   {
     "id": "leg-extension-machine",
@@ -915,7 +1037,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinstrecker (Maschine)"
   },
   {
     "id": "lunge-barbell",
@@ -924,7 +1047,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Ausfallschritte (Langhantel)"
   },
   {
     "id": "lunge-dumbbell",
@@ -933,7 +1057,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Ausfallschritte (Kurzhantel)"
   },
   {
     "id": "lunge-bodyweight",
@@ -942,7 +1067,8 @@
     "measurement": "reps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Ausfallschritte (K\u00f6rpergewicht)"
   },
   {
     "id": "walking-lunge-dumbbell",
@@ -951,7 +1077,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Ausfallschritte im Gehen (Kurzhantel)"
   },
   {
     "id": "reverse-lunge-dumbbell",
@@ -960,7 +1087,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "quads"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Ausfallschritte r\u00fcckw\u00e4rts (Kurzhantel)"
   },
   {
     "id": "bulgarian-split-squat-dumbbell",
@@ -969,7 +1097,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Bulgarische Split-Kniebeuge (Kurzhantel)"
   },
   {
     "id": "step-up-dumbbell",
@@ -978,7 +1107,9 @@
     "measurement": "weightReps",
     "primary": ["quads", "glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Aufsteiger (Kurzhantel)",
+    "aliases": ["Step-ups"]
   },
   {
     "id": "lying-leg-curl-machine",
@@ -987,7 +1118,8 @@
     "measurement": "weightReps",
     "primary": ["hamstrings"],
     "secondary": ["calves"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinbeuger liegend (Maschine)"
   },
   {
     "id": "seated-leg-curl-machine",
@@ -996,7 +1128,8 @@
     "measurement": "weightReps",
     "primary": ["hamstrings"],
     "secondary": ["calves"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinbeuger sitzend (Maschine)"
   },
   {
     "id": "standing-leg-curl-machine",
@@ -1005,7 +1138,8 @@
     "measurement": "weightReps",
     "primary": ["hamstrings"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Beinbeuger stehend (Maschine)"
   },
   {
     "id": "nordic-curl",
@@ -1014,7 +1148,8 @@
     "measurement": "reps",
     "primary": ["hamstrings"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Nordic Curls"
   },
   {
     "id": "hip-thrust-barbell",
@@ -1023,7 +1158,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "H\u00fcftsto\u00dfen (Langhantel)"
   },
   {
     "id": "hip-thrust-machine",
@@ -1032,7 +1168,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "H\u00fcftsto\u00dfen (Maschine)"
   },
   {
     "id": "glute-bridge-barbell",
@@ -1041,7 +1178,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beckenheben (Langhantel)"
   },
   {
     "id": "glute-kickback-cable",
@@ -1050,7 +1188,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Kickbacks f\u00fcrs Ges\u00e4\u00df (Kabelzug)"
   },
   {
     "id": "glute-kickback-machine",
@@ -1059,7 +1198,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Kickbacks f\u00fcrs Ges\u00e4\u00df (Maschine)"
   },
   {
     "id": "cable-pull-through",
@@ -1068,7 +1208,8 @@
     "measurement": "weightReps",
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "H\u00fcftstrecken am Kabel"
   },
   {
     "id": "kettlebell-swing",
@@ -1077,7 +1218,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "hamstrings"],
     "secondary": ["lowerBack", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kettlebell-Schwung"
   },
   {
     "id": "hip-abductor-machine",
@@ -1086,7 +1228,8 @@
     "measurement": "weightReps",
     "primary": ["abductors"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Abduktorenmaschine"
   },
   {
     "id": "hip-adductor-machine",
@@ -1095,7 +1238,8 @@
     "measurement": "weightReps",
     "primary": ["adductors"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Adduktorenmaschine"
   },
   {
     "id": "standing-calf-raise-machine",
@@ -1104,7 +1248,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben stehend (Maschine)"
   },
   {
     "id": "seated-calf-raise-machine",
@@ -1113,7 +1258,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben sitzend (Maschine)"
   },
   {
     "id": "seated-calf-raise-plate-loaded",
@@ -1122,7 +1268,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben sitzend (Hantelscheiben)"
   },
   {
     "id": "calf-press-on-leg-press",
@@ -1131,7 +1278,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben an der Beinpresse"
   },
   {
     "id": "calf-press-on-seated-leg-press",
@@ -1140,7 +1288,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben an der sitzenden Beinpresse"
   },
   {
     "id": "standing-calf-raise-dumbbell",
@@ -1149,7 +1298,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben stehend (Kurzhantel)"
   },
   {
     "id": "standing-calf-raise-smith-machine",
@@ -1158,7 +1308,8 @@
     "measurement": "weightReps",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wadenheben stehend (Multipresse)"
   },
   {
     "id": "bicep-curl-barbell",
@@ -1167,7 +1318,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bizeps-Curls (Langhantel)"
   },
   {
     "id": "bicep-curl-dumbbell",
@@ -1176,7 +1328,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bizeps-Curls (Kurzhantel)"
   },
   {
     "id": "bicep-curl-cable",
@@ -1185,7 +1338,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bizeps-Curls (Kabelzug)"
   },
   {
     "id": "bicep-curl-machine",
@@ -1194,7 +1348,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bizeps-Curls (Maschine)"
   },
   {
     "id": "ez-bar-curl",
@@ -1203,7 +1358,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "SZ-Curls"
   },
   {
     "id": "hammer-curl-dumbbell",
@@ -1212,7 +1368,8 @@
     "measurement": "weightReps",
     "primary": ["biceps", "forearms"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Hammer-Curls (Kurzhantel)"
   },
   {
     "id": "hammer-curl-cable",
@@ -1221,7 +1378,8 @@
     "measurement": "weightReps",
     "primary": ["biceps", "forearms"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Hammer-Curls (Kabelzug)"
   },
   {
     "id": "incline-curl-dumbbell",
@@ -1230,7 +1388,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schr\u00e4gbank-Curls (Kurzhantel)"
   },
   {
     "id": "preacher-curl-barbell",
@@ -1239,7 +1398,9 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Scott-Curls (Langhantel)",
+    "aliases": ["Predigerbank"]
   },
   {
     "id": "preacher-curl-dumbbell",
@@ -1248,7 +1409,9 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Scott-Curls (Kurzhantel)",
+    "aliases": ["Predigerbank"]
   },
   {
     "id": "preacher-curl-machine",
@@ -1257,7 +1420,9 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Scott-Curls (Maschine)",
+    "aliases": ["Predigerbank"]
   },
   {
     "id": "concentration-curl-dumbbell",
@@ -1266,7 +1431,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Konzentrations-Curls (Kurzhantel)"
   },
   {
     "id": "spider-curl-dumbbell",
@@ -1275,7 +1441,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Spider-Curls (Kurzhantel)"
   },
   {
     "id": "reverse-curl-barbell",
@@ -1284,7 +1451,8 @@
     "measurement": "weightReps",
     "primary": ["forearms"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Reverse-Curls (Langhantel)"
   },
   {
     "id": "wrist-curl-barbell",
@@ -1293,7 +1461,8 @@
     "measurement": "weightReps",
     "primary": ["forearms"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Handgelenkbeugen (Langhantel)"
   },
   {
     "id": "reverse-wrist-curl-dumbbell",
@@ -1302,7 +1471,8 @@
     "measurement": "weightReps",
     "primary": ["forearms"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Handgelenkstrecken (Kurzhantel)"
   },
   {
     "id": "triceps-pushdown-cable-straight-bar",
@@ -1311,7 +1481,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsdr\u00fccken am Kabel (gerade Stange)"
   },
   {
     "id": "triceps-pushdown-cable-rope",
@@ -1320,7 +1491,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsdr\u00fccken am Kabel (Seil)"
   },
   {
     "id": "triceps-extension-cable",
@@ -1329,7 +1501,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsstrecken (Kabelzug)"
   },
   {
     "id": "triceps-extension-dumbbell",
@@ -1338,7 +1511,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsstrecken (Kurzhantel)"
   },
   {
     "id": "triceps-extension-machine",
@@ -1347,7 +1521,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsstrecken (Maschine)"
   },
   {
     "id": "overhead-triceps-extension-cable",
@@ -1356,7 +1531,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizepsstrecken \u00fcber Kopf (Kabelzug)"
   },
   {
     "id": "skullcrusher-barbell",
@@ -1365,7 +1541,9 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Stirndr\u00fccken (Langhantel)",
+    "aliases": ["French Press"]
   },
   {
     "id": "skullcrusher-dumbbell",
@@ -1374,7 +1552,9 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Stirndr\u00fccken (Kurzhantel)",
+    "aliases": ["French Press"]
   },
   {
     "id": "triceps-kickback-dumbbell",
@@ -1383,7 +1563,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Trizeps-Kickbacks (Kurzhantel)"
   },
   {
     "id": "triceps-dip",
@@ -1392,7 +1573,9 @@
     "measurement": "weightedBodyweight",
     "primary": ["triceps"],
     "secondary": ["chest", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizeps-Dips",
+    "aliases": ["Barrenst\u00fctz"]
   },
   {
     "id": "triceps-dip-assisted",
@@ -1401,7 +1584,8 @@
     "measurement": "assisted",
     "primary": ["triceps"],
     "secondary": ["chest", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Trizeps-Dips (unterst\u00fctzt)"
   },
   {
     "id": "seated-dip-machine",
@@ -1410,7 +1594,8 @@
     "measurement": "weightReps",
     "primary": ["triceps"],
     "secondary": ["chest"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Dips sitzend (Maschine)"
   },
   {
     "id": "bench-dip",
@@ -1419,7 +1604,8 @@
     "measurement": "reps",
     "primary": ["triceps"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bank-Dips"
   },
   {
     "id": "crunch",
@@ -1428,7 +1614,9 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Crunches",
+    "aliases": ["Bauchpressen"]
   },
   {
     "id": "crunch-machine",
@@ -1437,7 +1625,8 @@
     "measurement": "weightReps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bauchmaschine"
   },
   {
     "id": "cable-crunch",
@@ -1446,7 +1635,8 @@
     "measurement": "weightReps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Crunches am Kabel"
   },
   {
     "id": "sit-up",
@@ -1455,7 +1645,9 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Sit-ups",
+    "aliases": ["Rumpfbeugen"]
   },
   {
     "id": "decline-crunch",
@@ -1464,7 +1656,8 @@
     "measurement": "weightedBodyweight",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Negativ-Crunches"
   },
   {
     "id": "hanging-leg-raise",
@@ -1473,7 +1666,8 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinheben h\u00e4ngend"
   },
   {
     "id": "hanging-knee-raise",
@@ -1482,7 +1676,8 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": ["forearms"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Knieheben h\u00e4ngend"
   },
   {
     "id": "lying-leg-raise",
@@ -1491,7 +1686,8 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinheben liegend"
   },
   {
     "id": "russian-twist",
@@ -1500,7 +1696,9 @@
     "measurement": "weightedBodyweight",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Russian Twist",
+    "aliases": ["Rumpfdrehen"]
   },
   {
     "id": "torso-rotation-machine",
@@ -1509,7 +1707,8 @@
     "measurement": "weightReps",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rumpfrotation (Maschine)"
   },
   {
     "id": "cable-woodchop",
@@ -1518,7 +1717,9 @@
     "measurement": "weightReps",
     "primary": ["abs"],
     "secondary": ["shoulders"],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Holzhacker am Kabel",
+    "aliases": ["Woodchopper"]
   },
   {
     "id": "ab-wheel",
@@ -1527,7 +1728,9 @@
     "measurement": "reps",
     "primary": ["abs"],
     "secondary": ["lats"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Bauchroller",
+    "aliases": ["Ab Roller"]
   },
   {
     "id": "plank",
@@ -1536,7 +1739,9 @@
     "measurement": "duration",
     "primary": ["abs"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Unterarmst\u00fctz",
+    "aliases": ["Planke"]
   },
   {
     "id": "side-plank",
@@ -1545,7 +1750,8 @@
     "measurement": "duration",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": true
+    "unilateral": true,
+    "germanName": "Seitst\u00fctz"
   },
   {
     "id": "hollow-hold",
@@ -1554,7 +1760,9 @@
     "measurement": "duration",
     "primary": ["abs"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Hollow Hold",
+    "aliases": ["Schiffchen"]
   },
   {
     "id": "dead-hang",
@@ -1563,7 +1771,8 @@
     "measurement": "duration",
     "primary": ["forearms"],
     "secondary": ["lats"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "H\u00e4ngen an der Stange"
   },
   {
     "id": "wall-sit",
@@ -1572,7 +1781,8 @@
     "measurement": "duration",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Wandsitzen"
   },
   {
     "id": "farmer-s-walk-dumbbell",
@@ -1581,7 +1791,9 @@
     "measurement": "weightDuration",
     "primary": ["forearms", "traps"],
     "secondary": ["abs"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Farmer's Walk (Kurzhantel)",
+    "aliases": ["Koffertragen"]
   },
   {
     "id": "plate-pinch",
@@ -1590,7 +1802,8 @@
     "measurement": "weightDuration",
     "primary": ["forearms"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Scheiben halten (Zangengriff)"
   },
   {
     "id": "clean-barbell",
@@ -1599,7 +1812,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "quads", "traps"],
     "secondary": ["hamstrings", "shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Umsetzen (Langhantel)"
   },
   {
     "id": "clean-and-jerk-barbell",
@@ -1608,7 +1822,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "shoulders", "glutes"],
     "secondary": ["triceps", "traps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Umsetzen und Sto\u00dfen (Langhantel)"
   },
   {
     "id": "snatch-barbell",
@@ -1617,7 +1832,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "shoulders", "traps"],
     "secondary": ["quads", "hamstrings"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rei\u00dfen (Langhantel)"
   },
   {
     "id": "power-clean",
@@ -1626,7 +1842,8 @@
     "measurement": "weightReps",
     "primary": ["glutes", "hamstrings", "traps"],
     "secondary": ["quads"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Standumsetzen"
   },
   {
     "id": "thruster-barbell",
@@ -1635,7 +1852,8 @@
     "measurement": "weightReps",
     "primary": ["quads", "shoulders"],
     "secondary": ["glutes", "triceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Thruster (Langhantel)"
   },
   {
     "id": "burpee",
@@ -1644,7 +1862,9 @@
     "measurement": "reps",
     "primary": ["quads", "chest"],
     "secondary": ["shoulders", "triceps", "abs"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Burpees",
+    "aliases": ["Liegest\u00fctzsprung"]
   },
   {
     "id": "box-jump",
@@ -1653,7 +1873,8 @@
     "measurement": "reps",
     "primary": ["quads", "glutes"],
     "secondary": ["calves"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Kastensprung"
   },
   {
     "id": "jump-rope",
@@ -1662,7 +1883,8 @@
     "measurement": "duration",
     "primary": ["calves"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Seilspringen"
   },
   {
     "id": "battle-ropes",
@@ -1671,7 +1893,9 @@
     "measurement": "duration",
     "primary": ["shoulders"],
     "secondary": ["abs"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Battle Ropes",
+    "aliases": ["Schwungseil"]
   },
   {
     "id": "sled-push",
@@ -1680,7 +1904,8 @@
     "measurement": "weightDuration",
     "primary": ["quads", "glutes"],
     "secondary": ["calves"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schlitten schieben"
   },
   {
     "id": "chest-fly",
@@ -1689,7 +1914,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Fliegende"
   },
   {
     "id": "chest-fly-cable",
@@ -1698,7 +1924,8 @@
     "measurement": "weightReps",
     "primary": ["chest"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Fliegende (Kabelzug)"
   },
   {
     "id": "upright-row",
@@ -1707,7 +1934,8 @@
     "measurement": "weightReps",
     "primary": ["shoulders", "traps"],
     "secondary": ["biceps"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Aufrechtes Rudern"
   },
   {
     "id": "spider-curl",
@@ -1716,7 +1944,8 @@
     "measurement": "weightReps",
     "primary": ["biceps"],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Spider-Curls"
   },
   {
     "id": "v-squat",
@@ -1725,7 +1954,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "V-Kniebeuge"
   },
   {
     "id": "seated-leg-press-machine",
@@ -1734,7 +1964,8 @@
     "measurement": "weightReps",
     "primary": ["quads"],
     "secondary": ["glutes"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Beinpresse sitzend (Maschine)"
   },
   {
     "id": "running",
@@ -1743,7 +1974,9 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Laufen",
+    "aliases": ["Joggen"]
   },
   {
     "id": "running-treadmill",
@@ -1752,7 +1985,9 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Laufen (Laufband)",
+    "aliases": ["Joggen"]
   },
   {
     "id": "walking",
@@ -1761,7 +1996,9 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Gehen",
+    "aliases": ["Spazieren"]
   },
   {
     "id": "cycling",
@@ -1770,7 +2007,8 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Radfahren"
   },
   {
     "id": "cycling-indoor",
@@ -1779,7 +2017,9 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Radfahren (Indoor)",
+    "aliases": ["Ergometer", "Spinning"]
   },
   {
     "id": "rowing-machine",
@@ -1788,7 +2028,8 @@
     "measurement": "distanceDuration",
     "primary": ["upperBack"],
     "secondary": ["lats", "quads"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Rudern (Ruderger\u00e4t)"
   },
   {
     "id": "elliptical-machine",
@@ -1797,7 +2038,8 @@
     "measurement": "distanceDuration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Crosstrainer"
   },
   {
     "id": "stair-climber",
@@ -1806,7 +2048,9 @@
     "measurement": "distanceDuration",
     "primary": ["glutes", "quads"],
     "secondary": ["calves"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Treppensteiger",
+    "aliases": ["Stepper"]
   },
   {
     "id": "swimming",
@@ -1815,7 +2059,8 @@
     "measurement": "distanceDuration",
     "primary": ["lats"],
     "secondary": ["shoulders"],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Schwimmen"
   },
   {
     "id": "stretching",
@@ -1824,6 +2069,7 @@
     "measurement": "duration",
     "primary": [],
     "secondary": [],
-    "unilateral": false
+    "unilateral": false,
+    "germanName": "Dehnen"
   }
 ]
