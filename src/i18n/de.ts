@@ -500,6 +500,12 @@ export const de: Messages = {
     empty: "Trag einen Wert ein, um den Verlauf zu sehen.",
     confirmDelete: "Zum Löschen nochmal tippen",
   },
+  month: {
+    heading: "Monatsbericht",
+    all: "Alle Monate",
+    muscles: "Meisttrainierte Muskeln",
+    compared: "Änderungen im Vergleich zum Vormonat.",
+  },
   year: {
     heading: "Jahresrückblick",
     title: (year: number) => `Dein ${year}`,

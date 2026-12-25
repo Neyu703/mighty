@@ -499,6 +499,12 @@ export const en = {
     empty: "Log a value to see how it develops.",
     confirmDelete: "Tap again to delete",
   },
+  month: {
+    heading: "Monthly report",
+    all: "All months",
+    muscles: "Most trained muscles",
+    compared: "Changes are against the month before.",
+  },
   year: {
     heading: "Year in review",
     title: (year: number) => `Your ${year}`,
