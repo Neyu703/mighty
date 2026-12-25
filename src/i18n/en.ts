@@ -307,6 +307,7 @@ export const en = {
     removed: "Exercise removed",
     replaced: "Exercise replaced",
     replace: "Replace exercise",
+    targetsAndTimers: "Targets and timers",
     lighter: (step: string) => `${step} less`,
     heavier: (step: string) => `${step} more`,
     use: "Use",

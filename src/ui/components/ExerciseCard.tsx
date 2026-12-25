@@ -30,6 +30,7 @@ import { ChoiceField } from "./ChoiceField";
 import { Icon } from "./Icon";
 import { NumberField } from "./NumberDialog";
 import { Prompt } from "./Prompt";
+import { Group } from "../../shared/ui/Group";
 import { RestLine } from "./RestLine";
 import { IntervalTimer } from "../../features/interval/IntervalTimer";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
@@ -386,6 +387,16 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
 
       {menu && (
         <Prompt anchor={anchor} title={exercise.name} onClose={() => setMenu(false)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              dispatch(uiSlice.actions.uiChanged({ picker: target, replacing: entry.id }));
+              setMenu(false);
+            }}
+          >
+            {m.editor.replace}
+          </button>
           <WarmupButton
             target={target}
             entryId={entry.id}
@@ -393,18 +404,6 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
             sets={entry.sets}
             onAdded={() => setMenu(false)}
           />
-          {target === "workout" && (
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setIntervalOpen(true);
-                setMenu(false);
-              }}
-            >
-              {m.interval.title}
-            </button>
-          )}
           {!entry.notes && (
             <button
               type="button"
@@ -427,24 +426,6 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           >
             {m.editor.pinnedNote}
           </button>
-          {exercise.measurement === "weightReps" && <TrainingMaxField exerciseId={exercise.id} />}
-          {settings.suggestions && <SchemeField exerciseId={exercise.id} />}
-          <NumberField
-            stacked
-            label={m.editor.rest}
-            kind="duration"
-            value={entry.restSeconds}
-            unset={`${m.editor.restDefault} (${formatClock(settings.restSeconds)})`}
-            clearLabel={m.editor.restDefault}
-            onChange={(restSeconds) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { restSeconds } }))}
-          />
-          {target === "template" && (
-            <TargetFields
-              targets={entry}
-              reps={fields.includes("reps")}
-              onChange={(changes) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes }))}
-            />
-          )}
           {(linkedBelow || index < entries.length - 1) && (
             <button
               type="button"
@@ -457,16 +438,6 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
               {linkedBelow ? m.editor.unlinkSuperset : m.editor.superset}
             </button>
           )}
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              dispatch(uiSlice.actions.uiChanged({ picker: target, replacing: entry.id }));
-              setMenu(false);
-            }}
-          >
-            {m.editor.replace}
-          </button>
           <div className="prompt__pair">
             <button type="button" className="button" disabled={index === 0} onClick={() => move(-1)}>
               {m.editor.moveUp}
@@ -475,6 +446,40 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
               {m.editor.moveDown}
             </button>
           </div>
+          <Group title={m.editor.targetsAndTimers} folded>
+            {exercise.measurement === "weightReps" && <TrainingMaxField exerciseId={exercise.id} />}
+            {settings.suggestions && <SchemeField exerciseId={exercise.id} />}
+            <NumberField
+              stacked
+              label={m.editor.rest}
+              kind="duration"
+              value={entry.restSeconds}
+              unset={`${m.editor.restDefault} (${formatClock(settings.restSeconds)})`}
+              clearLabel={m.editor.restDefault}
+              onChange={(restSeconds) =>
+                dispatch(editorSlice.actions.entryChanged({ ...ref, changes: { restSeconds } }))
+              }
+            />
+            {target === "template" && (
+              <TargetFields
+                targets={entry}
+                reps={fields.includes("reps")}
+                onChange={(changes) => dispatch(editorSlice.actions.entryChanged({ ...ref, changes }))}
+              />
+            )}
+            {target === "workout" && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setIntervalOpen(true);
+                  setMenu(false);
+                }}
+              >
+                {m.interval.title}
+              </button>
+            )}
+          </Group>
           <button type="button" className="button button--danger" onClick={removeEntry}>
             {m.editor.removeExercise}
           </button>

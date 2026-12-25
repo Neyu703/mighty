@@ -7,6 +7,7 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "vite",
+    "check": "node tools/check.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run --coverage",

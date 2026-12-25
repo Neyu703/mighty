@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import { compile } from "sass";
 import type { Plugin } from "vite";
@@ -46,7 +47,7 @@ export function splash(): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        const style = compile(new URL("splash.scss", import.meta.url).pathname, { style: "compressed" }).css;
+        const style = compile(fileURLToPath(new URL("splash.scss", import.meta.url)), { style: "compressed" }).css;
         const script = read("boot.js")
           .replace("__SPLASH_CONFIG__", () => JSON.stringify(SPLASH))
           .replace("%SPLASH_KEY%", SPLASH_KEY);
