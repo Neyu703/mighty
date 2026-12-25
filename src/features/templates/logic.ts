@@ -73,7 +73,7 @@ export function estimatedMinutes(template: Template, workouts: Workout[], settin
     return null;
   }
   const past = workouts
-    .filter((workout) => isFrom(workout, template))
+    .filter((workout) => isFrom(workout, template) && !workout.shortened)
     .map(secondsOf)
     .filter((seconds) => seconds >= 60 && seconds <= LONGEST_SESSION)
     .slice(0, SESSIONS_FOR_DURATION);

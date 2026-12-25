@@ -144,6 +144,16 @@ export const de: Messages = {
     folderName: "Ordnername",
     removeFolder: "Ordner auflösen, Vorlagen behalten",
   },
+  trim: {
+    title: (minutes: number) => `Etwa ${minutes} min. Heute weniger Zeit?`,
+    label: "Verfügbare Zeit",
+    minutes: (minutes: number) => `${minutes} min`,
+    superset: (first: string, second: string) => `Supersatz aus ${first} und ${second}`,
+    sets: (name: string, count: number) => `${name}: ${count} ${count === 1 ? "Satz" : "Sätze"} weniger`,
+    drop: (name: string) => `${name} weglassen`,
+    shortest: (minutes: number) => `Die kürzeste Version dauert noch etwa ${minutes} min.`,
+    start: (minutes: number) => `Kürzer starten, etwa ${minutes} min`,
+  },
   programmes: {
     title: "Programme",
     add: "Neues Programm",

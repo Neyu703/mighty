@@ -143,6 +143,16 @@ export const en = {
     folderName: "Folder name",
     removeFolder: "Remove folder, keep templates",
   },
+  trim: {
+    title: (minutes: number) => `About ${minutes} min. Less time today?`,
+    label: "Time there is",
+    minutes: (minutes: number) => `${minutes} min`,
+    superset: (first: string, second: string) => `Superset ${first} and ${second}`,
+    sets: (name: string, count: number) => `${name}: ${count} set${count === 1 ? "" : "s"} less`,
+    drop: (name: string) => `Leave out ${name}`,
+    shortest: (minutes: number) => `The shortest version still takes about ${minutes} min.`,
+    start: (minutes: number) => `Start shorter, about ${minutes} min`,
+  },
   programmes: {
     title: "Programmes",
     add: "New programme",

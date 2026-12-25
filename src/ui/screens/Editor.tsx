@@ -68,7 +68,7 @@ export function Editor({ target }: { target: Target }) {
     }
     dispatch(historySlice.actions.saved([finished]));
     dispatch(editorSlice.actions.workoutClosed());
-    const templateOfferId = source && changedFrom(source, finished) ? finished.id : null;
+    const templateOfferId = source && !finished.shortened && changedFrom(source, finished) ? finished.id : null;
     dispatch(
       uiSlice.actions.uiChanged({
         editor: null,
