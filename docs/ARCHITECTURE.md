@@ -18,4 +18,4 @@ Every feature has its own place and a small interface. Numbers and content are d
 - Components in `src/ui/components/` that share a name with one in `src/shared/ui/` only add translated texts.
 - Styles of shared widgets use the CSS variables of the theme, never fixed colours.
 - A change to stored data needs a migration and a test (`src/settings/`, `src/db/database.ts`).
-- One branch and pull request per piece, merged with "Rebase and merge" once CI is green. CI also updates from the previous build (`tests/update.mjs`).
+- One branch and pull request per piece. Once CI is green, rebase it on `develop` and push `develop` by fast-forward; the pull request then shows as merged. The GitHub merge button writes another committer name, and `tools/check_commits.sh` fails on it. CI also updates from the previous build (`tests/update.mjs`).
