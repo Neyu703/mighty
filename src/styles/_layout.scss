@@ -17,6 +17,7 @@
 
 .listHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -67,6 +68,8 @@
 
     .button {
       flex: 1 1 140px;
+      padding-inline: 8px;
+      white-space: nowrap;
     }
 
     // Two short ones share a row on the narrowest phones too

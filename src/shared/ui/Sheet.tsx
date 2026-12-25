@@ -100,8 +100,9 @@ export function Sheet({
     const begin = (event: TouchEvent) => {
       const touch = event.touches[0]!;
       pulling = false;
+      const own = (event.target as Element).closest("dialog") === ref.current;
       from =
-        event.touches.length === 1 && list.scrollTop <= 0
+        own && event.touches.length === 1 && list.scrollTop <= 0
           ? { x: touch.clientX, y: touch.clientY, time: event.timeStamp }
           : null;
     };
@@ -198,7 +199,9 @@ export function Sheet({
       <header
         className="sheet__bar"
         onPointerDown={(event) => {
-          if (draggable && !(event.target as HTMLElement).closest("button")) {
+          const pressed = event.target as HTMLElement;
+          // A dialog opened from the bar is its DOM child; a press on it must not grab the sheet
+          if (draggable && pressed.closest("dialog") === ref.current && !pressed.closest("button")) {
             start.current = event.clientY;
             startedAt.current = event.timeStamp;
             event.currentTarget.setPointerCapture(event.pointerId);

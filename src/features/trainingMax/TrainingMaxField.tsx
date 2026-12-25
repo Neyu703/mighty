@@ -1,7 +1,7 @@
 import { sessionsOf } from "../../core/stats";
 import { estimatedMax, withMax } from "../../core/trainingMax";
 import { fromKg, toKg } from "../../core/units";
-import { useMessages } from "../../i18n";
+import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectUnitOf, selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
@@ -12,6 +12,7 @@ const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 /** The training max of one exercise, typed in or taken from the estimated one-rep max. */
 export function TrainingMaxField({ exerciseId }: { exerciseId: string }) {
   const m = useMessages();
+  const format = useFormat();
   const dispatch = useAppDispatch();
   const maxes = useAppSelector((state) => state.settings.trainingMaxes);
   const unit = useAppSelector(selectUnitOf)(exerciseId);
@@ -34,7 +35,7 @@ export function TrainingMaxField({ exerciseId }: { exerciseId: string }) {
       />
       {estimate !== null && estimate !== max && (
         <button type="button" className="button" onClick={() => save(estimate)}>
-          {m.editor.fromOneRepMax(`${oneDecimal(fromKg(estimate, unit))} ${unit}`)}
+          {m.editor.fromOneRepMax(format.decimals(`${oneDecimal(fromKg(estimate, unit))} ${unit}`))}
         </button>
       )}
     </>

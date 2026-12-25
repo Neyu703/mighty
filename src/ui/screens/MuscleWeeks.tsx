@@ -41,7 +41,7 @@ export function MuscleWeeks({ muscle, onClose }: { muscle: Muscle; onClose: () =
           title={`${m.muscles[muscle]}, ${m.insights.perWeek}`}
           data={weeks.map((week) => ({ key: week.time, label: format.day(week.time), value: week.value }))}
           format={(value) => format.number(value, 1)}
-          trend={showTrend ? fitTrend(weeks, "least-squares")?.values : undefined}
+          trend={showTrend ? fitTrend(weeks.slice(0, -1), "least-squares")?.values : undefined}
           target={target}
         />
         <p className="hint">{m.insights.target(...target)}</p>

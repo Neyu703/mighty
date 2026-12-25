@@ -279,7 +279,9 @@
 
 .weekGlance {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  // Columns as wide as their numbers, so the volume keeps its unit beside it
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 12px;
   margin: 8px 0 0;
 

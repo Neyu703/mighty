@@ -211,6 +211,7 @@ export function History() {
 
 export function WorkoutDetail({ workoutId }: { workoutId: string }) {
   const m = useMessages();
+  const format = useFormat();
   const dispatch = useAppDispatch();
   const effortScale = useAppSelector((state) => state.settings.effortScale);
   const workout = useAppSelector((state) => state.history[workoutId]);
@@ -243,7 +244,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
             {entry.sets.map((set) => (
               <li key={set.id}>
                 {set.type !== "normal" && <span className="tag">{m.editor.typeMarks[set.type]}</span>}{" "}
-                {setSummary(set, unitOf(entry.exerciseId))}
+                {format.decimals(setSummary(set, unitOf(entry.exerciseId)))}
                 {set.rpe !== null && ` ${effortMark(set.rpe, effortScale)}`}
                 {set.notes && <small> · {set.notes}</small>}
               </li>

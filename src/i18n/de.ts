@@ -337,7 +337,7 @@ export const de: Messages = {
     offLimits: "Du hast diese Übung als schmerzhaft markiert.",
     muscleOffLimits: (muscle: string) => `${muscle} ist gerade gesperrt.`,
     exerciseOptions: "Optionen zur Übung",
-    saveTemplate: "Sichern",
+    saveTemplate: "Speichern",
     templateNeedsName: "Gib der Vorlage einen Namen.",
   },
   fields: {
@@ -748,7 +748,13 @@ export const de: Messages = {
     unknownBody: "Jede wird eine eigene Übung, außer du ordnest sie einer vorhandenen zu.",
     createNew: "Neu anlegen",
     importDone: (workouts, exercises, completed) =>
-      `${workouts} Trainings und ${exercises} neue Übungen importiert, ${completed} ergänzt.`,
+      [
+        `${workouts} ${workouts === 1 ? "Training" : "Trainings"} importiert`,
+        exercises > 0 && `${exercises} ${exercises === 1 ? "neue Übung" : "neue Übungen"}`,
+        completed > 0 && `${completed} ergänzt`,
+      ]
+        .filter(Boolean)
+        .join(", ") + ".",
     restoreDone: (workouts) => `Backup eingespielt (${workouts} Trainings).`,
     unitTitle: "In welcher Einheit ist die Datei?",
     unitBody: "Sie sagt es nicht.",

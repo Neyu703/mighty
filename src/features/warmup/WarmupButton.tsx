@@ -4,7 +4,7 @@ import type { Exercise, SetEntry } from "../../core/types";
 import { fromKg, inUnit } from "../../core/units";
 import { warmupSets } from "../../core/warmup";
 import { WEIGHT_STEPS } from "../../data/progression";
-import { useMessages } from "../../i18n";
+import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { editorSlice, type Target } from "../../store/slices";
@@ -21,6 +21,7 @@ interface WarmupButtonProps {
 /** One tap puts the ramp up to the first working set in front of it. */
 export function WarmupButton({ target, entryId, exercise, sets, onAdded }: WarmupButtonProps) {
   const m = useMessages();
+  const format = useFormat();
   const dispatch = useAppDispatch();
   const {
     unit: appUnit,
@@ -63,7 +64,7 @@ export function WarmupButton({ target, entryId, exercise, sets, onAdded }: Warmu
         onAdded();
       }}
     >
-      {m.editor.addWarmup(ramp.map((set) => fromKg(set.weight, unit)).join(" · "))}
+      {m.editor.addWarmup(format.decimals(ramp.map((set) => fromKg(set.weight, unit)).join("\u00a0·\u00a0")))}
     </button>
   );
 }

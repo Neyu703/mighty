@@ -113,7 +113,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
                 {session.sets.map((set) => (
                   <li key={set.id}>
                     {set.type !== "normal" && <span className="tag">{m.editor.typeMarks[set.type]}</span>}{" "}
-                    {setSummary(set, unit)}
+                    {format.decimals(setSummary(set, unit))}
                   </li>
                 ))}
               </ol>

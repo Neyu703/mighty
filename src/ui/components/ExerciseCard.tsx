@@ -11,7 +11,7 @@ import { previousSets, sessionsOf } from "../../core/stats";
 import { rangeText, repTarget } from "../../core/targets";
 import type { SetEntry, WorkoutExercise } from "../../core/types";
 import { formatClock, inUnit } from "../../core/units";
-import { useMessages } from "../../i18n";
+import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import {
   selectExerciseMap,
@@ -56,6 +56,7 @@ interface ExerciseCardProps {
 
 export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps) {
   const m = useMessages();
+  const format = useFormat();
   const dispatch = useAppDispatch();
   const settings = useAppSelector((state) => state.settings);
   const exercise = useAppSelector((state) => selectExerciseMap(state).get(entry.exerciseId));
@@ -161,7 +162,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
         }}
       >
         {extra && <small>{fieldLabel(field)}</small>}
-        {shown}
+        {format.decimals(shown)}
       </button>
     );
   };
@@ -329,7 +330,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                         )
                       }
                     >
-                      {last ? setSummary(last, unit) : "–"}
+                      {last ? format.decimals(setSummary(last, unit)) : "–"}
                     </button>
                   )}
                   {fields.map((field) => cell(set, position, last, field))}

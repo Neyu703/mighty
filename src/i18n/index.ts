@@ -14,8 +14,11 @@ export const useMessages = () => MESSAGES[useLanguage()];
 const LOCALES: Record<Language, string> = { en: "en-GB", de: "de-DE" };
 
 export function useFormat() {
-  const locale = LOCALES[useLanguage()];
+  const language = useLanguage();
+  const locale = LOCALES[language];
   return {
+    /** A ready-made text such as "82.5 kg × 8" with the decimal separator of the language. */
+    decimals: (text: string) => (language === "de" ? text.replace(/(\d)\.(\d)/g, "$1,$2") : text),
     number: (value: number, digits = 2) => value.toLocaleString(locale, { maximumFractionDigits: digits }),
     day: (time: number) =>
       new Date(time).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),

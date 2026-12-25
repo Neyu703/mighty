@@ -51,7 +51,8 @@ export function TrainingStats() {
   const showTrend = useAppSelector((state) => state.settings.trendLines);
   const trend = showTrend
     ? fitTrend(
-        weeks.map((week) => ({ time: week.start, value: week[metric] })),
+        // The running week is not over yet and would bend the line down
+        weeks.slice(0, -1).map((week) => ({ time: week.start, value: week[metric] })),
         "least-squares",
       )
     : null;

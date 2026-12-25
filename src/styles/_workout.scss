@@ -549,6 +549,7 @@
     position: relative;
     flex: 1;
     text-align: center;
+    white-space: nowrap;
     font-size: 1.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -871,4 +872,24 @@
 // A time never breaks between its digits
 .restEdit__value {
   white-space: nowrap;
+}
+
+// Narrowest phones: the rest bar and the workout header keep everything on one line
+@media (max-width: 360px) {
+  .restBar {
+    gap: 4px;
+  }
+
+  .restBar__button {
+    min-width: 44px;
+    font-size: 0.875rem;
+  }
+
+  .restBar__time {
+    font-size: 1.5rem;
+  }
+
+  .sheet--handle .sheet__bar {
+    gap: 2px;
+  }
 }
