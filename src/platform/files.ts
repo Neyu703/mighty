@@ -2,7 +2,7 @@
  * Hands a file to the user: the share sheet on phones (iCloud Drive, Files), a download elsewhere.
  * @returns false when the user cancelled
  */
-export async function saveFile(name: string, content: string, type: string): Promise<boolean> {
+export async function saveFile(name: string, content: BlobPart, type: string): Promise<boolean> {
   const file = new File([content], name, { type });
   if (navigator.canShare?.({ files: [file] }) && window.matchMedia("(pointer: coarse)").matches) {
     try {

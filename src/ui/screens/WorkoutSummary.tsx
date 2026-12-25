@@ -1,3 +1,4 @@
+import { ShareImage } from "../../features/shareImage/ShareImage";
 import { summaryOf } from "../../core/records";
 import { CHARTS } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
@@ -92,6 +93,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
           )}
         </section>
       ))}
+      <ShareImage workout={workout} />
       <button type="button" className="button button--primary" onClick={close}>
         {m.common.done}
       </button>

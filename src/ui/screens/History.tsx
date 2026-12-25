@@ -1,3 +1,4 @@
+import { ShareImage } from "../../features/shareImage/ShareImage";
 import { minutesOf, withTime } from "../../core/workoutTime";
 import { TimeDialog } from "../components/TimeDialog";
 import { useState } from "react";
@@ -235,6 +236,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
       >
         {m.history.repeat}
       </button>
+      <ShareImage workout={workout} />
       <button
         type="button"
         className="button"

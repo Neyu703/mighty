@@ -103,6 +103,11 @@ export const en = {
     percent: (percent: number) => `${percent} % recovered`,
     restedList: (muscles: string) => `Rested: ${muscles}`,
   },
+  shareImage: {
+    button: "Share as image",
+    more: (count: number) => `and ${count} more exercises`,
+    failed: "The picture could not be made.",
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

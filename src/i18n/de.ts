@@ -104,6 +104,11 @@ export const de: Messages = {
     percent: (percent) => `${percent} % erholt`,
     restedList: (muscles) => `Erholt: ${muscles}`,
   },
+  shareImage: {
+    button: "Als Bild teilen",
+    more: (count) => `und ${count} weitere Übungen`,
+    failed: "Das Bild konnte nicht erzeugt werden.",
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",
