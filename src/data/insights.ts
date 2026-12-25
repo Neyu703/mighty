@@ -108,3 +108,20 @@ export const RECOVERY = {
     { from: 0, factor: 0.75 },
   ],
 };
+
+/** Muscle groups that are compared with each other. */
+export const MUSCLE_GROUPS = {
+  push: ["chest", "shoulders", "triceps"],
+  pull: ["lats", "upperBack", "traps", "biceps", "forearms"],
+  upper: ["chest", "shoulders", "triceps", "lats", "upperBack", "traps", "biceps", "forearms"],
+  lower: ["quads", "hamstrings", "glutes", "adductors", "abductors", "calves"],
+} satisfies Record<string, Muscle[]>;
+
+export type MuscleGroup = keyof typeof MUSCLE_GROUPS;
+
+/** Pairs shown, with the range of sets of the first per set of the second that counts as balanced. */
+export const BALANCES: { pair: [MuscleGroup, MuscleGroup]; balanced: [number, number] }[] = [
+  { pair: ["push", "pull"], balanced: [0.75, 1.33] },
+  // The upper body has more muscles to train, so it may get more sets
+  { pair: ["upper", "lower"], balanced: [1, 2.5] },
+];
