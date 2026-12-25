@@ -144,7 +144,17 @@ export function History() {
     const exercise = exercises.get(id);
     return `${exercise?.name ?? ""} ${exercise?.englishName ?? exercise?.germanName ?? ""}`;
   });
-  let month = "";
+  // Grouped by month, so each group can lay its cards out side by side
+  const months: { month: string; items: typeof found }[] = [];
+  for (const item of found.slice(0, shown)) {
+    const month = format.month(item.workout.startedAt);
+    const group = months.at(-1);
+    if (group?.month === month) {
+      group.items.push(item);
+    } else {
+      months.push({ month, items: [item] });
+    }
+  }
 
   return (
     <>
@@ -185,17 +195,16 @@ export function History() {
             />
           )}
           {needle && found.length === 0 && <p className="empty">{m.history.noMatch}</p>}
-          {found.slice(0, shown).map(({ workout, notes }) => {
-            const current = format.month(workout.startedAt);
-            const heading = current !== month;
-            month = current;
-            return (
-              <div key={workout.id}>
-                {heading && <h2 className="listTitle">{current}</h2>}
-                <WorkoutCard workout={workout} notes={notes} />
+          {months.map(({ month, items }) => (
+            <section key={month} className="month">
+              <h2 className="listTitle">{month}</h2>
+              <div className="month__cards">
+                {items.map(({ workout, notes }) => (
+                  <WorkoutCard key={workout.id} workout={workout} notes={notes} />
+                ))}
               </div>
-            );
-          })}
+            </section>
+          ))}
           {found.length > shown && (
             <button type="button" className="button" onClick={() => setShown(shown + PAGE)}>
               {m.history.showMore}
