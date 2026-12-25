@@ -1,3 +1,4 @@
+import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { minutesOf, withTime } from "../../core/workoutTime";
 import { TimeDialog } from "../components/TimeDialog";
@@ -6,7 +7,7 @@ import { monthStart, workoutsByDay } from "../../core/calendar";
 
 import { searchWorkouts } from "../../core/search";
 import { workoutVolume } from "../../core/stats";
-import type { Workout } from "../../core/types";
+import type { SessionRating, Workout } from "../../core/types";
 import { toTemplate } from "../../core/workout";
 import { formatClock, fromKg } from "../../core/units";
 import { Calendar } from "../../features/calendar/Calendar";
@@ -61,9 +62,19 @@ function useStats() {
   };
 }
 
+const ratingLine = (rating: SessionRating, labels: { effort: string; energy: string }) =>
+  [
+    rating.effort === null ? "" : `${labels.effort} ${rating.effort}/5`,
+    rating.energy === null ? "" : `${labels.energy} ${rating.energy}/5`,
+    ...rating.tags,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
 function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?: string[] }) {
   const dispatch = useAppDispatch();
   const { exercises, line } = useStats();
+  const m = useMessages();
   return (
     <button
       type="button"
@@ -72,6 +83,7 @@ function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?: string
     >
       <span className="card__title">{workout.name}</span>
       <span className="hint">{line(workout)}</span>
+      {workout.rating && <span className="hint">{ratingLine(workout.rating, m.rating)}</span>}
       {notes.map((note) => (
         <span key={note} className="card__line notes">
           {note}
@@ -214,6 +226,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
       <p className="hint">{line(workout)}</p>
       {workout.notes && <p className="notes">{workout.notes}</p>}
       <WorkoutChanges workout={workout} />
+      <Rating workout={workout} />
       {workout.exercises.map((entry) => (
         <section key={entry.id} className={`card${entry.supersetId ? " exercise--superset" : ""}`}>
           <button

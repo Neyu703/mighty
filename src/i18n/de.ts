@@ -174,6 +174,13 @@ export const de: Messages = {
     remove: "Foto entfernen",
     storage: (count, size) => `${count} ${count === 1 ? "Übungsfoto" : "Übungsfotos"}, ${size} MB`,
   },
+  rating: {
+    title: "Training bewerten",
+    effort: "Anstrengung",
+    energy: "Energie",
+    addTag: "Stichwort ergänzen",
+    suggestions: ["Gut geschlafen", "Schlecht geschlafen", "Krank", "Stress", "Muskelkater"],
+  },
   editor: {
     howTo: "So geht’s",
     name: "Name des Trainings",

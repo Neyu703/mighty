@@ -173,6 +173,13 @@ export const en = {
     remove: "Remove photo",
     storage: (count: number, size: string) => `${count} exercise ${count === 1 ? "photo" : "photos"}, ${size} MB`,
   },
+  rating: {
+    title: "Rate this session",
+    effort: "Effort",
+    energy: "Energy",
+    addTag: "Add a tag",
+    suggestions: ["Good sleep", "Bad sleep", "Ill", "Stress", "Sore"],
+  },
   editor: {
     howTo: "How to do it",
     name: "Workout name",

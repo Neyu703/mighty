@@ -75,7 +75,17 @@ export interface Workout {
   startedAt: number;
   endedAt: number | null;
   notes: string;
+  /** How the session felt, if it was rated. */
+  rating?: SessionRating;
   exercises: WorkoutExercise[];
+}
+
+/** Both scores run from 1 to 5. */
+export interface SessionRating {
+  effort: number | null;
+  energy: number | null;
+  /** Free words such as sleep or illness. */
+  tags: string[];
 }
 
 export interface Template {
