@@ -48,10 +48,10 @@ export const CHART_RANGES = { quarter: 91, year: 365, all: null } as const;
 export type ChartRange = keyof typeof CHART_RANGES;
 
 /** Time spans of the overview in weeks. */
-export const OVERVIEW_WEEKS = { month: 4, quarter: 12, year: 52 } as const;
+export const OVERVIEW_WEEKS = { month: 4, quarter: 12, year: 52, all: null } as const;
 export type OverviewRange = keyof typeof OVERVIEW_WEEKS;
 
-export const WEEK_METRICS = ["workouts", "sets", "volume"] as const;
+export const WEEK_METRICS = ["workouts", "seconds", "sets", "volume"] as const;
 export type WeekMetric = (typeof WEEK_METRICS)[number];
 
 /** Share of a set that counts for a muscle that only assists. */

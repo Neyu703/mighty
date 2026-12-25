@@ -9,6 +9,7 @@ import {
   seriesOf,
   stuckLiftsOf,
   weeksOf,
+  weeksSpanned,
   withinRange,
 } from "../../src/core/insights";
 import { sessionsOf } from "../../src/core/stats";
@@ -188,5 +189,17 @@ describe("stuck lifts", () => {
 
   it("ignores old sessions", () => {
     expect(stuckLiftsOf(weekly("bench", [100, 100, 100, 100]), [bench], NOW + 80 * DAY)).toEqual([]);
+  });
+});
+
+describe("totals over all time", () => {
+  it("spans the weeks from the first workout", () => {
+    expect(weeksSpanned([], NOW)).toBe(1);
+    expect(weeksSpanned([workout("a", NOW - 21 * DAY, [])], NOW)).toBe(4);
+  });
+
+  it("adds up training time, ignoring running workouts", () => {
+    const running = { ...workout("b", NOW, []), endedAt: null };
+    expect(weeksOf([workout("a", NOW, []), running], () => "reps", 1, NOW)[0]?.seconds).toBe(60);
   });
 });

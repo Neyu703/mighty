@@ -107,6 +107,8 @@ export interface Week {
   workouts: number;
   sets: number;
   volume: number;
+  /** Training time. */
+  seconds: number;
 }
 
 function mondayOf(time: number, weeksBack: number): number {
@@ -115,6 +117,16 @@ function mondayOf(time: number, weeksBack: number): number {
   // Calendar arithmetic, so a clock change does not move a week's start
   day.setDate(day.getDate() - ((day.getDay() + 6) % 7) - weeksBack * 7);
   return day.getTime();
+}
+
+export const secondsOf = (workout: Workout): number =>
+  workout.endedAt === null ? 0 : Math.max(0, (workout.endedAt - workout.startedAt) / 1000);
+
+/** Number of calendar weeks from the first workout up to now, at least the current one. */
+export function weeksSpanned(workouts: Workout[], now: number): number {
+  const first = mondayOf(Math.min(now, ...workouts.map((workout) => workout.startedAt)), 0);
+  // Rounded, because a week with a clock change is an hour longer or shorter
+  return Math.round((mondayOf(now, 0) - first) / (7 * DAY_MS)) + 1;
 }
 
 /** The last `count` calendar weeks up to now, oldest first, empty weeks included. */
@@ -130,6 +142,7 @@ export function weeksOf(
     workouts: 0,
     sets: 0,
     volume: 0,
+    seconds: 0,
   }));
   const byStart = new Map(weeks.map((week) => [week.start, week]));
   for (const workout of workouts) {
@@ -138,6 +151,7 @@ export function weeksOf(
       week.workouts++;
       week.sets += workout.exercises.reduce((total, entry) => total + working(entry.sets).length, 0);
       week.volume += workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt));
+      week.seconds += secondsOf(workout);
     }
   }
   return weeks;

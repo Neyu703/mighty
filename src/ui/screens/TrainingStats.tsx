@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fitTrend, muscleSetsOf, weeksOf } from "../../core/insights";
+import { fitTrend, muscleSetsOf, weeksOf, weeksSpanned } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
@@ -23,11 +23,15 @@ export function TrainingStats() {
   const [range, setRange] = useState<OverviewRange>("quarter");
   const [metric, setMetric] = useState<WeekMetric>("workouts");
   const [now] = useState(Date.now);
-  const count = OVERVIEW_WEEKS[range];
+  const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
   const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
-  const write = (key: WeekMetric, value: number) =>
-    key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);
+  const write = (key: WeekMetric, value: number) => {
+    if (key === "volume") {
+      return `${format.number(fromKg(value, unit), 0)} ${unit}`;
+    }
+    return key === "seconds" ? `${format.number(value / 3600, 1)} h` : format.number(value, 0);
+  };
   const showTrend = useAppSelector((state) => state.settings.trendLines);
   const trend = showTrend
     ? fitTrend(
@@ -50,11 +54,8 @@ export function TrainingStats() {
       <dl className="tiles">
         {WEEK_METRICS.map((key) => (
           <div key={key}>
-            <dt>
-              {m.insights.weekMetrics[key]}
-              {key === "volume" && ` (${unit})`}
-            </dt>
-            <dd>{format.number(key === "volume" ? fromKg(total(key), unit) : total(key), 0)}</dd>
+            <dt>{m.insights.weekMetrics[key]}</dt>
+            <dd>{write(key, total(key))}</dd>
           </div>
         ))}
       </dl>
