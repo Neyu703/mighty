@@ -49,10 +49,20 @@ export function Start() {
       {templates.length === 0 && <p className="empty">{m.start.noTemplates}</p>}
       <div className="templates">
         {templates.map((template) => (
-          <button key={template.id} type="button" className="card card--button" onClick={() => setOpen(template)}>
-            <span className="card__title">{template.name}</span>
-            <span className="hint">{summary(template)}</span>
-          </button>
+          <div key={template.id} className="template">
+            <button type="button" className="card card--button" onClick={() => setOpen(template)}>
+              <span className="card__title">{template.name}</span>
+              <span className="hint">{summary(template)}</span>
+            </button>
+            <button
+              type="button"
+              className="button button--primary button--small"
+              aria-label={`${m.start.start}: ${template.name}`}
+              onClick={() => dispatch(startWorkout(m, template))}
+            >
+              {m.start.start}
+            </button>
+          </div>
         ))}
       </div>
       {open && !removing && (

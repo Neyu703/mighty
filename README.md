@@ -13,7 +13,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 
 ## Install on an iPhone
 
-Open the site in Safari, then Share → Add to Home Screen. Use the installed app: its data is separate from the Safari tab.
+Open the site in Chrome or Safari, then Share → Add to Home Screen. Use the installed app: its data is separate from the browser tab.
 
 ## Development
 

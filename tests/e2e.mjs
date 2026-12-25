@@ -113,11 +113,10 @@ await button("Add 2").click();
 await shot("10-template");
 await button("Save").click();
 await step();
-check(await page.getByRole("button", { name: /Push/ }).isVisible(), "template saved");
+check(await page.getByRole("button", { name: /^Push/ }).isVisible(), "template saved");
 await page.emulateMedia({ colorScheme: "dark" });
 await shot("11-start-dark");
-await page.getByRole("button", { name: /Push/ }).click();
-await button("Start").click();
+await button("Start: Push").click();
 await step();
 await shot("12-workout-dark");
 await page.setViewportSize({ width: 320, height: 640 });
@@ -127,6 +126,43 @@ const overflow = await page.evaluate(
 );
 check(overflow <= 0, "no sideways scrolling at 320 px");
 await shot("13-workout-320");
+
+await page.setViewportSize({ width: 390, height: 664 });
+await page.emulateMedia({ colorScheme: "light" });
+// Second round with history: suggestion, weight step, replace and undo, one-tap start
+await button("Discard workout").click();
+await button("Discard workout").click();
+await button("Workout").click();
+await button("Start empty workout").click();
+await button("Add exercises").click();
+await page
+  .getByRole("button", { name: /^Lat Pulldown \(Cable\)/ })
+  .first()
+  .click();
+await button("Add 1").click();
+await step();
+check(await page.getByText(/^Next: /).isVisible(), "progression suggestion shown");
+await button("Use").click();
+await button("2.5 kg more").click();
+await shot("14-suggestion");
+const second = await page.getByLabel("kg, Set 3").inputValue();
+check(
+  second === (await page.getByLabel("kg, Set 2").inputValue()) && second !== "",
+  "weight step carries to later sets",
+);
+await button("Exercise options").click();
+await button("Remove exercise").click();
+await button("Undo").click();
+check(await page.getByLabel("kg, Set 2").isVisible(), "removed exercise restored");
+await button("Exercise options").click();
+await button("Replace exercise").click();
+await page
+  .getByRole("button", { name: /^Seated Row \(Cable\)/ })
+  .first()
+  .click();
+check(await page.getByRole("button", { name: "Seated Row (Cable)" }).isVisible(), "exercise replaced");
+await button("Minimise").click();
+await shot("15-resume");
 
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();

@@ -120,6 +120,22 @@ export const editorSlice = createSlice({
         document.exercises = document.exercises.filter((entry) => entry.id !== action.payload.entryId);
       }
     },
+    entryRestored: (state, action: PayloadAction<{ target: Target; entry: WorkoutExercise; index: number }>) => {
+      const { target, entry, index } = action.payload;
+      const list = state[target]?.exercises;
+      if (list) {
+        const replaced = list.findIndex((item) => item.id === entry.id);
+        list.splice(replaced < 0 ? index : replaced, replaced < 0 ? 0 : 1, entry);
+      }
+    },
+    /** Swaps the exercise of an entry, keeping the number and type of sets but none of the values. */
+    entryReplaced: (state, action: PayloadAction<EntryRef & { exerciseId: string }>) => {
+      const entry = entryOf(state, action.payload);
+      if (entry) {
+        entry.exerciseId = action.payload.exerciseId;
+        entry.sets = entry.sets.map((set) => createSet({ type: set.type }));
+      }
+    },
     entryMoved: (state, action: PayloadAction<EntryRef & { by: -1 | 1 }>) => {
       const list = state[action.payload.target]?.exercises;
       const from = list?.findIndex((entry) => entry.id === action.payload.entryId) ?? -1;
@@ -154,8 +170,19 @@ export const editorSlice = createSlice({
     },
     setChanged: (state, action: PayloadAction<EntryRef & { setId: string; changes: Partial<SetEntry> }>) => {
       const set = entryOf(state, action.payload)?.sets.find((item) => item.id === action.payload.setId);
-      if (set) {
-        Object.assign(set, action.payload.changes);
+      if (!set) {
+        return;
+      }
+      const before = set.weight;
+      Object.assign(set, action.payload.changes);
+      if ("weight" in action.payload.changes && set.type === "normal") {
+        // A new weight carries on to the following open sets that were still empty or had the old one
+        const sets = entryOf(state, action.payload)!.sets;
+        for (const later of sets.slice(sets.indexOf(set) + 1)) {
+          if (!later.done && later.type === "normal" && (later.weight === null || later.weight === before)) {
+            later.weight = set.weight;
+          }
+        }
       }
     },
     setRemoved: (state, action: PayloadAction<EntryRef & { setId: string }>) => {
@@ -190,6 +217,8 @@ export interface UiState {
   editor: Target | null;
   /** Target that picked exercises are added to. */
   picker: Target | null;
+  /** Entry whose exercise the picker replaces; null adds new ones. */
+  replacing: string | null;
   exerciseId: string | null;
   historyId: string | null;
   /** Exercise form: an id to edit, or a proposed name for a new one. */
@@ -199,12 +228,14 @@ export interface UiState {
 
 export type Toast =
   | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
+  | { kind: "entryChanged"; target: Target; entry: WorkoutExercise; index: number; change: "removed" | "replaced" }
   | { kind: "message"; text: string };
 
 const INITIAL_UI: UiState = {
   tab: "workout",
   editor: null,
   picker: null,
+  replacing: null,
   exerciseId: null,
   historyId: null,
   form: null,

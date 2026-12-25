@@ -9,6 +9,7 @@ import { Icon } from "../components/Icon";
 import { Prompt } from "../components/Prompt";
 import { RestBar, useNow } from "../components/RestBar";
 import { Sheet } from "../components/Sheet";
+import { Toast } from "../components/Toast";
 
 type Ask = "finish" | "discard" | "nothing" | null;
 
@@ -20,6 +21,7 @@ export function Editor({ target }: { target: Target }) {
   const workout = useAppSelector((state) => state.editor.workout);
   const [ask, setAsk] = useState<Ask>(null);
   const [unnamed, setUnnamed] = useState(false);
+  const [noting, setNoting] = useState(false);
   const running = target === "workout";
   const now = useNow(running);
   if (!document) {
@@ -75,7 +77,12 @@ export function Editor({ target }: { target: Target }) {
           {running ? m.editor.finish : m.editor.saveTemplate}
         </button>
       }
-      footer={running ? <RestBar /> : undefined}
+      footer={
+        <>
+          <Toast />
+          {running && <RestBar />}
+        </>
+      }
     >
       <input
         className="textInput textInput--title"
@@ -92,14 +99,21 @@ export function Editor({ target }: { target: Target }) {
           {m.editor.templateNeedsName}
         </p>
       )}
-      <textarea
-        className="textInput textInput--quiet"
-        aria-label={m.editor.notes}
-        placeholder={m.editor.notes}
-        rows={1}
-        value={document.notes}
-        onChange={(event) => dispatch(editorSlice.actions.detailsChanged({ target, notes: event.target.value }))}
-      />
+      {noting || document.notes ? (
+        <textarea
+          autoFocus={noting}
+          className="textInput textInput--quiet"
+          aria-label={m.editor.notes}
+          placeholder={m.editor.notes}
+          rows={1}
+          value={document.notes}
+          onChange={(event) => dispatch(editorSlice.actions.detailsChanged({ target, notes: event.target.value }))}
+        />
+      ) : (
+        <button type="button" className="button button--quiet button--note" onClick={() => setNoting(true)}>
+          <Icon name="plus" /> {m.editor.addNote}
+        </button>
+      )}
       {document.exercises.length === 0 && <p className="empty">{m.editor.empty}</p>}
       {document.exercises.map((entry, index) => (
         <ExerciseCard key={entry.id} target={target} entry={entry} index={index} />
