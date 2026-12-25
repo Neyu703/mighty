@@ -6,6 +6,7 @@ import type {
   AppData,
   BodyEntry,
   Exercise,
+  Programme,
   RestTimer,
   SetEntry,
   Settings,
@@ -50,6 +51,7 @@ export const templatesSlice = collectionSlice<Template, "templates">("templates"
 export const exercisesSlice = collectionSlice<Exercise, "exercises">("exercises");
 export const bodySlice = collectionSlice<BodyEntry, "body">("body");
 export const photosSlice = collectionSlice<Photo, "photos">("photos");
+export const programmesSlice = collectionSlice<Programme, "programmes">("programmes");
 
 /** The workout (or template) being edited, and the rest timer that goes with a running workout. */
 export interface EditorState {
@@ -294,6 +296,7 @@ export type Toast =
   | { kind: "setRemoved"; target: Target; entryId: string; set: SetEntry; index: number }
   | { kind: "entryChanged"; target: Target; entry: WorkoutExercise; index: number; change: "removed" | "replaced" }
   | { kind: "templateRemoved"; template: Template }
+  | { kind: "programmeRemoved"; programme: Programme }
   | { kind: "message"; text: string }
   | { kind: "record"; records: RecordKey[] }
   | { kind: "merged"; exercise: Exercise; name: string; before: MergeData };
@@ -329,6 +332,8 @@ export const dataLoaded = (data: AppData) => [
   templatesSlice.actions.replaced(data.templates),
   exercisesSlice.actions.replaced(data.customExercises),
   bodySlice.actions.replaced(data.body),
+  // Restore points taken by an earlier version have none
+  programmesSlice.actions.replaced(data.programmes ?? []),
 ];
 
 export const restorePointsSlice = createSlice({

@@ -29,6 +29,7 @@ const data: AppData = {
   templates: [],
   customExercises: [],
   body: [weighed("a", 100, 80)],
+  programmes: [],
 };
 
 const pullUps = workout("w", 150, [

@@ -1,4 +1,4 @@
-import type { Template } from "../core/types";
+import type { ProgrammeSlot, Template } from "../core/types";
 import { createWorkout } from "../core/workout";
 import type { Messages } from "../i18n/en";
 import type { AppDispatch } from "../store";
@@ -7,7 +7,7 @@ import { unlockSound } from "../platform/sound";
 
 /** Starts a workout, or opens the running one and says why nothing new was started. */
 export const startWorkout =
-  (messages: Messages, template?: Template) =>
+  (messages: Messages, template?: Template, programme?: ProgrammeSlot) =>
   (dispatch: AppDispatch, getState: () => { editor: { workout: unknown } }) => {
     unlockSound();
     if (getState().editor.workout) {
@@ -22,6 +22,7 @@ export const startWorkout =
     const now = Date.now();
     const hour = new Date(now).getHours();
     const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-    dispatch(editorSlice.actions.workoutStarted(createWorkout(messages.start.defaultName[part], now, template)));
+    const workout = createWorkout(messages.start.defaultName[part], now, template);
+    dispatch(editorSlice.actions.workoutStarted({ ...workout, ...(programme && { programme }) }));
     dispatch(uiSlice.actions.uiChanged({ editor: "workout", historyId: null, toast: null }));
   };

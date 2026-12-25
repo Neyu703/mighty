@@ -1,9 +1,9 @@
-import type { AppData, BodyEntry, Exercise, Settings, Template, Workout } from "../core/types";
+import type { AppData, BodyEntry, Exercise, Programme, Settings, Template, Workout } from "../core/types";
 import type { Photo } from "../core/photos";
 import type { RestorePoint } from "../core/restorePoints";
 import type { EditorState } from "../store/slices";
 
-export const COLLECTIONS = ["workouts", "templates", "exercises", "body", "photos"] as const;
+export const COLLECTIONS = ["workouts", "templates", "exercises", "body", "photos", "programmes"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 const KEY_VALUE = "keyValue";
 
@@ -24,10 +24,13 @@ const MIGRATIONS: ((db: IDBDatabase) => void)[] = [
   (db) => {
     db.createObjectStore("photos", { keyPath: "id" });
   },
+  (db) => {
+    db.createObjectStore("programmes", { keyPath: "id" });
+  },
 ];
 
 export type Change =
-  | { store: Collection; put: Workout | Template | Exercise | BodyEntry | Photo }
+  | { store: Collection; put: Workout | Template | Exercise | BodyEntry | Photo | Programme }
   | { store: Collection; remove: string }
   | { key: "settings"; value: Settings }
   | { key: "editor"; value: EditorState }
@@ -42,6 +45,7 @@ export interface StoredData extends Partial<Omit<AppData, "settings">> {
   customExercises: Exercise[];
   body: BodyEntry[];
   photos?: Photo[];
+  programmes: Programme[];
 }
 
 const done = <Result>(request: IDBRequest<Result>): Promise<Result> =>
@@ -71,17 +75,19 @@ export async function openDatabase(name: string, factory: IDBFactory = indexedDB
   return {
     async load() {
       const transaction = db.transaction([...COLLECTIONS, KEY_VALUE], "readonly");
-      const [workouts, templates, customExercises, body, photos, settings, editor, restorePoints] = await Promise.all([
-        done(transaction.objectStore("workouts").getAll() as IDBRequest<Workout[]>),
-        done(transaction.objectStore("templates").getAll() as IDBRequest<Template[]>),
-        done(transaction.objectStore("exercises").getAll() as IDBRequest<Exercise[]>),
-        done(transaction.objectStore("body").getAll() as IDBRequest<BodyEntry[]>),
-        done(transaction.objectStore("photos").getAll() as IDBRequest<Photo[]>),
-        done(transaction.objectStore(KEY_VALUE).get("settings") as IDBRequest<Settings | undefined>),
-        done(transaction.objectStore(KEY_VALUE).get("editor") as IDBRequest<EditorState | undefined>),
-        done(transaction.objectStore(KEY_VALUE).get("restorePoints") as IDBRequest<RestorePoint[] | undefined>),
-      ]);
-      return { workouts, templates, customExercises, body, photos, settings, editor, restorePoints };
+      const [workouts, templates, customExercises, body, photos, programmes, settings, editor, restorePoints] =
+        await Promise.all([
+          done(transaction.objectStore("workouts").getAll() as IDBRequest<Workout[]>),
+          done(transaction.objectStore("templates").getAll() as IDBRequest<Template[]>),
+          done(transaction.objectStore("exercises").getAll() as IDBRequest<Exercise[]>),
+          done(transaction.objectStore("body").getAll() as IDBRequest<BodyEntry[]>),
+          done(transaction.objectStore("photos").getAll() as IDBRequest<Photo[]>),
+          done(transaction.objectStore("programmes").getAll() as IDBRequest<Programme[]>),
+          done(transaction.objectStore(KEY_VALUE).get("settings") as IDBRequest<Settings | undefined>),
+          done(transaction.objectStore(KEY_VALUE).get("editor") as IDBRequest<EditorState | undefined>),
+          done(transaction.objectStore(KEY_VALUE).get("restorePoints") as IDBRequest<RestorePoint[] | undefined>),
+        ]);
+      return { workouts, templates, customExercises, body, photos, programmes, settings, editor, restorePoints };
     },
     write(changes) {
       return new Promise((resolve, reject) => {

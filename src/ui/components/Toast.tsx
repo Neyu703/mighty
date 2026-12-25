@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { leavesAsToast } from "../../shared/ui/leave";
-import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
+import { editorSlice, programmesSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { undoMerge } from "../actions";
 
 const TOAST_MS = 5000;
@@ -32,15 +32,17 @@ export function Toast() {
       <span>
         {toast.kind === "templateRemoved"
           ? m.start.templateRemoved
-          : toast.kind === "merged"
-            ? m.merge.done(toast.name)
-            : toast.kind === "record"
-              ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
-              : toast.kind === "message"
-                ? toast.text
-                : toast.kind === "setRemoved"
-                  ? m.editor.setRemoved
-                  : m.editor[toast.change]}
+          : toast.kind === "programmeRemoved"
+            ? m.programmes.removed
+            : toast.kind === "merged"
+              ? m.merge.done(toast.name)
+              : toast.kind === "record"
+                ? m.editor.newRecord(toast.records.map((key) => m.records[key]).join(", "))
+                : toast.kind === "message"
+                  ? toast.text
+                  : toast.kind === "setRemoved"
+                    ? m.editor.setRemoved
+                    : m.editor[toast.change]}
       </span>
       {toast.kind === "merged" && (
         <button
@@ -51,7 +53,10 @@ export function Toast() {
           {m.common.undo}
         </button>
       )}
-      {(toast.kind === "setRemoved" || toast.kind === "entryChanged" || toast.kind === "templateRemoved") && (
+      {(toast.kind === "setRemoved" ||
+        toast.kind === "entryChanged" ||
+        toast.kind === "templateRemoved" ||
+        toast.kind === "programmeRemoved") && (
         <button
           type="button"
           className="toast__action"
@@ -59,9 +64,11 @@ export function Toast() {
             dispatch(
               toast.kind === "templateRemoved"
                 ? templatesSlice.actions.saved([toast.template])
-                : toast.kind === "setRemoved"
-                  ? editorSlice.actions.setRestored(toast)
-                  : editorSlice.actions.entryRestored(toast),
+                : toast.kind === "programmeRemoved"
+                  ? programmesSlice.actions.saved([toast.programme])
+                  : toast.kind === "setRemoved"
+                    ? editorSlice.actions.setRestored(toast)
+                    : editorSlice.actions.entryRestored(toast),
             );
             dispatch(uiSlice.actions.uiChanged({ toast: null }));
           }}

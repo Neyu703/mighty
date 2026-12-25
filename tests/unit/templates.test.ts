@@ -17,6 +17,8 @@ describe("template folders", () => {
   it("finds when a template was last trained", () => {
     const workouts = [{ name: "Legs", startedAt: 20 } as Workout, { name: "Legs", startedAt: 10 } as Workout];
     expect([lastTrained(template("Legs"), workouts), lastTrained(template("Upper"), workouts)]).toEqual([20, null]);
+    const linked = [{ name: "Renamed", templateId: "Upper", startedAt: 30 } as Workout, ...workouts];
+    expect(lastTrained(template("Upper"), linked)).toBe(30);
   });
 
   it("counts calendar days", () => {

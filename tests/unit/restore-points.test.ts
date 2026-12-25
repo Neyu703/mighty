@@ -11,7 +11,7 @@ const point = (id: string): RestorePoint => ({
   id,
   time: 1,
   reason: "import",
-  data: { settings: DEFAULT_SETTINGS, workouts: [], templates: [], customExercises: [], body: [] },
+  data: { settings: DEFAULT_SETTINGS, workouts: [], templates: [], customExercises: [], body: [], programmes: [] },
 });
 
 describe("restore points", () => {

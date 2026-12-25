@@ -9,6 +9,7 @@ const SLICE_STORES = {
   exercises: "exercises",
   body: "body",
   photos: "photos",
+  programmes: "programmes",
 } as const satisfies Record<string, Collection>;
 
 /** The database writes needed to get from one state to the next, by object identity. */

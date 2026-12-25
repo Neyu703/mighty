@@ -32,27 +32,29 @@
     open.onupgradeneeded = () => open.transaction.abort();
     const db = await read(open);
     // A database from before body values has no store for them
-    const stores = ["workouts", "templates", "exercises", "body", "keyValue"].filter((name) =>
+    const stores = ["workouts", "templates", "exercises", "body", "programmes", "keyValue"].filter((name) =>
       db.objectStoreNames.contains(name),
     );
     const transaction = db.transaction(stores);
     const all = (name) => (stores.includes(name) ? read(transaction.objectStore(name).getAll()) : []);
-    const [workouts, templates, customExercises, body, settings] = await Promise.all([
+    const [workouts, templates, customExercises, body, programmes, settings] = await Promise.all([
       all("workouts"),
       all("templates"),
       all("exercises"),
       all("body"),
+      all("programmes"),
       read(transaction.objectStore("keyValue").get("settings")),
     ]);
     db.close();
     const data = {
       app: "gym-tracker",
-      version: 2,
+      version: 3,
       exportedAt: Date.now(),
       workouts,
       templates,
       customExercises,
       body,
+      programmes,
       settings: settings ?? {},
     };
     const file = new File([JSON.stringify(data)], "%APP_NAME%-backup.json", { type: "application/json" });

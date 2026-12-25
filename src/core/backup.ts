@@ -1,9 +1,9 @@
 import type { Gym } from "./gyms";
 import { upgradeSettings } from "./settings";
 import type { Theme } from "./theme";
-import type { AppData, BodyEntry, Exercise, Settings, Template, Workout } from "./types";
+import type { AppData, BodyEntry, Exercise, Programme, Settings, Template, Workout } from "./types";
 
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 
 export interface Backup extends AppData {
   app: "gym-tracker";
@@ -52,12 +52,13 @@ export function readBackup(text: string): Backup {
     !isRecordList(backup.templates, ["id", "name", "exercises"]) ||
     !isRecordList(backup.customExercises, ["id", "name", "measurement"]) ||
     !isRecordList(backup.body ?? [], ["id", "kind", "time", "value"]) ||
+    !isRecordList(backup.programmes ?? [], ["id", "name", "weeks", "sessions"]) ||
     typeof backup.settings !== "object"
   ) {
     throw new BackupError("notBackup");
   }
-  // Backups from before version 2 have no body values
-  return { ...backup, body: backup.body ?? [] } as Backup;
+  // Backups from before version 2 have no body values, before version 3 no programmes
+  return { ...backup, body: backup.body ?? [], programmes: backup.programmes ?? [] } as Backup;
 }
 
 const DAY_MS = 86_400_000;
@@ -81,7 +82,7 @@ export function backupDue(settings: Settings, workouts: readonly Workout[], now:
 
 /** Adds the backup to the current data; entries with the same id are replaced, nothing is removed. */
 export function mergeData(current: AppData, incoming: AppData): AppData {
-  const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry | Gym>(
+  const merge = <Item extends Workout | Template | Exercise | Theme | BodyEntry | Gym | Programme>(
     first: Item[],
     second: Item[],
   ): Item[] => [...new Map([...first, ...second].map((item) => [item.id, item])).values()];
@@ -103,5 +104,6 @@ export function mergeData(current: AppData, incoming: AppData): AppData {
     templates: merge(current.templates, incoming.templates),
     customExercises: merge(current.customExercises, incoming.customExercises),
     body: merge(current.body, incoming.body),
+    programmes: merge(current.programmes, incoming.programmes),
   };
 }

@@ -13,6 +13,7 @@ const data = (changes: Partial<Settings>): AppData => ({
   templates: [],
   customExercises: [],
   body: [],
+  programmes: [],
 });
 
 describe("favourite and hidden exercises", () => {

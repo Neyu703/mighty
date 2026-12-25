@@ -10,6 +10,7 @@ const data = (pinnedNotes: Record<string, string>): AppData => ({
   templates: [],
   customExercises: [],
   body: [],
+  programmes: [],
 });
 
 describe("pinned notes", () => {

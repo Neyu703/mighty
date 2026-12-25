@@ -12,6 +12,7 @@ export const dataOf = (state: RootState): AppData => ({
   templates: Object.values(state.templates),
   customExercises: Object.values(state.exercises),
   body: Object.values(state.body),
+  programmes: Object.values(state.programmes),
 });
 
 export const takeRestorePoint =

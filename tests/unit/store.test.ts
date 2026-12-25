@@ -154,7 +154,7 @@ describe("persistence", () => {
   it("reports failed writes", async () => {
     const onError = vi.fn();
     const broken: Database = {
-      load: async () => ({ workouts: [], templates: [], customExercises: [], body: [] }),
+      load: async () => ({ workouts: [], templates: [], customExercises: [], body: [], programmes: [] }),
       write: async () => Promise.reject(new Error("full")),
       close: () => undefined,
     };

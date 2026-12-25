@@ -49,7 +49,7 @@ describe("gym profiles", () => {
   });
 
   it("keeps the gyms of both sides when a backup is restored", () => {
-    const data = { settings: added, workouts: [], templates: [], customExercises: [], body: [] };
+    const data = { settings: added, workouts: [], templates: [], customExercises: [], body: [], programmes: [] };
     const other = apply(DEFAULT_SETTINGS, addGym(DEFAULT_SETTINGS, { id: "x", name: "X" }, { id: "y", name: "Y" }));
     expect(mergeData(data, { ...data, settings: other }).settings.gyms.map((gym) => gym.id)).toEqual([
       "first",

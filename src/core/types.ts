@@ -61,6 +61,8 @@ export interface Workout {
   id: string;
   /** The template it was started from. */
   templateId?: string;
+  /** The programme session it counts as. */
+  programme?: ProgrammeSlot;
   name: string;
   /** Epoch milliseconds. */
   startedAt: number;
@@ -76,6 +78,28 @@ export interface Template {
   folder?: string;
   notes: string;
   exercises: WorkoutExercise[];
+}
+
+export interface ProgrammeSlot {
+  id: string;
+  /** Sessions of the programme before this one. */
+  position: number;
+}
+
+/** Templates trained in a weekly order over several weeks. */
+export interface Programme {
+  id: string;
+  name: string;
+  weeks: number;
+  /** Load added per week in percent of the template weights. */
+  step: number;
+  /** Template ids of one week, in order. */
+  sessions: string[];
+  /** Null while it is not running. */
+  startedAt: number | null;
+  paused: boolean;
+  /** Sessions passed over without training them, as a position. */
+  skipped: number;
 }
 
 export interface RestTimer {
@@ -102,4 +126,5 @@ export interface AppData {
   templates: Template[];
   customExercises: Exercise[];
   body: BodyEntry[];
+  programmes: Programme[];
 }

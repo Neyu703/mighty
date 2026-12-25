@@ -215,6 +215,20 @@ await page.reload();
 await step();
 check(await page.evaluate(() => document.documentElement.dataset.theme === "light"), "theme survives a restart");
 
+await page.reload();
+await step();
+await button("Minimise").click();
+await button("Workout").click();
+await button("New programme").click();
+await page.getByRole("button", { name: /^Full body/ }).click();
+await button("Start programme").click();
+await step();
+await shot("23-programme");
+check(await button("Train Full body A").isVisible(), "programme shows the next session");
+await button("Train Full body A").click();
+await step();
+check(await button("Finish").isVisible(), "programme session starts");
+
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();
 await server.close();

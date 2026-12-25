@@ -178,6 +178,7 @@ describe("backup", () => {
     templates: [],
     customExercises: [bench],
     body: [],
+    programmes: [],
   };
 
   it("round-trips and merges without removing", () => {

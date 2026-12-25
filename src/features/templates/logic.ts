@@ -15,11 +15,12 @@ export function folderSections(templates: Template[]): FolderSection[] {
 }
 
 /**
- * When a template was last trained, matched by name because a workout started from it takes its name.
+ * When a template was last trained. Workouts from before templates were remembered are matched by name.
  * @param workouts newest first
  */
 export const lastTrained = (template: Template, workouts: Workout[]): number | null =>
-  workouts.find((workout) => workout.name === template.name)?.startedAt ?? null;
+  workouts.find((workout) => (workout.templateId ? workout.templateId === template.id : workout.name === template.name))
+    ?.startedAt ?? null;
 
 /** Whole calendar days between two moments, in local time. */
 export function daysBetween(earlier: number, later: number): number {

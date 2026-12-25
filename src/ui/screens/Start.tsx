@@ -1,4 +1,5 @@
 import { toTemplate } from "../../core/workout";
+import { Programmes } from "../../features/programmes/Programmes";
 import { TemplateList } from "../../features/templates/TemplateList";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -35,6 +36,7 @@ export function Start() {
       {!hasHistory && <ImportButton className="button" />}
       <BackupReminder />
       <WeekGlance />
+      <Programmes />
       <ImportTemplate />
       <TemplateList />
     </>

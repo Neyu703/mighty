@@ -86,7 +86,14 @@ describe("settings", () => {
   });
 
   it("keeps own themes of both sides when a backup is restored", () => {
-    const data = { settings: DEFAULT_SETTINGS, workouts: [], templates: [], customExercises: [], body: [] };
+    const data = {
+      settings: DEFAULT_SETTINGS,
+      workouts: [],
+      templates: [],
+      customExercises: [],
+      body: [],
+      programmes: [],
+    };
     const current = { ...data, settings: { ...DEFAULT_SETTINGS, customThemes: [{ ...slate!, id: "a" }] } };
     const older = { ...data, settings: { unit: "lb" } as typeof DEFAULT_SETTINGS };
     expect(mergeData(current, older).settings.customThemes).toHaveLength(1);
