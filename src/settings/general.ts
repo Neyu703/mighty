@@ -56,6 +56,8 @@ export const general = defineSection(
     },
     favouriteExercises: hidden<string[]>([], parseIds),
     hiddenExercises: hidden<string[]>([], parseIds),
+    /** Template folders trained in turn. */
+    rotationFolders: hidden<string[]>([], parseIds),
     /** Exercises whose logged weight is per hand. */
     perHandExercises: hidden<string[]>([], parseIds),
     exerciseUnits: hidden<UnitOverrides>({}, parseUnits),

@@ -1,5 +1,6 @@
 import { toTemplate } from "../../core/workout";
 import { Programmes } from "../../features/programmes/Programmes";
+import { NextUp } from "../../features/templates/NextUp";
 import { TemplateList } from "../../features/templates/TemplateList";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -32,6 +33,7 @@ export function Start() {
           {m.start.repeat(last.name)}
         </button>
       )}
+      <NextUp />
       <LogPastWorkout />
       {!hasHistory && <ImportButton className="button" />}
       <BackupReminder />

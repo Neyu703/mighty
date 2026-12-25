@@ -4,7 +4,7 @@ import type { Template } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectTemplates, selectWorkouts } from "../../store/selectors";
-import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
+import { editorSlice, settingsSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Icon } from "../../ui/components/Icon";
 import { MuscleCoverage } from "../../ui/components/MuscleCoverage";
 import { ShareTemplate } from "../../ui/components/ShareTemplate";
@@ -52,11 +52,20 @@ export function TemplateList() {
     save({ ...open!.template, folder: folder.trim() });
     close();
   };
+  const rotate = (folder: string, on: boolean, instead = "") => {
+    const others = settings.rotationFolders.filter((item) => item !== folder && item !== instead);
+    const rotationFolders = [...others, ...(on ? [folder] : []), ...(instead ? [instead] : [])];
+    dispatch(settingsSlice.actions.settingsChanged({ rotationFolders }));
+  };
   /** Renames a folder, or dissolves it when the new name is empty; its templates stay. */
   const renameFolder = (folder: string, name: string) => {
     save(
       ...templates.filter((template) => template.folder === folder).map((template) => ({ ...template, folder: name })),
     );
+    // The mark follows the new name and goes with the folder
+    if (settings.rotationFolders.includes(folder)) {
+      rotate(folder, false, name);
+    }
     setEditing(null);
   };
   const names = (template: Template) =>
@@ -164,6 +173,17 @@ export function TemplateList() {
               {m.common.save}
             </button>
           </form>
+          <label className="row row--static">
+            <span className="row__text">{m.start.rotation}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              checked={settings.rotationFolders.includes(editing.folder)}
+              onChange={(event) => rotate(editing.folder, event.target.checked)}
+            />
+          </label>
+          <p className="hint">{m.start.rotationHint}</p>
           <button type="button" className="button button--danger" onClick={() => renameFolder(editing.folder, "")}>
             {m.start.removeFolder}
           </button>

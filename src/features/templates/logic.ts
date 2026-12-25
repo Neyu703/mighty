@@ -35,6 +35,17 @@ export function daysBetween(earlier: number, later: number): number {
   return Math.round((midnight(later) - midnight(earlier)) / 86_400_000);
 }
 
+/**
+ * The template of a rotating folder that is due: the one trained longest ago, never trained ones first
+ * and in their order. In a regular cycle that is the one after the last, and a skipped day stays due.
+ * @param workouts newest first
+ */
+export function nextInRotation(templates: Template[], workouts: Workout[]): Template | null {
+  const due = templates.map((template) => ({ template, trained: lastTrained(template, workouts) ?? 0 }));
+  due.sort((first, second) => first.trained - second.trained);
+  return due[0]?.template ?? null;
+}
+
 /** How many of the latest sessions say how long a template takes. */
 const SESSIONS_FOR_DURATION = 5;
 /** Longer sessions were most likely never ended. */
