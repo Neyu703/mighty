@@ -181,6 +181,24 @@ export function themeVariables(theme: Theme): Record<string, string> {
 
 const COLOUR_KEYS = Object.keys(PRESETS[0]!.colours) as ColourKey[];
 
+/** @returns the theme when name and colours are usable, else null */
+export function parseTheme(value: unknown): Theme | null {
+  const { id, name, colours } = (value ?? {}) as { id?: unknown; name?: unknown; colours?: Record<string, unknown> };
+  if (
+    typeof id !== "string" ||
+    typeof name !== "string" ||
+    !colours ||
+    !COLOUR_KEYS.every((key) => /^#[0-9a-f]{6}$/i.test(String(colours[key])))
+  ) {
+    return null;
+  }
+  return {
+    id,
+    name: name.slice(0, 40),
+    colours: Object.fromEntries(COLOUR_KEYS.map((key) => [key, String(colours[key])])) as unknown as ThemeColours,
+  };
+}
+
 export function writeThemeFile(theme: Theme): string {
   return JSON.stringify({ app: "mighty-theme", name: theme.name, colours: theme.colours });
 }
@@ -188,21 +206,8 @@ export function writeThemeFile(theme: Theme): string {
 /** @returns the theme of a shared file, or null when it is none */
 export function readThemeFile(text: string, id: string): Theme | null {
   try {
-    const parsed = JSON.parse(text) as { app?: string; name?: unknown; colours?: Record<string, unknown> } | null;
-    const colours = parsed?.colours;
-    if (
-      parsed?.app !== "mighty-theme" ||
-      typeof parsed.name !== "string" ||
-      !colours ||
-      !COLOUR_KEYS.every((key) => /^#[0-9a-f]{6}$/i.test(String(colours[key])))
-    ) {
-      return null;
-    }
-    return {
-      id,
-      name: parsed.name.slice(0, 40),
-      colours: Object.fromEntries(COLOUR_KEYS.map((key) => [key, String(colours[key])])) as unknown as ThemeColours,
-    };
+    const parsed = JSON.parse(text) as { app?: string } | null;
+    return parsed?.app === "mighty-theme" ? parseTheme({ ...parsed, id }) : null;
   } catch {
     return null;
   }

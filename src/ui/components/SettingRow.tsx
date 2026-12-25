@@ -1,34 +1,32 @@
-import type { SettingEntry } from "../../data/settingsList";
-import { WEIGHT_STEPS } from "../../data/progression";
-import type { Settings } from "../../core/settings";
-import { useMessages } from "../../i18n";
+import type { Input, Label, Row } from "../../settings/define";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";
 import { ChoiceField } from "./ChoiceField";
 import { NumberField } from "./NumberDialog";
 
-export function useSettingLabel(): (entry: SettingEntry) => string {
-  const m = useMessages();
-  return (entry) => {
-    if (entry.kind === "typeRest") {
-      return m.prefs.restFor(m.editor.types[entry.type]);
-    }
-    if (entry.kind === "step") {
-      return m.prefs.stepFor(m.equipment[entry.equipment]);
-    }
-    return m.prefs.labels[entry.key];
-  };
+export function useText(): (label: Label) => string {
+  const language = useAppSelector((state) => state.settings.language);
+  return (label) => label[language];
 }
 
-/** Renders one entry of the settings list with the control its kind calls for. */
-export function SettingRow({ entry }: { entry: SettingEntry }) {
-  const m = useMessages();
-  const dispatch = useAppDispatch();
-  const settings = useAppSelector((state) => state.settings);
-  const label = useSettingLabel()(entry);
-  const change = (changes: Partial<Settings>) => dispatch(settingsSlice.actions.settingsChanged(changes));
+interface SettingRowProps {
+  /** Key of the setting the row belongs to. */
+  name: string;
+  row: Row;
+}
 
-  if (entry.kind === "toggle") {
+/** Renders one registered row with the control its kind calls for. */
+export function SettingRow({ name, row }: SettingRowProps) {
+  const dispatch = useAppDispatch();
+  const settings = useAppSelector((state) => state.settings) as unknown as Record<string, unknown>;
+  const text = useText();
+  const label = text(row.label);
+  const value = row.read(settings[name], settings);
+  const change = (input: Input) =>
+    dispatch(settingsSlice.actions.settingsChanged({ [name]: row.write(settings[name], input) }));
+  const { control } = row;
+
+  if (control.kind === "toggle") {
     return (
       <label className="row row--static">
         <span className="row__text">{label}</span>
@@ -36,65 +34,30 @@ export function SettingRow({ entry }: { entry: SettingEntry }) {
           type="checkbox"
           role="switch"
           className="switch"
-          checked={settings[entry.key]}
-          onChange={(event) => change({ [entry.key]: event.target.checked })}
+          checked={value as boolean}
+          onChange={(event) => change(event.target.checked)}
         />
       </label>
     );
   }
-  if (entry.kind === "choice") {
+  if (control.kind === "choice") {
     return (
       <ChoiceField
         label={label}
-        value={settings[entry.key] as string}
-        options={entry.options.map((value) => ({ value, label: m.prefs.options[value] ?? value }))}
-        onChange={(value) => change({ [entry.key]: value })}
+        value={value as string}
+        options={control.options.map((option) => ({ value: option.value, label: text(option.label) }))}
+        onChange={change}
       />
     );
   }
-  if (entry.kind === "duration") {
-    return (
-      <NumberField
-        label={label}
-        kind="duration"
-        value={settings.restSeconds}
-        onChange={(value) => change({ restSeconds: value ?? 0 })}
-      />
-    );
-  }
-  if (entry.kind === "integer") {
-    return (
-      <NumberField
-        label={label}
-        kind="integer"
-        value={settings[entry.key] || null}
-        unset={m.prefs.auto}
-        clearLabel={m.prefs.auto}
-        onChange={(value) => change({ [entry.key]: value ?? 0 })}
-      />
-    );
-  }
-  if (entry.kind === "typeRest") {
-    const { [entry.type]: own, ...others } = settings.restByType;
-    return (
-      <NumberField
-        label={label}
-        kind="duration"
-        value={own ?? null}
-        unset={m.prefs.default}
-        clearLabel={m.prefs.default}
-        onChange={(value) => change({ restByType: value === null ? others : { ...others, [entry.type]: value } })}
-      />
-    );
-  }
-  const { [entry.equipment]: own, ...others } = settings.steps;
   return (
     <NumberField
       label={label}
-      kind="decimal"
-      value={own ?? WEIGHT_STEPS[entry.equipment][settings.unit]}
-      clearLabel={m.prefs.default}
-      onChange={(value) => change({ steps: value ? { ...others, [entry.equipment]: value } : others })}
+      kind={control.number}
+      value={value as number | null}
+      unset={control.unset && text(control.unset)}
+      clearLabel={control.clear && text(control.clear)}
+      onChange={change}
     />
   );
 }
