@@ -2,7 +2,7 @@ name: WebKit check
 
 on:
   push:
-    branches: [test/webkit-3]
+    branches: [test/webkit-4]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps webkit
-      - run: mkdir webkit-shots && node tests/webkit-tmp.mjs
+      - run: mkdir webkit-shots && node tests/webkit-diag.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
