@@ -66,6 +66,8 @@ export interface Workout {
   id: string;
   /** The template it was started from. */
   templateId?: string;
+  /** Started as a shortened version of its template. */
+  shortened?: boolean;
   /** The programme session it counts as. */
   programme?: ProgrammeSlot;
   name: string;

@@ -10,6 +10,7 @@ import { MuscleCoverage } from "../../ui/components/MuscleCoverage";
 import { ShareTemplate } from "../../ui/components/ShareTemplate";
 import { Prompt } from "../../ui/components/Prompt";
 import { startWorkout } from "../../ui/startWorkout";
+import { ShortOnTime } from "../trim/ShortOnTime";
 import { daysBetween, folderSections, lastTrained } from "./logic";
 
 type Open = { template: Template; view: "preview" | "menu" | "folder" } | null;
@@ -175,6 +176,13 @@ export function TemplateList() {
           <button type="button" className="button button--primary" onClick={() => start(open.template)}>
             {m.start.start}
           </button>
+          <ShortOnTime
+            template={open.template}
+            onStart={(exercises) => {
+              dispatch(startWorkout(m, { ...open.template, exercises }, undefined, true));
+              close();
+            }}
+          />
           <MuscleCoverage exercises={open.template.exercises} />
           <ShareTemplate template={open.template} />
         </Prompt>
