@@ -7,12 +7,11 @@ import {
   isDark,
   makeReadable,
   PRESETS,
-  readThemeFile,
   resolveTheme,
   themeVariables,
   unreadable,
-  writeThemeFile,
 } from "../../src/core/theme";
+import { readThemeFile, writeThemeFile } from "../../src/core/themeFile";
 
 const [slate, , paper] = PRESETS;
 
@@ -45,8 +44,32 @@ describe("themes", () => {
     expect(themeVariables(paper!)["--red"]).not.toBe(themeVariables(slate!)["--red"]);
   });
 
-  it("is shared as a file", () => {
-    expect(readThemeFile(writeThemeFile(slate!), "x")).toEqual({ ...slate, id: "x" });
+  it("is shared as a file with the whole look", () => {
+    const changed = {
+      ...DEFAULT_SETTINGS,
+      textSize: "huge",
+      density: "roomy",
+      corners: "round",
+      buttons: "pill",
+      typeface: "mono",
+      motion: "off",
+    } as const;
+    const look = {
+      textSize: "huge",
+      density: "roomy",
+      corners: "round",
+      buttons: "pill",
+      typeface: "mono",
+      motion: "off",
+    };
+    expect(readThemeFile(writeThemeFile(slate!, changed), "x")).toEqual({ theme: { ...slate, id: "x" }, look });
+  });
+
+  it("reads older and damaged theme files", () => {
+    const file = { app: "mighty-theme", name: "a", colours: slate!.colours };
+    expect(readThemeFile(JSON.stringify(file), "x")?.look).toEqual({});
+    const damaged = readThemeFile(JSON.stringify({ ...file, look: { corners: "star", motion: "calm" } }), "x");
+    expect(damaged?.look).toMatchObject({ corners: "soft", motion: "calm", textSize: "normal" });
     for (const text of ["x", "null", "{}", '{"app":"mighty-theme","name":"a","colours":{"text":"red"}}']) {
       expect(readThemeFile(text, "x")).toBeNull();
     }

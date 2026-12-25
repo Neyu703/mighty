@@ -4,14 +4,13 @@ import { DEFAULT_SETTINGS } from "../../core/settings";
 import {
   makeReadable,
   PRESETS,
-  readThemeFile,
   resolveTheme,
   SYSTEM_THEME,
   unreadable,
-  writeThemeFile,
   type ColourKey,
   type Theme,
 } from "../../core/theme";
+import { readThemeFile, writeThemeFile } from "../../core/themeFile";
 import { useMessages } from "../../i18n";
 import { saveFile } from "../../platform/files";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -50,7 +49,8 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const themeId = useAppSelector((state) => state.settings.themeId);
-  const custom = useAppSelector((state) => state.settings.customThemes);
+  const settings = useAppSelector((state) => state.settings);
+  const custom = settings.customThemes;
   const input = useRef<HTMLInputElement>(null);
   const [removing, setRemoving] = useState(false);
   const active = resolveTheme(themeId, custom, window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -129,7 +129,9 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         className="button"
-        onClick={() => void saveFile(`${active.name}.mighty-theme.json`, writeThemeFile(active), "application/json")}
+        onClick={() =>
+          void saveFile(`${active.name}.mighty-theme.json`, writeThemeFile(active, settings), "application/json")
+        }
       >
         {m.theme.share}
       </button>
@@ -147,9 +149,10 @@ export function ThemeEditor({ onClose }: { onClose: () => void }) {
           if (!file) {
             return;
           }
-          const theme = readThemeFile(await file.text().catch(() => ""), newId());
-          if (theme) {
-            select(theme.id, [...custom, theme]);
+          const shared = readThemeFile(await file.text().catch(() => ""), newId());
+          if (shared) {
+            select(shared.theme.id, [...custom, shared.theme]);
+            dispatch(settingsSlice.actions.settingsChanged(shared.look));
           } else {
             dispatch(uiSlice.actions.uiChanged({ toast: { kind: "message", text: m.theme.bad } }));
           }

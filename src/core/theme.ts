@@ -198,17 +198,3 @@ export function parseTheme(value: unknown): Theme | null {
     colours: Object.fromEntries(COLOUR_KEYS.map((key) => [key, String(colours[key])])) as unknown as ThemeColours,
   };
 }
-
-export function writeThemeFile(theme: Theme): string {
-  return JSON.stringify({ app: "mighty-theme", name: theme.name, colours: theme.colours });
-}
-
-/** @returns the theme of a shared file, or null when it is none */
-export function readThemeFile(text: string, id: string): Theme | null {
-  try {
-    const parsed = JSON.parse(text) as { app?: string } | null;
-    return parsed?.app === "mighty-theme" ? parseTheme({ ...parsed, id }) : null;
-  } catch {
-    return null;
-  }
-}
