@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { APP_NAME } from "./src/config/app";
+import { APP_NAME, DB_NAME } from "./src/config/app";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 const ICONS = ["icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
@@ -22,7 +22,11 @@ function installable(): Plugin {
   });
   return {
     name: "installable",
-    transformIndexHtml: (html) => html.replaceAll("%APP_NAME%", APP_NAME),
+    transformIndexHtml: (html) =>
+      html
+        .replace("%RESCUE%", () => readFileSync("src/platform/rescue.js", "utf8"))
+        .replaceAll("%DB_NAME%", DB_NAME)
+        .replaceAll("%APP_NAME%", APP_NAME),
     generateBundle(_options, bundle) {
       this.emitFile({ type: "asset", fileName: "manifest.webmanifest", source: manifest });
       const files = [
@@ -33,7 +37,14 @@ function installable(): Plugin {
       ];
       const worker = readFileSync("src/platform/sw.js", "utf8");
       const hash = createHash("sha256")
-        .update(files.join() + manifest + worker + version)
+        .update(
+          files.join() +
+            manifest +
+            worker +
+            version +
+            readFileSync("index.html", "utf8") +
+            readFileSync("src/platform/rescue.js", "utf8"),
+        )
         .digest("hex")
         .slice(0, 10);
       this.emitFile({
