@@ -6,16 +6,41 @@ interface PromptProps {
   body?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  /** Opens at this element instead of at the bottom of the screen. */
+  anchor?: HTMLElement | null;
+}
+
+const EDGE = 8;
+
+/** Puts the dialog below its anchor, or above it where there is no room, and grows it from there. */
+function placeAt(dialog: HTMLElement, anchor: HTMLElement): void {
+  const from = anchor.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = dialog;
+  const below = from.bottom + EDGE + height <= window.innerHeight - EDGE;
+  const top = below ? from.bottom + EDGE : Math.max(EDGE, from.top - EDGE - height);
+  const centre = from.left + from.width / 2;
+  const left = Math.min(Math.max(EDGE, centre - width / 2), window.innerWidth - width - EDGE);
+  Object.assign(dialog.style, {
+    top: `${top}px`,
+    left: `${left}px`,
+    transformOrigin: `${centre - left}px ${below ? "0" : "100%"}`,
+  });
 }
 
 /** Small modal card for confirmations and option menus, anchored within thumb reach. */
-export function Prompt({ title, body, onClose, children }: PromptProps) {
+export function Prompt({ title, body, onClose, children, anchor }: PromptProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  // After the dialog is shown, so that its size is known; again when the content changes its height
+  useEffect(() => {
+    if (anchor && ref.current) {
+      placeAt(ref.current, anchor);
+    }
+  });
   const attach = useCallback((node: HTMLDialogElement | null) => {
     ref.current = node;
     return leavesAsCard(node);
@@ -23,7 +48,7 @@ export function Prompt({ title, body, onClose, children }: PromptProps) {
   return (
     <dialog
       ref={attach}
-      className="prompt"
+      className={anchor ? "prompt prompt--popover" : "prompt"}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();

@@ -618,3 +618,31 @@ button.row:active {
 .resumeBar:active {
   background: var(--fill);
 }
+
+.prompt--popover {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: min(300px, calc(100% - 16px));
+  max-height: calc(100% - 16px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  transition:
+    opacity var(--dur) var(--ease),
+    scale var(--dur) var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.95;
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .prompt__card {
+    border: 0.5px solid var(--separator);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    animation: none;
+  }
+}

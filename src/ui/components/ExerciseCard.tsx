@@ -47,6 +47,8 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const entries = useAppSelector((state) => state.editor[target]?.exercises);
   const running = useAppSelector((state) => state.editor.workout);
   const [menu, setMenu] = useState(false);
+  // The button a popover opens at
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [noting, setNoting] = useState(false);
   const [pinning, setPinning] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
@@ -158,7 +160,10 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           type="button"
           className="exercise__more"
           aria-label={m.editor.exerciseOptions}
-          onClick={() => setMenu(true)}
+          onClick={(event) => {
+            setAnchor(event.currentTarget);
+            setMenu(true);
+          }}
         >
           <Icon name="more" />
         </button>
@@ -215,7 +220,10 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                     type="button"
                     className={`sets__mark sets__mark--${set.type}${record ? " sets__mark--record" : ""}`}
                     aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}${record ? `, ${m.editor.recordMark}` : ""}`}
-                    onClick={() => setSetMenuId(set.id)}
+                    onClick={(event) => {
+                      setAnchor(event.currentTarget);
+                      setSetMenuId(set.id);
+                    }}
                   >
                     {mark}
                     {record && <small>{m.editor.recordMark}</small>}
@@ -303,7 +311,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       </button>
 
       {menu && (
-        <Prompt title={exercise.name} onClose={() => setMenu(false)}>
+        <Prompt anchor={anchor} title={exercise.name} onClose={() => setMenu(false)}>
           <WarmupButton
             target={target}
             entryId={entry.id}
@@ -384,7 +392,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       {pinning && <PinnedNoteDialog exerciseId={exercise.id} name={exercise.name} onClose={() => setPinning(false)} />}
 
       {openSet && (
-        <Prompt title={`${m.editor.set} ${entry.sets.indexOf(openSet) + 1}`} onClose={() => setSetMenuId(null)}>
+        <Prompt
+          anchor={anchor}
+          title={`${m.editor.set} ${entry.sets.indexOf(openSet) + 1}`}
+          onClose={() => setSetMenuId(null)}
+        >
           <div className="chips" role="radiogroup" aria-label={m.editor.setType}>
             {SET_TYPES.map((type) => (
               <button
@@ -393,7 +405,11 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
                 role="radio"
                 aria-checked={openSet.type === type}
                 className="chip"
-                onClick={() => change(openSet, { type })}
+                onClick={() => {
+                  // One tap applies and closes; tapping the active type takes it back
+                  change(openSet, { type: openSet.type === type ? "normal" : type });
+                  setSetMenuId(null);
+                }}
               >
                 {m.editor.types[type]}
               </button>

@@ -56,7 +56,10 @@ const leaving =
     node ? () => leave(node, to, dimmed) : undefined;
 
 /** An option card goes down a little while the shade behind it lifts. */
-export const leavesAsCard = leaving({ transform: "translateY(24px)", opacity: 0 }, true);
+const asCard = leaving({ transform: "translateY(24px)", opacity: 0 }, true);
+const asPopover = leaving({ transform: "scale(0.95)", opacity: 0 });
+export const leavesAsCard = (node: HTMLElement | null): (() => void) | undefined =>
+  node?.classList.contains("prompt--popover") ? asPopover(node) : asCard(node);
 export const leavesAsPad = leaving({ transform: "translateY(100%)", opacity: 0 });
 export const leavesAsToast = leaving({ transform: "translateY(12px)", opacity: 0 });
 /** For a sheet that is removed without having slid out first. */
