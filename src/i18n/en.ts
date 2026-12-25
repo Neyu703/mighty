@@ -76,6 +76,10 @@ export const en = {
       count === 1 ? "Adds 1 exercise you do not have yet." : `Adds ${count} exercises you do not have yet.`,
     add: "Add template",
   },
+  weekGlance: {
+    title: "This week",
+    lastWeek: (value: string) => `Last week ${value}`,
+  },
   timer: {
     label: "Stopwatch",
     countUp: "Start stopwatch",

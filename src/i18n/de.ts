@@ -77,6 +77,10 @@ export const de: Messages = {
       count === 1 ? "Legt 1 Übung an, die du noch nicht hast." : `Legt ${count} Übungen an, die du noch nicht hast.`,
     add: "Vorlage hinzufügen",
   },
+  weekGlance: {
+    title: "Diese Woche",
+    lastWeek: (value) => `Letzte Woche ${value}`,
+  },
   timer: {
     label: "Stoppuhr",
     countUp: "Stoppuhr starten",

@@ -12,6 +12,7 @@ import { ImportButton } from "../components/ImportButton";
 import { MuscleCoverage } from "../components/MuscleCoverage";
 import { ImportTemplate } from "../components/ImportTemplate";
 import { ShareTemplate } from "../components/ShareTemplate";
+import { WeekGlance } from "../components/WeekGlance";
 import { LogPastWorkout } from "../components/LogPastWorkout";
 import { Prompt } from "../components/Prompt";
 import { startWorkout } from "../startWorkout";
@@ -57,6 +58,7 @@ export function Start() {
       <LogPastWorkout />
       {!hasHistory && <ImportButton className="button" />}
       <BackupReminder />
+      <WeekGlance />
       <div className="listHeader">
         <h2 className="listTitle">{m.start.templates}</h2>
         <button

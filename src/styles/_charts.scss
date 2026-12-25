@@ -272,3 +272,34 @@
     color: var(--red);
   }
 }
+
+.weekGlance {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt,
+  .hint {
+    font-size: 0.8rem;
+  }
+
+  dt {
+    color: var(--label-secondary);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .weekGlance__now {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+}
