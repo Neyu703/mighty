@@ -631,7 +631,7 @@
   },
   {
     "id": "seated-wide-grip-row-cable",
-    "name": "Seated Wide Grip Row (Cable)",
+    "name": "Seated Wide-Grip Row (Cable)",
     "equipment": "cable",
     "measurement": "weightReps",
     "primary": ["upperBack"],
@@ -720,8 +720,8 @@
     "unilateral": false
   },
   {
-    "id": "deadlift-trap-bar",
-    "name": "Deadlift (Trap Bar)",
+    "id": "trap-bar-deadlift",
+    "name": "Trap Bar Deadlift",
     "equipment": "other",
     "measurement": "weightReps",
     "primary": ["glutes", "quads", "lowerBack"],
@@ -1680,6 +1680,60 @@
     "measurement": "weightDuration",
     "primary": ["quads", "glutes"],
     "secondary": ["calves"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-fly",
+    "name": "Chest Fly",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "chest-fly-cable",
+    "name": "Chest Fly (Cable)",
+    "equipment": "cable",
+    "measurement": "weightReps",
+    "primary": ["chest"],
+    "secondary": ["shoulders"],
+    "unilateral": false
+  },
+  {
+    "id": "upright-row",
+    "name": "Upright Row",
+    "equipment": "barbell",
+    "measurement": "weightReps",
+    "primary": ["shoulders", "traps"],
+    "secondary": ["biceps"],
+    "unilateral": false
+  },
+  {
+    "id": "spider-curl",
+    "name": "Spider Curl",
+    "equipment": "dumbbell",
+    "measurement": "weightReps",
+    "primary": ["biceps"],
+    "secondary": [],
+    "unilateral": false
+  },
+  {
+    "id": "v-squat",
+    "name": "V Squat",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "unilateral": false
+  },
+  {
+    "id": "seated-leg-press-machine",
+    "name": "Seated Leg Press (Machine)",
+    "equipment": "machine",
+    "measurement": "weightReps",
+    "primary": ["quads"],
+    "secondary": ["glutes"],
     "unilateral": false
   },
   {

@@ -1,10 +1,12 @@
-import { BackupError, mergeData, readBackup, writeBackup } from "../core/backup";
-import { buildImport, ImportError, readStrongCsv, writeStrongCsv, type StrongFile } from "../core/strong";
+import { BackupError, mergeData, readBackup, writeBackup, type Backup } from "../core/backup";
+import { FORMATS, ImportError, readTrackerCsv, writeTrackerCsv } from "../core/formats";
+import type { Format, FormatId } from "../core/formats/types";
+import type { ImportPlan } from "../core/importing";
 import type { AppData } from "../core/types";
 import type { Messages } from "../i18n/en";
 import { saveFile } from "../platform/files";
 import type { AppDispatch, RootState } from "../store";
-import { selectExerciseMap, selectExercises } from "../store/selectors";
+import { selectExerciseMap } from "../store/selectors";
 import { dataLoaded, exercisesSlice, historySlice, settingsSlice } from "../store/slices";
 
 type Thunk<Result> = (dispatch: AppDispatch, getState: () => RootState) => Result;
@@ -25,43 +27,53 @@ export const saveBackup = (): Thunk<Promise<void>> => async (dispatch, getState)
   }
 };
 
-export const exportCsv = (): Thunk<Promise<void>> => async (_dispatch, getState) => {
-  const state = getState();
-  const names = selectExerciseMap(state);
-  const csv = writeStrongCsv(Object.values(state.history), (id) => names.get(id)?.name ?? id, state.settings.unit);
-  await saveFile(`mighty-${today()}.csv`, csv, "text/csv");
-};
-
-/** @returns the message to show */
-export const restoreBackup =
-  (text: string, messages: Messages): Thunk<string> =>
-  (dispatch, getState) => {
-    try {
-      const backup = readBackup(text);
-      for (const action of dataLoaded(mergeData(dataOf(getState()), backup))) {
-        dispatch(action);
-      }
-      return messages.settings.restoreDone(backup.workouts.length);
-    } catch (error) {
-      return messages.settings.errors[error instanceof BackupError ? error.code : "unreadable"];
-    }
+export const exportCsv =
+  (formatId: FormatId): Thunk<Promise<void>> =>
+  async (_dispatch, getState) => {
+    const state = getState();
+    const names = selectExerciseMap(state);
+    const format = FORMATS[formatId] as Format & Required<Pick<Format, "writer">>;
+    const csv = writeTrackerCsv(
+      format,
+      Object.values(state.history),
+      (id) => names.get(id)?.name ?? id,
+      state.settings.unit,
+    );
+    await saveFile(`mighty-${formatId}-${today()}.csv`, csv, "text/csv");
   };
 
-/** @returns the parsed file, or the message to show when it cannot be imported */
-export function openStrongFile(text: string, messages: Messages): StrongFile | string {
+/** A recognised file waiting for confirmation, or the message saying why it cannot be read. */
+export type OpenedFile =
+  | { kind: "backup"; backup: Backup }
+  | { kind: "tracker"; file: ReturnType<typeof readTrackerCsv> }
+  | { kind: "error"; message: string };
+
+export function openFile(text: string, messages: Messages): OpenedFile {
   try {
-    return readStrongCsv(text);
+    return text.trimStart().startsWith("{")
+      ? { kind: "backup", backup: readBackup(text) }
+      : { kind: "tracker", file: readTrackerCsv(text) };
   } catch (error) {
-    return messages.settings.errors[error instanceof ImportError ? error.code : "unreadable"];
+    const known = error instanceof BackupError || error instanceof ImportError;
+    return { kind: "error", message: messages.settings.errors[known ? error.code : "unreadable"] };
   }
 }
 
-export const importStrong =
-  (file: StrongFile, unit: "kg" | "lb", messages: Messages): Thunk<string> =>
+/** @returns the message to show */
+export const restoreBackup =
+  (backup: Backup, messages: Messages): Thunk<string> =>
   (dispatch, getState) => {
-    const state = getState();
-    const result = buildImport(file, unit, selectExercises(state), Object.values(state.history));
-    dispatch(exercisesSlice.actions.saved(result.exercises));
-    dispatch(historySlice.actions.saved(result.workouts));
-    return messages.settings.importDone(result.workouts.length, result.exercises.length, result.skipped);
+    for (const action of dataLoaded(mergeData(dataOf(getState()), backup))) {
+      dispatch(action);
+    }
+    return messages.settings.restoreDone(backup.workouts.length);
+  };
+
+/** @returns the message to show */
+export const applyImport =
+  (plan: ImportPlan, messages: Messages): Thunk<string> =>
+  (dispatch) => {
+    dispatch(exercisesSlice.actions.saved(plan.exercises));
+    dispatch(historySlice.actions.saved([...plan.added, ...plan.completed]));
+    return messages.settings.importDone(plan.added.length, plan.exercises.length, plan.completed.length);
   };

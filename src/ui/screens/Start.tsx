@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap, selectTemplates } from "../../store/selectors";
 import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { Icon } from "../components/Icon";
+import { ImportButton } from "../components/ImportButton";
 import { Prompt } from "../components/Prompt";
 import { startWorkout } from "../startWorkout";
 
@@ -14,6 +15,7 @@ export function Start() {
   const dispatch = useAppDispatch();
   const templates = useAppSelector(selectTemplates);
   const exercises = useAppSelector(selectExerciseMap);
+  const hasHistory = useAppSelector((state) => Object.keys(state.history).length > 0);
   const [open, setOpen] = useState<Template | null>(null);
   const [removing, setRemoving] = useState(false);
   const close = () => {
@@ -36,6 +38,7 @@ export function Start() {
       <button type="button" className="button button--primary button--large" onClick={() => dispatch(startWorkout(m))}>
         {m.start.quickStart}
       </button>
+      {!hasHistory && <ImportButton className="button" />}
       <div className="listHeader">
         <h2 className="listTitle">{m.start.templates}</h2>
         <button

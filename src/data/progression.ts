@@ -17,7 +17,7 @@ export const WEIGHT_STEPS: Record<Equipment, { kg: number; lb: number }> = {
 
 /**
  * Rep ranges for double progression when an exercise sets none of its own. The first band whose
- * "upTo" covers the lowest reps of the last top sets applies.
+ * "upTo" covers the most reps of the last top sets applies.
  */
 export const REP_RANGES: { upTo: number; range: [number, number] }[] = [
   { upTo: 6, range: [5, 8] },
@@ -27,3 +27,6 @@ export const REP_RANGES: { upTo: number; range: [number, number] }[] = [
 
 /** A last session this hard does not earn more weight yet. */
 export const MAX_RPE_TO_PROGRESS = 9.5;
+
+/** After a longer break the last session is repeated before anything is added. */
+export const BREAK_DAYS = 21;
