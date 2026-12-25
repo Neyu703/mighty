@@ -1,4 +1,4 @@
-import { choice, count, defineSection } from "./define";
+import { choice, count, defineSection, hidden } from "./define";
 
 const UNSET = { en: "Not set", de: "Nicht gesetzt" };
 
@@ -13,6 +13,14 @@ export const profile = defineSection(
     }),
     birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET),
     heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET),
+    /** Entered in the planner, kilograms. */
+    goalKg: hidden<number>(0, (stored) => (typeof stored === "number" && stored >= 0 ? stored : undefined)),
+    kgPerWeek: choice({ en: "Change per week (kg)", de: "Änderung pro Woche (kg)" }, "0.5", {
+      "0.25": { en: "0.25", de: "0,25" },
+      "0.5": { en: "0.5", de: "0,5" },
+      "0.75": { en: "0.75", de: "0,75" },
+      "1": { en: "1", de: "1" },
+    }),
     activity: choice({ en: "Activity", de: "Aktivität" }, "moderate", {
       sedentary: { en: "Mostly sitting", de: "Fast nur sitzen" },
       light: { en: "Light, 1-2 workouts", de: "Leicht, 1-2 Trainings" },

@@ -64,3 +64,6 @@ export const KCAL_PER_KG = 7700;
 export const KJ_PER_KCAL = 4.184;
 /** Weekly weight changes the calorie table lists, kg. */
 export const WEEKLY_CHANGES = [-1, -0.5, -0.25, 0, 0.25, 0.5] as const;
+
+/** Below this many kcal a day a plan gets a warning. */
+export const MIN_DAILY_KCAL = { male: 1500, female: 1200 } as const;
