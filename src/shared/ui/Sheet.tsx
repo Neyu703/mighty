@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { leavesAsSheet } from "./leave";
 import { Icon, type IconName } from "./Icon";
 
 /** Drag distance from which releasing closes the sheet. */
@@ -101,9 +102,13 @@ export function Sheet({
     }
   };
 
+  const attach = useCallback((node: HTMLDialogElement | null) => {
+    ref.current = node;
+    return leavesAsSheet(node);
+  }, []);
   return (
     <dialog
-      ref={ref}
+      ref={attach}
       className={`sheet${draggable ? " sheet--handle" : ""}${leaving ? " sheet--leaving" : ""}`}
       aria-label={title}
       onCancel={(event) => {

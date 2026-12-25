@@ -709,3 +709,15 @@
     white-space: nowrap;
   }
 }
+
+// Pressed looks for what had none
+.sets__mark:active,
+.sets__previous:active:not(:disabled),
+.restEdit__value:active {
+  transform: scale(0.94);
+  opacity: 0.6;
+}
+
+.restLine:active {
+  opacity: 0.7;
+}

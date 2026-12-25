@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { leavesAsToast } from "../../shared/ui/leave";
 import { editorSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { undoMerge } from "../actions";
 
@@ -27,7 +28,7 @@ export function Toast() {
     return null;
   }
   return (
-    <div className="toast" role="status">
+    <div ref={leavesAsToast} className="toast" role="status">
       <span>
         {toast.kind === "templateRemoved"
           ? m.start.templateRemoved

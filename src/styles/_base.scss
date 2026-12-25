@@ -89,6 +89,37 @@ button {
   outline-offset: 2px;
 }
 
+// A tap answers on the same frame; only letting go eases back
+button:active,
+button:active * {
+  transition-duration: 0s !important;
+}
+
+// What is left of a surface while it leaves, see shared/ui/leave.ts
+.ghost {
+  position: fixed !important;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  pointer-events: none;
+  inset: auto;
+
+  &,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  &--shade {
+    inset: 0;
+    z-index: 99;
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
 .icon {
   flex: none;
   width: 1.375rem;

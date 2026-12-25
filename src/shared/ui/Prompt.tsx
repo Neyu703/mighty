@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { leavesAsCard } from "./leave";
 
 interface PromptProps {
   title: string;
@@ -15,9 +16,13 @@ export function Prompt({ title, body, onClose, children }: PromptProps) {
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  const attach = useCallback((node: HTMLDialogElement | null) => {
+    ref.current = node;
+    return leavesAsCard(node);
+  }, []);
   return (
     <dialog
-      ref={ref}
+      ref={attach}
       className="prompt"
       aria-label={title}
       onCancel={(event) => {

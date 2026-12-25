@@ -516,6 +516,16 @@ button.row:active {
   outline: none;
 }
 
+.prompt::backdrop {
+  transition: opacity var(--dur) var(--ease);
+}
+
+.prompt[open]::backdrop {
+  @starting-style {
+    opacity: 0;
+  }
+}
+
 .prompt {
   width: 100%;
   max-width: 420px;
@@ -601,4 +611,8 @@ button.row:active {
 
 .folder__more {
   position: static;
+}
+
+.resumeBar:active {
+  background: var(--fill);
 }

@@ -11,6 +11,7 @@ import { editorSlice, uiSlice } from "../../store/slices";
 import { filled, toggleSet } from "../actions";
 import { fieldText, parseField } from "../setValues";
 import { ERASE, KeyGrid } from "../../shared/ui/KeyGrid";
+import { leavesAsPad } from "../../shared/ui/leave";
 import { Icon } from "./Icon";
 
 const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Settings["steps"]): number =>
@@ -114,7 +115,7 @@ export function Keypad() {
   return (
     <>
       <PlateHint />
-      <div className="keypad" role="group" aria-label={m.keypad.label}>
+      <div ref={leavesAsPad} className="keypad" role="group" aria-label={m.keypad.label}>
         <KeyGrid decimal eraseLabel={m.keypad.erase} onKey={type} />
         <button type="button" className="keypad__side" aria-label={m.keypad.hide} onClick={close}>
           <Icon name="down" />
