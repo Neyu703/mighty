@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nearestIndex, niceScale } from "../../src/core/chartScale";
-import { heatOf, muscleSetsOf, repRecordsOf, seriesOf, weeksOf, withinRange } from "../../src/core/insights";
+import { fitTrend, heatOf, muscleSetsOf, repRecordsOf, seriesOf, weeksOf, withinRange } from "../../src/core/insights";
 import { sessionsOf } from "../../src/core/stats";
 import { bench, entry, set, workout } from "./data";
 
@@ -126,5 +126,16 @@ describe("chart scale", () => {
     expect(nearestIndex([0, 10, 20], 14)).toBe(1);
     expect(nearestIndex([0, 10, 20], 99)).toBe(2);
     expect(nearestIndex([], 5)).toBe(0);
+  });
+});
+
+describe("fitted trend", () => {
+  it("states the change per day and never drops below zero", () => {
+    const points = [9, 5, 1, 0, 0].map((value, index) => ({ time: NOW + index * DAY, value }));
+    const trend = fitTrend(points, "least-squares")!;
+    expect(trend.perDay).toBeCloseTo(-2.3);
+    expect(trend.values[0]).toBeCloseTo(7.6);
+    expect(trend.values.at(-1)).toBe(0);
+    expect(fitTrend(points.slice(0, 1), "theil-sen")).toBeNull();
   });
 });

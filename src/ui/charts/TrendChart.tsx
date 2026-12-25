@@ -17,6 +17,8 @@ interface TrendChartProps {
   /** Accessible name. */
   title: string;
   format: (value: number) => string;
+  /** Fitted value per point, drawn as a dashed line. */
+  trend?: number[];
 }
 
 const HEIGHT = 180;
@@ -26,16 +28,13 @@ const PAD = 8;
 const MAX_BAR = 24;
 
 /** A single series with tap or drag read-out. */
-export function TrendChart({ data, kind, title, format }: TrendChartProps) {
+export function TrendChart({ data, kind, title, format, trend }: TrendChartProps) {
   const [measure, width] = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
   const last = data.length - 1;
   const selected = picked !== null && picked <= last ? picked : last;
   const current = data[selected];
-  const scale = niceScale(
-    data.map((datum) => datum.value),
-    { zero: kind === "bar" },
-  );
+  const scale = niceScale([...data.map((datum) => datum.value), ...(trend ?? [])], { zero: kind === "bar" });
   const axis = Math.max(...scale.ticks.map((tick) => format(tick).length)) * CHAR_PX + PAD;
   const inner = Math.max(0, width - axis - PAD);
   const band = inner / Math.max(1, data.length);
@@ -114,6 +113,12 @@ export function TrendChart({ data, kind, title, format }: TrendChartProps) {
                 />
               );
             })
+          )}
+          {trend && (
+            <path
+              className="chart__trend"
+              d={trend.map((value, index) => `${index ? "L" : "M"}${xs[index]!} ${y(value)}`).join("")}
+            />
           )}
         </svg>
       )}

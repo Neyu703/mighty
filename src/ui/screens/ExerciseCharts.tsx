@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { movedWeight } from "../../core/body";
-import { seriesOf, withinRange } from "../../core/insights";
+import { fitTrend, seriesOf, withinRange } from "../../core/insights";
 import type { Session } from "../../core/stats";
-import { CHART_RANGES, CHARTS, METRICS, type ChartRange, type MetricKey } from "../../data/insights";
+import { CHART_RANGES, CHARTS, DAYS_PER_MONTH, METRICS, type ChartRange, type MetricKey } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
@@ -27,6 +27,10 @@ export function ExerciseCharts({ sessions, measurement }: { sessions: Session[];
     now,
   );
 
+  const showTrend = useAppSelector((state) => state.settings.trendLines);
+  const trend = showTrend ? fitTrend(points, "theil-sen") : null;
+  const change = (trend?.perDay ?? 0) * DAYS_PER_MONTH;
+
   return (
     <>
       <Choice
@@ -50,7 +54,13 @@ export function ExerciseCharts({ sessions, measurement }: { sessions: Session[];
               value: point.value,
             }))}
             format={(value) => write(value, METRICS[metric].unit)}
+            trend={trend?.values}
           />
+        )}
+        {trend && (
+          <p className="hint">
+            {m.insights.trend(`${change < 0 ? "−" : "+"}${write(Math.abs(change), METRICS[metric].unit)}`)}
+          </p>
         )}
       </section>
       <Choice

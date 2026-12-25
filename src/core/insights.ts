@@ -9,6 +9,7 @@ import {
   type MetricKey,
 } from "../data/insights";
 import type { Muscle, MuscleUsage } from "../data/muscles";
+import { trendOf, type TrendMethod } from "./trend";
 import { estimate1RM, workoutVolume, type Session } from "./stats";
 import type { Measurement } from "../data/measurements";
 import type { SetEntry, Workout } from "./types";
@@ -67,6 +68,22 @@ export function seriesOf(
 export function withinRange(points: Point[], range: ChartRange, now: number): Point[] {
   const days = CHART_RANGES[range];
   return days === null ? points : points.filter((point) => point.time >= now - days * DAY_MS);
+}
+
+export interface FittedTrend {
+  /** Fitted value at every point. */
+  values: number[];
+  perDay: number;
+}
+
+/** Trend over the points in real time. Everything charted is an amount, so the line stops at zero. */
+export function fitTrend(points: Point[], method: TrendMethod): FittedTrend | null {
+  const days = points.map((point) => point.time / DAY_MS);
+  const line = trendOf(
+    points.map((point, index) => ({ x: days[index]!, y: point.value })),
+    method,
+  );
+  return line && { perDay: line.slope, values: days.map((day) => Math.max(0, line.slope * day + line.intercept)) };
 }
 
 /** Heaviest working set for every rep count, with the first day it was lifted. */

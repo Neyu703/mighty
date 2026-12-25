@@ -181,6 +181,7 @@ export const de: Messages = {
     bestSession: "Bestes Trainingsvolumen",
     overviewRanges: { month: "4 Wochen", quarter: "12 Wochen", year: "1 Jahr" },
     weekMetrics: { workouts: "Trainings", sets: "Sätze", volume: "Volumen" },
+    trend: (change: string) => `Trend: ${change} pro Monat`,
     perWeek: "Pro Woche",
     muscleSets: "Sätze je Muskel pro Woche",
     muscleHint: "Ohne Aufwärmsätze. Mithelfende Muskeln zählen halb.",

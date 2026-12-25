@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { muscleSetsOf, weeksOf } from "../../core/insights";
+import { fitTrend, muscleSetsOf, weeksOf } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
@@ -26,6 +26,13 @@ export function TrainingStats() {
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
   const write = (key: WeekMetric, value: number) =>
     key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);
+  const showTrend = useAppSelector((state) => state.settings.trendLines);
+  const trend = showTrend
+    ? fitTrend(
+        weeks.map((week) => ({ time: week.start, value: week[metric] })),
+        "least-squares",
+      )
+    : null;
   const muscles = muscleSetsOf(workouts, (id) => exercises.get(id), weeks[0]!.start);
 
   return (
@@ -68,6 +75,7 @@ export function TrainingStats() {
             value: week[metric],
           }))}
           format={(value) => write(metric, value)}
+          trend={trend?.values}
         />
       </section>
       <h2 className="listTitle">{m.insights.muscleSets}</h2>

@@ -79,6 +79,14 @@
     animation: draw-line 600ms var(--ease);
   }
 
+  &__trend {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+  }
+
   &__dot {
     fill: var(--tint);
   }

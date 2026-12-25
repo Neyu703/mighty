@@ -60,3 +60,6 @@ export const SECONDARY_SHARE = 0.5;
 /** Shades of the muscle heat map, from the least to the most trained. */
 export const HEAT_LEVELS = [1, 2, 3, 4] as const;
 export type HeatLevel = (typeof HEAT_LEVELS)[number];
+
+/** Mean length of a month, to state a trend per month. */
+export const DAYS_PER_MONTH = 30.44;

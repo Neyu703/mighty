@@ -173,6 +173,7 @@ export const en = {
     bestSession: "Best workout volume",
     overviewRanges: { month: "4 weeks", quarter: "12 weeks", year: "1 year" },
     weekMetrics: { workouts: "Workouts", sets: "Sets", volume: "Volume" },
+    trend: (change: string) => `Trend: ${change} per month`,
     perWeek: "Per week",
     muscleSets: "Sets per muscle per week",
     muscleHint: "Warm-ups not counted. Assisting muscles count half.",
