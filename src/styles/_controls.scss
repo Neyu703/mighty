@@ -183,7 +183,7 @@ textarea.textInput {
   height: 31px;
   margin: 0;
   border-radius: 31px;
-  background: var(--fill-strong);
+  background: var(--switch-off);
   cursor: pointer;
   transition: background 0.2s ease;
 
@@ -200,7 +200,7 @@ textarea.textInput {
   }
 
   &:checked {
-    background: #34c759;
+    background: var(--switch-on);
 
     &::after {
       transform: translateX(20px);

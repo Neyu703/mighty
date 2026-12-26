@@ -44,6 +44,31 @@ describe("themes", () => {
     expect(themeVariables(paper!)["--red"]).not.toBe(themeVariables(slate!)["--red"]);
   });
 
+  it("keeps the faint colours of a light theme readable and leaves a dark one as it was", () => {
+    // The colour a share of the text colour has when it lies on the ground
+    const seen = (variable: string, text: string, ground: string) => {
+      const share = Number(/ (\d+)%/.exec(variable)![1]) / 100;
+      const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
+      const mixed = [1, 3, 5].map((at) => Math.round(channel(text, at) * share + channel(ground, at) * (1 - share)));
+      return contrast(`#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`, ground);
+    };
+    const light = themeVariables(paper!);
+    const { text, background, surface, field } = paper!.colours;
+    for (const ground of [background, surface, field]) {
+      expect(seen(light["--label-tertiary"]!, text, ground)).toBeGreaterThanOrEqual(3);
+      expect(seen(light["--switch-off"]!, text, ground)).toBeGreaterThanOrEqual(3);
+      expect(seen(light["--placeholder"]!, text, ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(light["--switch-on"]!, surface)).toBeGreaterThanOrEqual(3);
+    const dark = themeVariables(slate!);
+    expect([dark["--label-tertiary"], dark["--placeholder"], dark["--switch-off"], dark["--switch-on"]]).toEqual([
+      "color-mix(in srgb, #f5f7fa 46%, transparent)",
+      "color-mix(in srgb, #f5f7fa 46%, transparent)",
+      "color-mix(in srgb, #f5f7fa 20%, transparent)",
+      "#34c759",
+    ]);
+  });
+
   it("is shared as a file with the whole look", () => {
     const changed = {
       ...DEFAULT_SETTINGS,

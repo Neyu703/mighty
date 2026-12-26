@@ -154,6 +154,9 @@ export function makeReadable(colours: ThemeColours): ThemeColours {
 export function themeVariables(theme: Theme): Record<string, string> {
   const { colours } = theme;
   const see = (colour: string, percent: number) => `color-mix(in srgb, ${colour} ${percent}%, transparent)`;
+  const dark = isDark(theme);
+  // On a light ground a faint colour has to be stronger to be seen as well as on a dark one
+  const faint = see(colours.text, dark ? 46 : 52);
   return {
     "--bg": colours.background,
     "--surface": colours.surface,
@@ -161,7 +164,10 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--field": colours.field,
     "--label": colours.text,
     "--label-secondary": see(colours.text, 68),
-    "--label-tertiary": see(colours.text, 46),
+    "--label-tertiary": faint,
+    "--placeholder": see(colours.text, dark ? 46 : 68),
+    "--switch-off": see(colours.text, dark ? 20 : 52),
+    "--switch-on": dark ? "#34c759" : colours.done,
     "--separator": see(colours.text, 13),
     "--fill": see(colours.text, 9),
     "--fill-strong": see(colours.text, 20),
@@ -176,7 +182,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--on-rest": inkOn(colours.rest),
     "--rest-wash": see(colours.rest, 22),
     "--orange": colours.warning,
-    "--red": isDark(theme) ? "#ff918a" : "#c50013",
+    "--red": dark ? "#ff918a" : "#c50013",
   };
 }
 
