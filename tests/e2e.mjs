@@ -297,6 +297,34 @@ await step();
 await button("Done").click();
 await step();
 check(await button("Default rest: 1:30").isVisible(), "the picked duration is saved");
+// "Done" in the same moment as the turn, before the wheel has reported anything
+const turnAndDone = (turn) =>
+  page.evaluate((how) => {
+    const dialog = [...document.querySelectorAll("dialog[open]")].at(-1);
+    const [minutes, seconds] = dialog.querySelectorAll('[role="spinbutton"]');
+    if (how === "jump") {
+      minutes.scrollTop += 2 * 36;
+    } else {
+      seconds.scrollBy({ top: 5 * 36, behavior: "smooth" });
+    }
+    [...dialog.querySelectorAll("button")].find((item) => item.textContent === "Done").click();
+  }, turn);
+await button("Default rest: 1:30").click();
+await step();
+await turnAndDone("jump");
+await page.waitForTimeout(1500);
+check(await button("Default rest: 3:30").isVisible(), "Done right after a turn saves the turned value");
+await button("Default rest: 3:30").click();
+await step();
+await turnAndDone("glide");
+await page.waitForTimeout(1500);
+check(await button("Default rest: 3:35").isVisible(), "Done while a wheel still glides saves where it stops");
+await button("Default rest: 3:35").click();
+await step();
+await button("1:30").click();
+await step();
+await button("Done").click();
+await step();
 await button("Back").click();
 await step();
 await page.getByRole("button", { name: /^Appearance/ }).click();

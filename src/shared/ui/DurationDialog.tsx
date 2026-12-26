@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wheel } from "@neyu703/react-lib";
 import { formatClock } from "../number";
 import { Prompt } from "./Prompt";
@@ -6,6 +6,36 @@ import { Prompt } from "./Prompt";
 const QUICK_DURATIONS = [60, 90, 120, 180];
 const HOUR = 3600;
 const MINUTE = 60;
+/** Frames without movement after which a wheel counts as stopped, about a tenth of a second. */
+const STILL_FRAMES = 6;
+
+/**
+ * Resolves with the value the wheels come to rest on, in seconds. A wheel reports only some time
+ * after it has stopped, so "Done" right after a turn has to read the wheels themselves.
+ */
+function settledOn(wheels: HTMLElement[]): Promise<number> {
+  return new Promise((resolve) => {
+    let last = "";
+    let still = 0;
+    const look = () => {
+      const now = wheels.map((wheel) => wheel.scrollTop).join();
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (still < STILL_FRAMES) {
+        requestAnimationFrame(look);
+        return;
+      }
+      // Hours, minutes, seconds in this order: each is sixty of the next
+      resolve(
+        wheels.reduce((total, wheel) => {
+          const row = (wheel.firstElementChild as HTMLElement).offsetHeight;
+          return total * MINUTE + (Math.round(wheel.scrollTop / row) % (Number(wheel.ariaValueMax) + 1));
+        }, 0),
+      );
+    };
+    look();
+  });
+}
 
 export interface DurationLabels {
   done: string;
@@ -35,6 +65,9 @@ export function DurationDialog(props: DurationDialogProps) {
   // A wheel can only be placed once the dialog is open, which is after the first render
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(true), []);
+  const set = useRef<HTMLDivElement>(null);
+  /** Set while "Done" waits for the wheels, so that a second tap does not save twice. */
+  const saving = useRef(false);
 
   const total = picked ?? 0;
   // Without an hour wheel the minutes reach 60, the longest rest and interval
@@ -48,12 +81,25 @@ export function DurationDialog(props: DurationDialogProps) {
     onSubmit(next);
     onClose();
   };
+  const done = async () => {
+    if (saving.current || !set.current) {
+      return;
+    }
+    saving.current = true;
+    const wheels = [...set.current.querySelectorAll<HTMLElement>('[role="spinbutton"]')];
+    const rest = await settledOn(wheels);
+    saving.current = false;
+    // Closed while waiting: nothing is saved. Wheels left at 0:00 keep "no value"
+    if (set.current) {
+      submit(rest === (picked ?? 0) ? picked : rest);
+    }
+  };
   return (
     <Prompt title={title} onClose={onClose}>
       <div className="time-wheels wheels">
         <span className="time-band" />
         {open && (
-          <div key={turn} className="wheels__set">
+          <div key={turn} ref={set} className="wheels__set">
             {withHours && (
               <Wheel
                 count={24}
@@ -101,7 +147,7 @@ export function DurationDialog(props: DurationDialogProps) {
             {clearLabel}
           </button>
         )}
-        <button type="button" className="button button--primary" onClick={() => submit(picked)}>
+        <button type="button" className="button button--primary" onClick={done}>
           {labels.done}
         </button>
       </div>
