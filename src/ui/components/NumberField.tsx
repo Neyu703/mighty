@@ -5,8 +5,8 @@ import { NumberField as SharedNumberField, type NumberLabels } from "../../share
 
 function useNumberLabels(): NumberLabels {
   const m = useMessages();
-  const { decimalSign, range, hours, minutes, seconds } = m.keypad;
-  return { done: m.common.done, decimalSign, range, hours, minutes, seconds };
+  const { decimalSign, range, hours, minutes, seconds, feet, inches } = m.keypad;
+  return { done: m.common.done, decimalSign, range, hours, minutes, seconds, feet, inches };
 }
 
 export function DurationDialog(props: Omit<ComponentProps<typeof SharedDurationDialog>, "labels">) {

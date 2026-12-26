@@ -533,6 +533,60 @@ await button("Resting heart rate: Not set").click();
 await step();
 check((await field("Resting heart rate").inputValue()) === "", "a value is removed with its button");
 
+// Feet and inches: what is stored stays centimetres, so switching back shows what was typed before
+await page.goto(url);
+const lengthUnit = async (name) => {
+  await button("Settings").click();
+  await page.getByRole("button", { name: /^Workout.*(kg|lb)/ }).click();
+  await page.getByRole("radio", { name, exact: true }).click();
+  await step();
+  await button("Back").click();
+  await step();
+};
+const aboutYou = async () => {
+  await page.getByRole("button", { name: /^About you/ }).click();
+  await step();
+};
+await lengthUnit("ft, in");
+await aboutYou();
+check(
+  (await field("Height, feet").inputValue()) === "5" && (await field("Height, inches").inputValue()) === "11",
+  "180 cm read as 5 ft 11 in",
+);
+await field("Height, feet").fill("9");
+await field("Height, inches").focus();
+check((await page.getByRole("alert").count()) === 0, "the feet alone are not judged yet");
+await field("Height, inches").press("Enter");
+await step();
+check(await page.getByText("Allowed: 3 ft 4 in to 8 ft 2 in").isVisible(), "the range is named in feet and inches");
+await field("Height, feet").fill("6");
+await field("Height, inches").fill("1");
+await field("Height, inches").press("Enter");
+await step();
+await shot("29-height-feet");
+await button("Back").click();
+await step();
+await lengthUnit("cm");
+await aboutYou();
+check((await field("Height \\(cm\\)").inputValue()) === "185", "6 ft 1 in is stored as 185 cm");
+await button("Back").click();
+await step();
+const openWaist = async () => {
+  await openBody();
+  await page.getByRole("radio", { name: "Waist", exact: true }).click();
+  await step();
+};
+await lengthUnit("ft, in");
+await openWaist();
+check((await page.locator(".row__value", { hasText: "33.5 in" }).count()) === 1, "85 cm of waist read as 33.5 in");
+await page.locator("ul.list button.row").first().click();
+await button("Save").click();
+await step();
+await shot("30-body-inches");
+await lengthUnit("cm");
+await openWaist();
+check((await page.locator(".row__value", { hasText: "85 cm" }).count()) === 1, "saved untouched, still 85 cm");
+
 // Focus rings: none after a tap, there again with the first key of a keyboard
 await page.goto(url);
 const ring = () =>

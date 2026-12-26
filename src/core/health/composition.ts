@@ -1,5 +1,6 @@
 /** Body composition formulas. Metric input; anything missing is 0 and gives null instead of a wrong number. */
 import { BMI_CLASSES, BODY_FAT_CLASSES, HEALTHY_BMI, IDEAL_BODY_FAT, IDEAL_WEIGHT, type Sex } from "../../data/health";
+import { CM_PER_INCH } from "../../shared/number";
 
 export interface BodyNumbers {
   sex: Sex;
@@ -32,8 +33,6 @@ export interface BodyReport {
   /** Body surface area after Mosteller, m². */
   surface: number | null;
 }
-
-const CM_PER_INCH = 2.54;
 
 export const known = (...values: number[]): boolean => values.every((value) => Number.isFinite(value) && value > 0);
 

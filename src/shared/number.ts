@@ -47,3 +47,19 @@ export const cleanNumber = (text: string, decimals: boolean): string =>
     0,
     MAX_LENGTH,
   );
+
+export const CM_PER_INCH = 2.54;
+const INCHES_PER_FOOT = 12;
+
+/** A height in centimetres as whole feet and the inches beyond them. */
+export function toFeet(cm: number): [feet: number, inches: number] {
+  const inches = Math.round(cm / CM_PER_INCH);
+  return [Math.floor(inches / INCHES_PER_FOOT), inches % INCHES_PER_FOOT];
+}
+
+/** Whole centimetres, as a height is stored; every whole inch comes back unchanged. */
+export const fromFeet = (feet: number, inches: number): number =>
+  Math.round((feet * INCHES_PER_FOOT + inches) * CM_PER_INCH);
+
+/** A range of centimetres in the whole inches that lie inside it. */
+export const inchesWithin = ([min, max]: Range): Range => [Math.ceil(min / CM_PER_INCH), Math.floor(max / CM_PER_INCH)];

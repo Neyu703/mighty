@@ -12,6 +12,10 @@ export const training = defineSection(
       kg: { en: "kg", de: "kg" },
       lb: { en: "lb", de: "lb" },
     }),
+    lengthUnit: choice({ en: "Length unit", de: "Längeneinheit" }, "cm", {
+      cm: { en: "cm", de: "cm" },
+      in: { en: "ft, in", de: "ft, in" },
+    }),
     trainingMaxes: hidden<TrainingMaxes>({}, parseMaxes),
     restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),

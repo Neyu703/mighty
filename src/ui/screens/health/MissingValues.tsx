@@ -17,6 +17,7 @@ export function MissingValues({ needs, titleRef }: MissingValuesProps) {
   const m = useMessages();
   const language = useLanguage();
   const unit = useAppSelector((state) => state.settings.unit);
+  const lengthUnit = useAppSelector((state) => state.settings.lengthUnit);
   if (needs.length === 0) {
     return null;
   }
@@ -30,7 +31,7 @@ export function MissingValues({ needs, titleRef }: MissingValuesProps) {
           if (need === "heightCm" || need === "birthYear") {
             return <ProfileRows key={need} names={[need]} bare />;
           }
-          const label = `${BODY_METRICS[need].label[language]} (${bodyUnit(need, unit)})`;
+          const label = `${BODY_METRICS[need].label[language]} (${bodyUnit(need, { unit, lengthUnit })})`;
           return (
             <div key={need} className="row row--static">
               <span className="row__text">{label}</span>

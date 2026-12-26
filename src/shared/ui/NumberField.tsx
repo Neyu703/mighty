@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { formatClock } from "../number";
 import { DurationDialog, type DurationDialogProps, type DurationLabels } from "./DurationDialog";
+import { HeightInput, type HeightInputProps } from "./HeightInput";
 import { NumberInput, type NumberInputProps } from "./NumberInput";
 
 export interface NumberLabels extends DurationLabels {
   /** The decimal sign of the language. */
   decimalSign: string;
   /** Names what a number may be. */
-  range: (min: number, max: number) => string;
+  range: (min: number | string, max: number | string) => string;
+  feet: string;
+  inches: string;
 }
 
 type NumberFieldProps = { labels: NumberLabels } & (
@@ -21,15 +24,18 @@ type NumberFieldProps = { labels: NumberLabels } & (
       live?: boolean;
     })
   | Omit<NumberInputProps, "decimalSign" | "rangeText">
+  | (Omit<HeightInputProps, "feetLabel" | "inchesLabel" | "rangeText"> & { kind: "height" })
 );
 
 /** One number of a list or form: typed on the phone's number pad, a duration on wheels. */
 export function NumberField({ labels, ...field }: NumberFieldProps) {
-  return field.kind === "duration" ? (
-    <DurationField {...field} labels={labels} />
-  ) : (
-    <NumberInput {...field} decimalSign={labels.decimalSign} rangeText={labels.range} />
-  );
+  if (field.kind === "duration") {
+    return <DurationField {...field} labels={labels} />;
+  }
+  if (field.kind === "height") {
+    return <HeightInput {...field} feetLabel={labels.feet} inchesLabel={labels.inches} rangeText={labels.range} />;
+  }
+  return <NumberInput {...field} decimalSign={labels.decimalSign} rangeText={labels.range} />;
 }
 
 type DurationFieldProps = Extract<NumberFieldProps, { kind: "duration" }>;

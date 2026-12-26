@@ -2,28 +2,36 @@ import { BODY_METRICS, type BodyKind } from "../data/body";
 import type { Sex } from "../data/health";
 import type { BodyNumbers } from "./health/composition";
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
-import type { BodyEntry, WeightUnit } from "./types";
-import { fromKg, toKg } from "./units";
+import type { BodyEntry, LengthUnit, WeightUnit } from "./types";
+import { fromCm, fromKg, toCm, toKg } from "./units";
 
 /** The entries of one measurement, oldest first. */
 export function entriesOf(entries: BodyEntry[], kind: BodyKind): BodyEntry[] {
   return entries.filter((entry) => entry.kind === kind).sort((first, second) => first.time - second.time);
 }
 
+/** The units weights and lengths are shown in, as the settings hold them. */
+export interface BodyUnits {
+  unit: WeightUnit;
+  lengthUnit: LengthUnit;
+}
+
 /** The unit a measurement is entered and shown in. */
-export function bodyUnit(kind: BodyKind, weightUnit: WeightUnit): string {
+export function bodyUnit(kind: BodyKind, { unit: weight, lengthUnit }: BodyUnits): string {
   const { unit } = BODY_METRICS[kind];
-  return unit === "weight" ? weightUnit : unit;
+  return unit === "weight" ? weight : unit === "cm" ? lengthUnit : unit;
 }
 
 /** A stored value in the display unit. */
-export function shownValue(kind: BodyKind, value: number, weightUnit: WeightUnit): number {
-  return BODY_METRICS[kind].unit === "weight" ? fromKg(value, weightUnit) : value;
+export function shownValue(kind: BodyKind, value: number, { unit: weight, lengthUnit }: BodyUnits): number {
+  const { unit } = BODY_METRICS[kind];
+  return unit === "weight" ? fromKg(value, weight) : unit === "cm" ? fromCm(value, lengthUnit) : value;
 }
 
 /** An entered value as it is stored. */
-export function storedValue(kind: BodyKind, value: number, weightUnit: WeightUnit): number {
-  return BODY_METRICS[kind].unit === "weight" ? toKg(value, weightUnit) : value;
+export function storedValue(kind: BodyKind, value: number, { unit: weight, lengthUnit }: BodyUnits): number {
+  const { unit } = BODY_METRICS[kind];
+  return unit === "weight" ? toKg(value, weight) : unit === "cm" ? toCm(value, lengthUnit) : value;
 }
 
 /** Whether an entered value can be meant: above zero, and below 100 for a share. */

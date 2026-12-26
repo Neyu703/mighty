@@ -22,13 +22,16 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
   const dispatch = useAppDispatch();
   const language = useLanguage();
   const unit = useAppSelector((state) => state.settings.unit);
+  const lengthUnit = useAppSelector((state) => state.settings.lengthUnit);
+  const units = { unit, lengthUnit };
   const all = useAppSelector((state) => state.body);
   const [draft] = useState(() => {
     const source = entry ?? entriesOf(Object.values(all), kind).at(-1);
     return {
       id: entry?.id ?? newId(),
       time: entry?.time ?? Date.now(),
-      value: source ? shownValue(kind, source.value, unit) : null,
+      value: source ? shownValue(kind, source.value, units) : null,
+      stored: source?.value,
     };
   });
   /** In the display unit. */
@@ -39,7 +42,9 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
   const value = isPlausible(kind, typed) ? typed : null;
 
   const save = () => {
-    dispatch(bodySlice.actions.saved([{ id: draft.id, kind, time: time!, value: storedValue(kind, value!, unit) }]));
+    // An untouched value is kept as stored: converting it there and back would round it
+    const stored = value === draft.value ? draft.stored! : storedValue(kind, value!, units);
+    dispatch(bodySlice.actions.saved([{ id: draft.id, kind, time: time!, value: stored }]));
     onClose();
   };
   const remove = () => {
@@ -51,7 +56,7 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
     <Prompt title={entry ? m.body.edit : m.body.add} onClose={onClose}>
       <NumberField
         stacked
-        label={`${BODY_METRICS[kind].label[language]} (${bodyUnit(kind, unit)})`}
+        label={`${BODY_METRICS[kind].label[language]} (${bodyUnit(kind, units)})`}
         kind="decimal"
         value={typed}
         onChange={setTyped}

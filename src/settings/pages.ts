@@ -36,7 +36,7 @@ export const PAGE_GROUPS: readonly (readonly Page[])[] = [
       keywords: { en: "logging sets", de: "Sätze loggen" },
       value: "unit",
       groups: [
-        { title: { en: "Sets", de: "Sätze" }, fields: ["unit", "showPrevious", "effortScale"] },
+        { title: { en: "Sets", de: "Sätze" }, fields: ["unit", "lengthUnit", "showPrevious", "effortScale"] },
         {
           title: { en: "During the workout", de: "Während des Trainings" },
           fields: ["keepAwake", "supersetJump", "showRecords", "strengthLevel", "idleMinutes"],

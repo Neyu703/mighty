@@ -1,4 +1,5 @@
-import type { WeightUnit } from "./types";
+import { CM_PER_INCH } from "../shared/number";
+import type { LengthUnit, WeightUnit } from "./types";
 
 const KG_PER_LB = 0.45359237;
 
@@ -10,6 +11,16 @@ export function fromKg(kilograms: number, unit: WeightUnit): number {
 /** Converts an entered value into stored kilograms. */
 export function toKg(value: number, unit: WeightUnit): number {
   return unit === "kg" ? value : value * KG_PER_LB;
+}
+
+/** Stored centimetres in the display unit; inches are rounded to one decimal. */
+export function fromCm(cm: number, unit: LengthUnit): number {
+  return unit === "cm" ? cm : Math.round((cm / CM_PER_INCH) * 10) / 10;
+}
+
+/** Converts an entered length into stored centimetres. */
+export function toCm(value: number, unit: LengthUnit): number {
+  return unit === "cm" ? value : Math.round(value * CM_PER_INCH * 100) / 100;
 }
 
 /** Exercises that are logged in another unit than the rest, by exercise id. */

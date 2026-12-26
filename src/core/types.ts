@@ -6,6 +6,7 @@ import type { Measurement, SetType } from "../data/measurements";
 import type { Equipment, Muscle } from "../data/muscles";
 
 export type WeightUnit = "kg" | "lb";
+export type LengthUnit = "cm" | "in";
 export type Language = "en" | "de";
 export type { Settings };
 

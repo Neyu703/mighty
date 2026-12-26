@@ -11,6 +11,7 @@ import {
   toDateInput,
   valueAt,
 } from "../../src/core/body";
+import { fromFeet, inchesWithin, toFeet } from "../../src/shared/number";
 import { seriesOf, weeksOf } from "../../src/core/insights";
 import { DEFAULT_SETTINGS } from "../../src/core/settings";
 import { sessionsOf, workoutVolume } from "../../src/core/stats";
@@ -74,11 +75,29 @@ describe("body values", () => {
     expect(selectBodyKgAt(store.getState())(150)).toBe(80);
   });
 
-  it("converts only weights into the chosen unit", () => {
-    expect([bodyUnit("weight", "lb"), bodyUnit("waist", "lb"), bodyUnit("bodyFat", "kg")]).toEqual(["lb", "cm", "%"]);
-    expect(shownValue("weight", storedValue("weight", 180, "lb"), "lb")).toBe(180);
-    expect(storedValue("waist", 82, "lb")).toBe(82);
-    expect(shownValue("waist", 82, "lb")).toBe(82);
+  it("converts weights and lengths into the chosen units", () => {
+    const metric = { unit: "lb", lengthUnit: "cm" } as const;
+    const imperial = { unit: "lb", lengthUnit: "in" } as const;
+    expect([bodyUnit("weight", metric), bodyUnit("waist", metric), bodyUnit("bodyFat", imperial)]).toEqual([
+      "lb",
+      "cm",
+      "%",
+    ]);
+    expect(bodyUnit("waist", imperial)).toBe("in");
+    expect(shownValue("weight", storedValue("weight", 180, metric), metric)).toBe(180);
+    expect([storedValue("waist", 82, metric), shownValue("waist", 82, metric)]).toEqual([82, 82]);
+    expect([storedValue("waist", 32.5, imperial), shownValue("waist", 82, imperial)]).toEqual([82.55, 32.3]);
+    expect(shownValue("waist", storedValue("waist", 32.3, imperial), imperial)).toBe(32.3);
+    expect(shownValue("bodyFat", storedValue("bodyFat", 15, imperial), imperial)).toBe(15);
+  });
+
+  it("turns a height into feet and inches and back without drifting", () => {
+    expect([toFeet(180), toFeet(182.88), fromFeet(5, 11)]).toEqual([[5, 11], [6, 0], 180]);
+    expect(inchesWithin([100, 250])).toEqual([40, 98]);
+    for (let inches = 40; inches <= 98; inches += 1) {
+      const [feet, rest] = toFeet(fromFeet(0, inches));
+      expect(feet * 12 + rest).toBe(inches);
+    }
   });
 
   it("refuses values that cannot be meant", () => {

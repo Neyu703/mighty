@@ -1,5 +1,5 @@
 import type { Range } from "../shared/number";
-import { choice, count, defineSection, hidden } from "./define";
+import { choice, count, defineSection, height, hidden } from "./define";
 
 const UNSET = { en: "Not set", de: "Nicht gesetzt" };
 
@@ -18,7 +18,7 @@ export const profile = defineSection(
       female: { en: "Female", de: "Weiblich" },
     }),
     birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET, BIRTH_YEARS),
-    heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET, HEIGHTS_CM),
+    heightCm: height({ en: "Height", de: "Größe" }, UNSET, HEIGHTS_CM),
     restingHeartRate: count({ en: "Resting heart rate", de: "Ruhepuls" }, UNSET, RESTING_BPM),
     /** Entered in the planner, kilograms. */
     goalKg: hidden<number>(0, (stored) => (typeof stored === "number" && stored >= 0 ? stored : undefined)),

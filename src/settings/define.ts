@@ -14,7 +14,13 @@ export type Control =
   | { kind: "toggle" }
   | { kind: "choice"; options: { value: string; label: Label }[] }
   /** "unset" is shown while there is no value, "clear" names the button that removes it. */
-  | { kind: "number"; number: "duration" | "integer" | "decimal"; unset?: Label; clear?: Label; range?: Range };
+  | {
+      kind: "number";
+      number: "duration" | "integer" | "decimal" | "height";
+      unset?: Label;
+      clear?: Label;
+      range?: Range;
+    };
 
 /** What a control shows and hands back. */
 export type Input = boolean | string | number | null;
@@ -118,6 +124,12 @@ export const count = (label: Label, unset: Label, range?: Range): Field<number> 
     },
   ],
 });
+
+/** A height in whole centimetres, typed as centimetres or as feet and inches. */
+export const height = (label: Label, unset: Label, range: Range): Field<number> => {
+  const field = count(label, unset, range);
+  return { ...field, rows: field.rows.map((row) => ({ ...row, control: { ...row.control, number: "height" } })) };
+};
 
 /** One optional number per key, e.g. an own rest per set type. A missing key means the default. */
 export function numberPerKey<Key extends string>(

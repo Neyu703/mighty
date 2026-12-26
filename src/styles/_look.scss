@@ -169,6 +169,15 @@
     }
   }
 
+  &__field--part {
+    width: 4rem;
+  }
+
+  &__unit {
+    color: var(--label-secondary);
+    font-size: 0.875rem;
+  }
+
   // In a row the button stands before its field, so the fields stay in one column
   .row & > .iconButton {
     order: -1;

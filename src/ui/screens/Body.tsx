@@ -22,6 +22,8 @@ export function Body() {
   const [kind, setKind] = useState<BodyKind>("weight");
   const language = useLanguage();
   const unit = useAppSelector((state) => state.settings.unit);
+  const lengthUnit = useAppSelector((state) => state.settings.lengthUnit);
+  const units = { unit, lengthUnit };
   const all = useAppSelector((state) => state.body);
   const [range, setRange] = useState<ChartRange>("year");
   const [shown, setShown] = useState(PAGE);
@@ -31,8 +33,8 @@ export function Body() {
   const [calculating, setCalculating] = useState(false);
   const [viewingPhotos, setViewingPhotos] = useState(false);
   const entries = entriesOf(Object.values(all), kind);
-  const shownUnit = bodyUnit(kind, unit);
-  const write = (value: number) => `${format.number(shownValue(kind, value, unit), 1)} ${shownUnit}`;
+  const shownUnit = bodyUnit(kind, units);
+  const write = (value: number) => `${format.number(shownValue(kind, value, units), 1)} ${shownUnit}`;
   const name = (key: BodyKind) => BODY_METRICS[key].label[language];
   const points = withinRange(
     entries.map(({ time, value }) => ({ time, value })),
@@ -93,7 +95,7 @@ export function Body() {
                     <span className="row__text">
                       <span>{format.day(entry.time)}</span>
                       {before && (
-                        <small>{format.change(shownValue(kind, entry.value - before.value, unit), shownUnit)}</small>
+                        <small>{format.change(shownValue(kind, entry.value - before.value, units), shownUnit)}</small>
                       )}
                     </span>
                     <span className="row__value">{write(entry.value)}</span>

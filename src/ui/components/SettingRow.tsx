@@ -26,6 +26,7 @@ export function SettingRow({ name, row }: SettingRowProps) {
   const change = (input: Input) =>
     dispatch(settingsSlice.actions.settingsChanged({ [name]: row.write(settings[name], input) }));
   const { control } = row;
+  const lengthUnit = useAppSelector((state) => state.settings.lengthUnit);
 
   if (control.kind === "toggle") {
     return (
@@ -58,9 +59,15 @@ export function SettingRow({ name, row }: SettingRowProps) {
     clearLabel: control.clear && text(control.clear),
     onChange: change,
   };
-  return control.number === "duration" ? (
-    <NumberField {...field} kind="duration" />
-  ) : (
-    <NumberField {...field} kind={control.number} range={control.range} />
-  );
+  if (control.number === "duration") {
+    return <NumberField {...field} kind="duration" />;
+  }
+  if (control.number === "height") {
+    return lengthUnit === "in" ? (
+      <NumberField {...field} kind="height" range={control.range!} />
+    ) : (
+      <NumberField {...field} label={`${label} (cm)`} kind="integer" range={control.range} />
+    );
+  }
+  return <NumberField {...field} kind={control.number} range={control.range} />;
 }
