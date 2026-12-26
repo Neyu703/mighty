@@ -354,7 +354,9 @@ async function walk(browser, url, { name, locale, data }, section, report) {
       // A running workout, last because it stays
       const workout = async () => {
         await home(0);
-        await page.locator(".resumeBar, main .button--primary").first().click();
+        // The running one first: starting another only says that one is running, in a toast over the sheet
+        const resume = page.locator(".resumeBar");
+        await ((await resume.count()) ? resume : page.locator("main .button--primary").first()).click();
         await top().waitFor();
       };
       await step("workout", workout);
