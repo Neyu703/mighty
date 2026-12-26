@@ -1,5 +1,7 @@
 /** A weight goal at a steady weekly pace. */
-import { HEALTHY_BMI, MIN_DAILY_KCAL, type Sex } from "../../data/health";
+import { HEALTHY_BMI, MIN_DAILY_KCAL, WEEKLY_PACES_LB, type Sex, type WeeklyPace } from "../../data/health";
+import type { WeightUnit } from "../types";
+import { toKg } from "../units";
 import { known } from "./composition";
 import { energyForChange } from "./energy";
 
@@ -29,6 +31,10 @@ export interface PlanInput {
   needAt: (weightKg: number) => number;
   now: number;
 }
+
+/** The chosen weekly step in kilograms: in pounds the plan goes by the round number that is shown. */
+export const weeklyKg = (stored: string, unit: WeightUnit): number =>
+  unit === "kg" ? Number(stored) : toKg(WEEKLY_PACES_LB[stored as WeeklyPace], unit);
 
 export function planWeight({ sex, heightCm, currentKg, goalKg, kgPerWeek, needAt, now }: PlanInput): WeightPlan | null {
   if (!known(heightCm, currentKg, goalKg, kgPerWeek)) {

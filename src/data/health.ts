@@ -11,6 +11,13 @@ export const BMI_CLASSES = [
 
 export const HEALTHY_BMI = [18.5, 25] as const;
 
+/**
+ * Weekly steps of the weight plan. The key is what is stored, in kilograms; the value is the step offered
+ * in its place when weights are shown in pounds.
+ */
+export const WEEKLY_PACES_LB = { "0.25": 0.5, "0.5": 1, "0.75": 1.5, "1": 2 } as const;
+export type WeeklyPace = keyof typeof WEEKLY_PACES_LB;
+
 /** American Council on Exercise classes, upper bound (exclusive) in %. */
 export const BODY_FAT_CLASSES = {
   male: [

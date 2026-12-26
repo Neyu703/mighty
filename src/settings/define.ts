@@ -10,9 +10,15 @@ export interface Label {
   de: string;
 }
 
+/** The row as written while weights are shown in pounds: the stored values stay, the words change. */
+export interface Choices {
+  label: Label;
+  options: { value: string; label: Label }[];
+}
+
 export type Control =
   | { kind: "toggle" }
-  | { kind: "choice"; options: { value: string; label: Label }[] }
+  | ({ kind: "choice"; pounds?: Choices } & Omit<Choices, "label">)
   /** "unset" is shown while there is no value, "clear" names the button that removes it. */
   | {
       kind: "number";
@@ -72,8 +78,16 @@ export function choice<Value extends string>(
   label: Label,
   initial: NoInfer<Value>,
   choices: Record<Value, Label>,
+  pounds?: { label: Label; choices: Record<Value, Label> },
 ): Field<Value> {
-  const entries = (Object.entries(choices) as [Value, Label][]).map(([value, text]) => ({ value, label: text }));
+  const listed = (named: Record<Value, Label>) => {
+    const all = (Object.entries(named) as [Value, Label][]).map(([value, text]) => ({ value, label: text }));
+    // An object lists whole numbers first, which would put "1" before "0.25"
+    return all.every(({ value }) => Number.isFinite(Number(value)))
+      ? all.sort((a, b) => Number(a.value) - Number(b.value))
+      : all;
+  };
+  const entries = listed(choices);
   const parse = (stored: unknown) => entries.find((entry) => entry.value === stored)?.value;
   return {
     initial,
@@ -82,7 +96,11 @@ export function choice<Value extends string>(
       {
         id: "",
         label,
-        control: { kind: "choice", options: entries },
+        control: {
+          kind: "choice",
+          options: entries,
+          ...(pounds && { pounds: { label: pounds.label, options: listed(pounds.choices) } }),
+        },
         read: (value) => value,
         write: (value, input) => parse(input) ?? value,
       },

@@ -1,3 +1,4 @@
+import { WEEKLY_PACES_LB } from "../data/health";
 import type { Range } from "../shared/number";
 import { choice, count, defineSection, height, hidden } from "./define";
 
@@ -7,6 +8,8 @@ const UNSET = { en: "Not set", de: "Nicht gesetzt" };
 const BIRTH_YEARS: Range = [1900, new Date().getFullYear() - 5];
 const HEIGHTS_CM: Range = [100, 250];
 const RESTING_BPM: Range = [25, 150];
+
+const written = (value: number) => ({ en: String(value), de: String(value).replace(".", ",") });
 
 /** What the calculators need to know about the person; weight and girths come from the body log. */
 export const profile = defineSection(
@@ -22,12 +25,20 @@ export const profile = defineSection(
     restingHeartRate: count({ en: "Resting heart rate", de: "Ruhepuls" }, UNSET, RESTING_BPM),
     /** Entered in the planner, kilograms. */
     goalKg: hidden<number>(0, (stored) => (typeof stored === "number" && stored >= 0 ? stored : undefined)),
-    kgPerWeek: choice({ en: "Change per week (kg)", de: "Änderung pro Woche (kg)" }, "0.5", {
-      "0.25": { en: "0.25", de: "0,25" },
-      "0.5": { en: "0.5", de: "0,5" },
-      "0.75": { en: "0.75", de: "0,75" },
-      "1": { en: "1", de: "1" },
-    }),
+    kgPerWeek: choice(
+      { en: "Change per week (kg)", de: "Änderung pro Woche (kg)" },
+      "0.5",
+      { "0.25": written(0.25), "0.5": written(0.5), "0.75": written(0.75), "1": written(1) },
+      {
+        label: { en: "Change per week (lb)", de: "Änderung pro Woche (lb)" },
+        choices: {
+          "0.25": written(WEEKLY_PACES_LB["0.25"]),
+          "0.5": written(WEEKLY_PACES_LB["0.5"]),
+          "0.75": written(WEEKLY_PACES_LB["0.75"]),
+          "1": written(WEEKLY_PACES_LB["1"]),
+        },
+      },
+    ),
     activity: choice({ en: "Activity", de: "Aktivität" }, "moderate", {
       sedentary: { en: "Mostly sitting", de: "Fast nur sitzen" },
       light: { en: "Light, 1-2 workouts", de: "Leicht, 1-2 Trainings" },

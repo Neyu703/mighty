@@ -1,6 +1,6 @@
 import { dailyEnergy } from "../../../core/health/energy";
 import { planNeeds } from "../../../core/health/missing";
-import { planWeight } from "../../../core/health/planner";
+import { planWeight, weeklyKg } from "../../../core/health/planner";
 import { fromKg, toKg } from "../../../core/units";
 import { useFormat, useMessages } from "../../../i18n";
 import { useAppDispatch, useAppSelector } from "../../../store";
@@ -21,7 +21,8 @@ export function PlanResults() {
   const dispatch = useAppDispatch();
   const { body, weight, unit, now } = useBody();
   const goalKg = useAppSelector((state) => state.settings.goalKg);
-  const kgPerWeek = Number(useAppSelector((state) => state.settings.kgPerWeek));
+  const pace = useAppSelector((state) => state.settings.kgPerWeek);
+  const kgPerWeek = weeklyKg(pace, unit);
   const activity = useAppSelector((state) => state.settings.activity);
   const formula = useAppSelector((state) => state.settings.bmrFormula);
   const needAt = (weightKg: number) => dailyEnergy({ ...body, weightKg }, activity, formula);

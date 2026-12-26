@@ -21,7 +21,9 @@ export function SettingRow({ name, row }: SettingRowProps) {
   const dispatch = useAppDispatch();
   const settings = useAppSelector((state) => state.settings) as unknown as Record<string, unknown>;
   const text = useText();
-  const label = text(row.label);
+  const inPounds = useAppSelector((state) => state.settings.unit) === "lb";
+  const pounds = inPounds && row.control.kind === "choice" ? row.control.pounds : undefined;
+  const label = text(pounds?.label ?? row.label);
   const value = row.read(settings[name], settings);
   const change = (input: Input) =>
     dispatch(settingsSlice.actions.settingsChanged({ [name]: row.write(settings[name], input) }));
@@ -47,7 +49,10 @@ export function SettingRow({ name, row }: SettingRowProps) {
       <ChoiceField
         label={label}
         value={value as string}
-        options={control.options.map((option) => ({ value: option.value, label: text(option.label) }))}
+        options={(pounds?.options ?? control.options).map((option) => ({
+          value: option.value,
+          label: text(option.label),
+        }))}
         onChange={change}
       />
     );
