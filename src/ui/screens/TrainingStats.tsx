@@ -128,8 +128,10 @@ export function TrainingStats() {
           <Group title={m.insights.weekTargets} folded>
             <WeekTargets onPick={setMuscle} />
           </Group>
-          <button type="button" className="button" onClick={() => setRecovery(true)}>
+          {/* Sized like the folds around it; the arrow to the side says that a page opens */}
+          <button type="button" className="group__fold" onClick={() => setRecovery(true)}>
             {m.recovery.title}
+            <Icon name="chevron" />
           </button>
           {recovery && <Recovery onClose={() => setRecovery(false)} />}
           <StuckLifts />

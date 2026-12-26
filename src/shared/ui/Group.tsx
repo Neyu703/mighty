@@ -20,7 +20,7 @@ export function Group({ title, hint, folded, children }: GroupProps) {
         (folded ? (
           <button type="button" className="group__fold" aria-expanded={open} onClick={() => setOpen(!open)}>
             {title}
-            <Icon name="chevron" />
+            <Icon name="down" />
           </button>
         ) : (
           <h3 className="group__head">{title}</h3>
