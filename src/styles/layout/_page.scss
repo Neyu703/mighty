@@ -131,6 +131,74 @@
 }
 
 .historyCard {
+  position: relative;
+  gap: 4px;
+
+  &:has(&__open:active) {
+    background: var(--fill);
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    // The 44 px button must not push the first lines apart
+    margin-block: -10px -8px;
+  }
+
+  &__open {
+    flex: 1 1 8rem;
+    min-width: 0;
+    min-height: 44px;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--tint);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &__repeat {
+    position: relative;
+    z-index: 1;
+    min-height: 44px;
+    margin: 0 -8px 0 auto;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--label-secondary);
+
+    &:focus-visible {
+      color: var(--tint);
+    }
+
+    &:active {
+      background: var(--fill);
+      color: var(--tint);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--tint);
+      }
+    }
+  }
+
   &__exercise {
     display: flex;
     flex-wrap: wrap;

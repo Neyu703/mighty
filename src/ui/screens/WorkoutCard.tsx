@@ -1,10 +1,12 @@
 import { bestSetOf } from "../../core/stats";
+import { toTemplate } from "../../core/workout";
 import type { SessionRating, Workout, WorkoutExercise } from "../../core/types";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectRecordCounts, selectUnitOf } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { setSummary } from "../setValues";
+import { startWorkout } from "../startWorkout";
 import { useWorkoutStats } from "./useWorkoutStats";
 
 /** A longer workout names one exercise less than this and counts the rest. */
@@ -26,6 +28,8 @@ export function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?:
   const { exercises, line } = useWorkoutStats();
   const unitOf = useAppSelector(selectUnitOf);
   const records = useAppSelector(selectRecordCounts).get(workout.id) ?? 0;
+  const running = useAppSelector((state) => state.editor.workout !== null);
+  const repeat = running ? m.history.openRunning : m.history.repeat;
   const listed = workout.exercises.length > LINES ? workout.exercises.slice(0, LINES - 1) : workout.exercises;
   const hidden = workout.exercises.length - listed.length;
 
@@ -35,12 +39,25 @@ export function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?:
   };
 
   return (
-    <button
-      type="button"
-      className="card card--button historyCard"
-      onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
-    >
-      <span className="card__title">{workout.name}</span>
+    <div className="card historyCard">
+      <div className="historyCard__head">
+        {/* Its hit area covers the whole card; the repeat button lies above it */}
+        <button
+          type="button"
+          className="card__title historyCard__open"
+          onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
+        >
+          {workout.name}
+        </button>
+        <button
+          type="button"
+          className="historyCard__repeat"
+          aria-label={`${repeat}: ${workout.name}, ${format.day(workout.startedAt)}`}
+          onClick={() => dispatch(startWorkout(m, toTemplate(workout)))}
+        >
+          {repeat}
+        </button>
+      </div>
       <span className="hint">{line(workout)}</span>
       {workout.rating && <span className="hint">{ratingLine(workout.rating, m.rating)}</span>}
       {notes.map((note) => (
@@ -58,6 +75,6 @@ export function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?:
       ))}
       {hidden > 0 && <span className="hint">{m.history.moreExercises(hidden)}</span>}
       {records > 0 && <span className="historyCard__records">{m.summary.newRecords(records)}</span>}
-    </button>
+    </div>
   );
 }
