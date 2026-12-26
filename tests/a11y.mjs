@@ -1,9 +1,11 @@
 // Starts, logs and finishes a workout on the production build the way a screen reader finds it: by roles and
 // names. Every step is checked with axe, plus what axe cannot see: focus, announcements and 44 px hit areas.
+// Then walk.mjs opens every other screen with made-up data and measures the layout.
 // Run `pnpm build` first.
 import { createRequire } from "node:module";
 import { chromium, devices } from "playwright";
 import { preview } from "vite";
+import { walkEverything } from "./walk.mjs";
 
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const server = await preview({ preview: { port: 4175 } });
@@ -80,8 +82,6 @@ async function hitAreas(where) {
   check(small.length === 0, `hit areas: ${where}${small.length ? ` (too small: ${small.join(", ")})` : ""}`);
 }
 
-// Lets a pause and a countdown end without waiting for them
-await page.clock.install();
 /** Waits until this many workouts are stored and none is running, so that a reload finds the same. */
 const saved = (count) =>
   page.waitForFunction(
@@ -101,6 +101,8 @@ const saved = (count) =>
     { polling: 100 },
   );
 
+// Lets a pause and a countdown end without waiting for them
+await page.clock.install();
 await page.goto(server.resolvedUrls.local[0]);
 await scan("start screen");
 const addExercise = async (name) => {
@@ -168,9 +170,9 @@ await announced("Time is up");
 await button("Finish").click();
 await page.getByRole("dialog", { name: "Finish workout?" }).getByRole("button", { name: "Finish" }).click();
 await scan("summary");
+await saved(1);
 
 // Heavier than the first time
-await saved(1);
 await page.reload();
 await button("Start empty workout").click();
 await addExercise(/^Bench Press \(Barbell\)/);
@@ -178,9 +180,9 @@ await logSet(["7", "0"], "8");
 await announced("New record");
 await announced("Rest 2:00 started");
 await button("Finish").click();
+await saved(2);
 
 // A fresh start leaves the summary and whatever it offers behind
-await saved(2);
 await page.reload();
 await page.getByRole("button", { name: "History", exact: true }).click();
 await scan("history");
@@ -200,6 +202,9 @@ for (const name of ["Rest timer", "Appearance", "Apple Health", "Backup and data
   await button("Back").click();
   await page.waitForTimeout(400);
 }
+await context.close();
+
+await walkEverything(browser, server.resolvedUrls.local[0]);
 
 await browser.close();
 await server.close();

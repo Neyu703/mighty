@@ -1,0 +1,510 @@
+// Opens every screen, sheet and menu of the production build and measures what a look at the phone would find:
+// sideways scrolling, cut-off text, values off the middle of their field, broken values, headings without a
+// gap, small hit areas and what axe reports. Buttons are found by walking the page, not by name, so that a new settings page
+// or sheet is covered without touching this file.
+// Each place is measured at normal and 200 % text and checked for contrast in the dark and the light theme.
+// WALK_SHOTS=<folder> keeps a picture of each, WALK_ONLY=<section> walks one section.
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
+import { devices } from "playwright";
+
+const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const shots = process.env.WALK_SHOTS;
+
+/** Language and units change what is written, so each is walked; the empty app only once. */
+const VARIANTS = [
+  { name: "en", locale: "en-US", data: { unit: "kg", lengthUnit: "cm" } },
+  { name: "de lb", locale: "de-DE", data: { unit: "lb", lengthUnit: "in" } },
+  { name: "de empty", locale: "de-DE" },
+];
+
+const DAY = 864e5;
+const LIFTS = [
+  ["bench-press-barbell", 60, 8],
+  ["squat-barbell", 80, 5],
+  ["lat-pulldown-cable", 50, 10],
+  ["plank", null, null],
+];
+
+/** A backup with made-up training, long enough for every chart and list to have something to show. */
+function madeUp(settings) {
+  const now = Date.now();
+  const sets = (id, kg, reps, seconds) =>
+    [1, 2, 3].map((set) => ({
+      id: `${id}-${set}`,
+      type: set === 1 ? "warmup" : "normal",
+      weight: kg,
+      reps,
+      distance: null,
+      seconds,
+      rpe: set === 3 ? 8 : null,
+      side: null,
+      notes: set === 3 ? "A note that is long enough to need a second line on a narrow phone" : "",
+      done: true,
+    }));
+  const exercises = (id, step) =>
+    LIFTS.map(([exerciseId, kg, reps]) => ({
+      id: `${id}-${exerciseId}`,
+      exerciseId,
+      notes: "",
+      supersetId: null,
+      restSeconds: null,
+      sets: sets(`${id}-${exerciseId}`, kg && kg + step, reps, kg ? null : 60 + step),
+    }));
+  const workouts = Array.from({ length: 40 }, (_, index) => {
+    const startedAt = now - (40 - index) * 3 * DAY;
+    return {
+      id: `w${index}`,
+      templateId: "t1",
+      name: ["Push day", "Leg day", "Pull day with a rather long name"][index % 3],
+      startedAt,
+      endedAt: startedAt + 52 * 60_000,
+      notes: "",
+      exercises: exercises(`w${index}`, Math.floor(index / 5) * 2.5),
+    };
+  });
+  const template = (id, name) => ({ id, name, notes: "", exercises: exercises(id, 0) });
+  const body = ["weight", "waist"].flatMap((kind) =>
+    Array.from({ length: 8 }, (_, index) => ({
+      id: `${kind}${index}`,
+      kind,
+      time: now - (8 - index) * 14 * DAY,
+      value: (kind === "weight" ? 84 : 90) - index * 0.7,
+    })),
+  );
+  return JSON.stringify({
+    app: "gym-tracker",
+    version: 1,
+    exportedAt: now,
+    workouts,
+    templates: [template("t1", "Push day"), template("t2", "Pull day with a rather long name")],
+    programmes: [
+      {
+        id: "p",
+        name: "Strength block",
+        weeks: 6,
+        step: 2.5,
+        sessions: ["t1", "t2"],
+        startedAt: now - 7 * DAY,
+        paused: false,
+        skipped: 0,
+      },
+    ],
+    customExercises: [],
+    body,
+    settings: {
+      ...settings,
+      sex: "male",
+      birthYear: 1990,
+      heightCm: 180,
+      restingHeartRate: 60,
+      goalKg: 75,
+      goals: { "bench-press-barbell": { value: 100 } },
+      trendLines: true,
+    },
+  });
+}
+
+/** Waits until nothing on the page is still moving. */
+const settled = (page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    await frame();
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+    await frame();
+  });
+
+/** Runs in the page: the faults of the open dialog, or of the page without one. */
+function measure() {
+  const root = [...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body;
+  const faults = [];
+  const label = (node) =>
+    `${String(node.className?.baseVal ?? node.className).split(" ")[0] || node.tagName.toLowerCase()} "${(node.getAttribute("aria-label") ?? node.textContent ?? "").trim().slice(0, 40)}"`;
+  const shown = (node) =>
+    node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
+    !node.closest("[inert], svg, .visuallyHidden, .wheels");
+  const wide = [document.documentElement, ...root.querySelectorAll(".sheet__body")];
+  if (wide.some((node) => node.scrollWidth > node.clientWidth + 1)) {
+    faults.push("scrolls sideways");
+  }
+  for (const node of root.querySelectorAll("*")) {
+    if (!shown(node)) continue;
+    const style = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    const hidesX = style.overflowX === "hidden" || style.overflowX === "clip";
+    const ownText = [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim());
+    if (hidesX && ownText && node.clientWidth > 1 && node.scrollWidth > node.clientWidth + 1) {
+      faults.push(`cut off: ${label(node)}`);
+    }
+    let scroller = node.parentElement;
+    while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowX)) {
+      scroller = scroller.parentElement;
+    }
+    if (ownText && !scroller && (box.right > innerWidth + 1 || box.left < -1)) {
+      faults.push(`past the edge: ${label(node)}`);
+    }
+    // One value alone in a control sits in its middle
+    if (node.matches(".button, .chip, .pickerButton, [role=radio], .tabBar button") && node.children.length === 0) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      const off = Math.round(text.left + text.width / 2 - (box.left + box.width / 2));
+      if (text.width && Math.abs(off) > 2) faults.push(`off the middle by ${off} px: ${label(node)}`);
+    }
+    if (ownText && /\b(NaN|undefined|Infinity)\b/.test(node.textContent)) {
+      faults.push(`broken value: ${label(node)}`);
+    }
+    if (node.matches(".numberInput__field") && style.textAlign !== "center") {
+      faults.push(`not centred: ${label(node)}`);
+    }
+    if (node.matches("h2, h3, h4, .listTitle, .group__head")) {
+      let before = node.previousElementSibling;
+      while (before && (!before.checkVisibility() || before.getBoundingClientRect().height === 0)) {
+        before = before.previousElementSibling;
+      }
+      const above = before?.getBoundingClientRect();
+      const stacked = above && above.left < box.right && above.right > box.left && above.top < box.top - 1;
+      if (stacked && box.top - above.bottom < 4) {
+        faults.push(`heading without a gap: ${label(node)}`);
+      }
+    }
+  }
+  // 44 px for a finger, also where a neighbour reaches over the control
+  for (const node of root.querySelectorAll("button, input, select, textarea, summary, a.button")) {
+    if (!shown(node) || node.disabled || node.type === "file" || node.closest(".sheet__edge")) continue;
+    node.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    const box = node.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const own = node.closest("label") ?? node;
+    // One pixel inside the 22 from the middle: the hit test rounds a point on the edge into the neighbour
+    const hit = [
+      [-21, 0],
+      [21, 0],
+      [0, -21],
+      [0, 21],
+    ]
+      .map(([dx, dy]) => document.elementFromPoint(x + dx, y + dy))
+      .find((other) => !own.contains(other));
+    if (hit !== undefined) {
+      const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
+      faults.push(`hit area ${size}: ${label(node)} under ${hit ? label(hit) : "nothing"}`);
+    }
+  }
+  return faults;
+}
+
+async function walk(browser, url, { name, locale, data }, section, report) {
+  const context = await browser.newContext({
+    ...devices["iPhone 13"],
+    defaultBrowserType: undefined,
+    deviceScaleFactor: 1,
+    locale,
+    colorScheme: "dark",
+    serviceWorkers: "block",
+    permissions: ["clipboard-read", "clipboard-write"],
+    // Contrast is measured on what is painted, so nothing may still be fading in
+    reducedMotion: "reduce",
+  });
+  await context.addInitScript(() => localStorage.setItem("welcomeDone", "1"));
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  page.on("pageerror", (error) => {
+    // Blocked service workers leave the registration without one
+    if (!error.message.includes("reading 'waiting'")) report(name, "page error", error.message);
+  });
+  const session = await context.newCDPSession(page);
+  await session.send("Page.enable");
+  /** The text size of the browser, as someone who reads large would set it. */
+  const textSize = (standard) => session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
+
+  let count = 0;
+  const dialogs = () => page.locator("dialog[open]");
+  const top = () => dialogs().last();
+  const nav = () => page.locator(".tabBar button");
+
+  async function contrast(where, theme, runOnly) {
+    if (!(await page.evaluate(() => "axe" in window))) await page.addScriptTag({ path: axe });
+    const violations = await page.evaluate(async (only) => {
+      const result = await window.axe.run(document, { runOnly: only });
+      return result.violations.map(
+        ({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`,
+      );
+    }, runOnly);
+    for (const violation of violations) report(`${name} ${theme}`, where, violation);
+  }
+
+  async function picture(where, size) {
+    if (!shots) return;
+    count += 1;
+    const file = `${name} ${section} ${String(count).padStart(3, "0")} ${size} ${where}`;
+    await page.screenshot({ path: `${shots}/${file.replace(/[^a-z0-9]+/gi, "-").slice(0, 100)}.png` });
+  }
+
+  async function look(where) {
+    await settled(page);
+    await picture(where, "100");
+    for (const fault of await page.evaluate(measure)) report(name, where, fault);
+    await contrast(where, "dark", ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
+    await page.emulateMedia({ colorScheme: "light" });
+    await settled(page);
+    await contrast(where, "light", { type: "rule", values: ["color-contrast"] });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await textSize(32);
+    await settled(page);
+    await picture(where, "200");
+    for (const fault of await page.evaluate(measure)) report(`${name} 200 %`, where, fault);
+    await textSize(16);
+    await settled(page);
+  }
+
+  /** Closes sheets until only `depth` of them are left. */
+  async function escape(depth) {
+    for (let tries = 0; tries < 3 && (await dialogs().count()) > depth; tries += 1) {
+      const open = await dialogs().count();
+      await page.keyboard.press("Escape");
+      await page
+        .waitForFunction((before) => document.querySelectorAll("dialog[open]").length < before, open, { timeout: 800 })
+        .catch(() => undefined);
+    }
+  }
+
+  const home = async (tab) => {
+    await page.goto(url);
+    await page.locator(".tabBar").waitFor();
+    // A running workout or an open exercise comes back after a reload
+    await escape(0);
+    await nav().nth(tab).click();
+    await settled(page);
+  };
+
+  const failed = (where, error) => report(name, where, `not reached: ${error.message.split("\n")[0]}`);
+
+  /** One place of the walk; a place that cannot be reached is a finding too. */
+  async function step(where, action) {
+    try {
+      await action();
+      await look(where);
+    } catch (error) {
+      failed(where, error);
+    }
+  }
+
+  /**
+   * Presses every button under `root` and measures what opens. Buttons that look alike, such as the rows
+   * of a long list, are tried `alike` times.
+   */
+  async function open(where, prepare, root, alike = 1) {
+    try {
+      await prepare();
+      const buttons = () =>
+        page.locator(root).last().locator("button:not([role=radio], [role=switch], .sheet__edge button):visible");
+      const lookAlikes = () =>
+        buttons().evaluateAll((all) => all.map((button) => `${button.className} in ${button.parentElement.className}`));
+      const kinds = await lookAlikes();
+      const depth = await dialogs().count();
+      // Reloading is what takes time, so only when the place no longer looks as before
+      const unchanged = async () => (await dialogs().count()) === depth && String(await lookAlikes()) === String(kinds);
+      let fresh = true;
+      for (const [index, kind] of kinds.entries()) {
+        if (kinds.slice(0, index).filter((other) => other === kind).length >= alike) continue;
+        if (!fresh) await prepare();
+        const button = buttons().nth(index);
+        const text = await button
+          .evaluate((node) => (node.getAttribute("aria-label") ?? node.textContent).trim().slice(0, 30), null, {
+            timeout: 500,
+          })
+          .catch(() => null);
+        // A button that something covers, or that left with the one before it, is met elsewhere
+        const pressed =
+          text !== null &&
+          (await button.click({ timeout: 700 }).then(
+            () => true,
+            () => false,
+          ));
+        if (pressed) {
+          await settled(page);
+          if ((await dialogs().count()) > depth) {
+            await look(`${where} › ${text}`);
+            await escape(depth);
+          }
+        }
+        fresh = await unchanged();
+      }
+    } catch (error) {
+      failed(where, error);
+    }
+  }
+
+  const view = async (index) => {
+    await home(1);
+    await page.locator("main .segmented [role=radio]").nth(index).click();
+  };
+
+  const sections = {
+    async start() {
+      await step("start", () => home(0));
+      await open("start", () => home(0), "main", 2);
+      // A running workout, last because it stays
+      const workout = async () => {
+        await home(0);
+        await page.locator(".resumeBar, main .button--primary").first().click();
+        await top().waitFor();
+      };
+      await step("workout", workout);
+      await step("exercise picker", async () => {
+        await workout();
+        await top().locator(".button--primary").first().click();
+      });
+      await step("workout with an exercise", async () => {
+        await top().locator(".list button.row").first().click();
+        await top().locator(".button--primary").last().click();
+      });
+      await step("number pad", () => top().locator("button.cell").first().click());
+      await open("workout", workout, "dialog[open]");
+    },
+
+    async history() {
+      for (const index of [0, 1, 2, 3]) {
+        await step(`history view ${index}`, () => view(index));
+        if (index !== 0) await open(`history view ${index}`, () => view(index), "main");
+      }
+      if (!data) return;
+      const finished = async () => {
+        await view(0);
+        await page.locator(".historyCard__open").first().click();
+      };
+      await step("finished workout", finished);
+      await step("comparison", () => top().locator(".compare summary").click());
+      await open("finished workout", finished, "dialog[open]");
+      // Weekly volume and time, after the workouts
+      for (const metric of [1, 2, 3]) {
+        await step(`week chart ${metric}`, async () => {
+          await view(2);
+          await page.locator("main .segmented").nth(1).locator("[role=radio]").nth(metric).click();
+          await page.locator("main .chart").first().scrollIntoViewIfNeeded();
+        });
+      }
+    },
+
+    async body() {
+      await step("body", () => view(4));
+      await open("body", () => view(4), "main");
+      if (data) {
+        await step("body waist", async () => {
+          await view(4);
+          await page
+            .locator("main .chips [role=radio]")
+            .filter({ hasText: /^(Waist|Taille)$/ })
+            .click();
+        });
+      }
+      for (const tab of [0, 1, 2, 3]) {
+        await step(`calculators ${tab}`, async () => {
+          await view(4);
+          await page.locator("main .list button.row").last().click();
+          await top().locator(".segmented [role=radio]").nth(tab).click();
+        });
+      }
+    },
+
+    async exercises() {
+      await step("exercises", () => home(2));
+      await open("exercises", () => home(2), "main");
+      const exercise = async (tab) => {
+        await home(2);
+        await page.locator("main input[type=search]").fill("Bench");
+        // The one with training behind it, not just the first that matches
+        const lift = page
+          .locator("main .list button.row")
+          .filter({ hasText: /(Bench Press \(Barbell\)|Bankdrücken \(Langhantel\))/ });
+        await lift.first().click();
+        await top().locator(".segmented [role=radio]").nth(tab).click();
+      };
+      for (const tab of [0, 1, 2, 3]) {
+        await step(`exercise tab ${tab}`, () => exercise(tab));
+        await open(`exercise tab ${tab}`, () => exercise(tab), "dialog[open]");
+      }
+      if (!data) return;
+      await exercise(1);
+      const metrics = await top().locator(".chips [role=radio]").count();
+      for (let metric = 1; metric < metrics; metric += 1) {
+        await step(`exercise chart ${metric}`, async () => {
+          await exercise(1);
+          await top().locator(".chips [role=radio]").nth(metric).click();
+        });
+      }
+    },
+
+    // Every page the overview lists, with its folds opened and its sheets
+    async settings() {
+      await step("settings", () => home(3));
+      await step("settings search", async () => {
+        await home(3);
+        await page.locator("main input[type=search]").fill("a");
+      });
+      await home(3);
+      const pages = await page.locator(".settings__menu button.row").count();
+      for (let index = 0; index < pages; index += 1) {
+        const show = async () => {
+          await home(3);
+          await page.locator(".settings__menu button.row").nth(index).click();
+          const folded = top().locator(".group__fold[aria-expanded=false]");
+          while (await folded.count()) await folded.first().click();
+        };
+        await step(`settings ${index}`, show);
+        await open(`settings ${index}`, show, "dialog[open]");
+      }
+    },
+  };
+
+  try {
+    if (data) {
+      await home(3);
+      await page.locator(".settings__menu button.row").last().click();
+      await top()
+        .locator('input[type="file"][accept*="json"]')
+        .first()
+        .setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(madeUp(data)) });
+      await top().locator(".button--primary").click();
+      await page.locator(".toast").first().waitFor();
+    }
+    await sections[section]();
+  } catch (error) {
+    failed(section, error);
+  } finally {
+    await context.close();
+  }
+}
+
+/** Runs the sections side by side and prints each finding once, with the walks that met it. */
+export async function walkEverything(browser, url) {
+  if (shots) mkdirSync(shots, { recursive: true });
+  const findings = new Map();
+  const report = (walkName, where, fault) => {
+    const finding = `${where}: ${fault}`;
+    findings.set(finding, (findings.get(finding) ?? new Set()).add(walkName));
+  };
+  const sections = process.env.WALK_ONLY?.split(",") ?? ["start", "settings", "exercises", "history", "body"];
+  const queue = sections.flatMap((section) => VARIANTS.map((variant) => ({ variant, section })));
+  const began = Date.now();
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const started = Date.now();
+      await walk(browser, url, next.variant, next.section, report);
+      const seconds = Math.round((Date.now() - started) / 1000);
+      console.log(`ok   walked: ${next.section}, ${next.variant.name} (${seconds} s)`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, availableParallelism()) }, worker));
+  for (const [finding, walks] of findings) console.log(`FAIL ${finding} [${[...walks].join(", ")}]`);
+  const seconds = Math.round((Date.now() - began) / 1000);
+  console.log(`${findings.size ? "FAIL" : "ok  "} every screen: ${findings.size} findings, ${seconds} s`);
+  if (findings.size) process.exitCode = 1;
+}
