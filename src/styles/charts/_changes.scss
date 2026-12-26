@@ -46,7 +46,7 @@
   &__table {
     display: grid;
     grid-template-columns: minmax(0, 1fr) repeat(3, auto);
-    gap: 12px;
+    gap: 12px 8px;
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
@@ -86,7 +86,7 @@
   }
 
   // Narrow, or large text: the label gets its own line and the numbers share the next
-  @container (max-width: 22em) {
+  @container (max-width: 19em) {
     &__table {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

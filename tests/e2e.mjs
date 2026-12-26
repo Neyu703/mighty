@@ -98,6 +98,44 @@ await shot("06-exercise");
 await button("Back").click();
 await button("Back").click();
 await shot("07-history");
+// The sheet itself never scrolls, only its body does: nothing in it may be laid out against the dialog
+const cards = page.locator(".historyCard__open");
+for (let index = 0; index < (await cards.count()); index++) {
+  await cards.nth(index).click();
+  await step();
+  if ((await page.locator(".changeNote .visuallyHidden").count()) > 0) break;
+  await button("Back").click();
+  await step();
+}
+const fullSize = page.viewportSize();
+await page.setViewportSize({ width: fullSize.width, height: 420 });
+check((await page.locator(".changeNote .visuallyHidden").count()) > 0, "a workout with a change to check");
+await page.locator("details.compare summary").click();
+await step();
+await page
+  .locator("dialog[open] .sheet__body > :last-child")
+  .evaluate((node) => node.scrollIntoView({ block: "start" }));
+await step();
+const sheet = await page.locator("dialog.sheet[open]").evaluate((dialog) => {
+  const inside = (node) => {
+    const box = node.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight;
+  };
+  return {
+    scrolled: dialog.scrollTop,
+    extra: dialog.scrollHeight - dialog.clientHeight,
+    against: [...dialog.querySelectorAll(".sheet__body *")].filter(
+      (node) => getComputedStyle(node).position === "absolute" && node.offsetParent === dialog,
+    ).length,
+    framed: inside(dialog.querySelector(".sheet__bar")) && inside(dialog.querySelector(".sheet__footer button")),
+  };
+});
+check(sheet.scrolled === 0 && sheet.extra === 0, "only the body of a sheet scrolls");
+check(sheet.against === 0, "nothing in the sheet body is laid out against the dialog");
+check(sheet.framed, "header and repeat button stay on screen");
+await page.setViewportSize(fullSize);
+await button("Back").click();
+await step();
 await page.locator(".historyCard__open").first().click();
 await step();
 check((await button("Do it again").boundingBox()).y < page.viewportSize().height, "repeat in reach without scrolling");

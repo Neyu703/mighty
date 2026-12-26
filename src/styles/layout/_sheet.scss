@@ -105,6 +105,9 @@
     --gutter-left: max(16px, env(safe-area-inset-left));
     --gutter-right: max(16px, env(safe-area-inset-right));
 
+    // Holds what is positioned absolutely, such as screen reader text: laid out against the dialog,
+    // it would make the dialog scroll and push the header off screen
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
