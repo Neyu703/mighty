@@ -30,6 +30,7 @@ pnpm dev                    # local server
 pnpm build && pnpm preview  # production build
 pnpm test                   # unit tests with 100 % coverage of core, db and store
 pnpm e2e                    # full flow in a headless browser (run pnpm build first)
+pnpm test:walk              # every screen measured, also at 200 % text (run pnpm build first)
 pnpm check                  # everything CI runs: commit authors, tests, build, browser tests, update test
 ```
 

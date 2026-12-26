@@ -19,6 +19,7 @@ run("pnpm build");
 run("node tests/splash.mjs");
 run("node tests/a11y.mjs");
 run("node tests/e2e.mjs");
+run("node tests/walk.mjs");
 
 const unchanged =
   git("status", "--porcelain") === "" && git("rev-parse", "HEAD") === git("rev-parse", "origin/develop");

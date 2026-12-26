@@ -13,6 +13,7 @@
     "test": "vitest run --coverage",
     "e2e": "node tests/e2e.mjs",
     "test:a11y": "node tests/a11y.mjs",
+    "test:walk": "node tests/walk.mjs",
     "test:update": "node tests/update.mjs"
   },
   "dependencies": {
