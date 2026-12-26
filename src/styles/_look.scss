@@ -97,7 +97,7 @@
 .pickerButton {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
   min-height: 44px;
   min-width: 72px;
@@ -107,6 +107,11 @@
   background: var(--field);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+
+  // A value alone sits in the middle; next to a chevron it keeps to the start
+  &:has(> .icon) {
+    justify-content: space-between;
+  }
 
   .icon {
     width: 1rem;
