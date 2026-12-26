@@ -37,6 +37,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   const ref = useRef<HTMLButtonElement>(null);
   const left = rest ? Math.max(0, (rest.endsAt - now) / 1000) : 0;
   const shown = formatClock(rest ? Math.ceil(left) : seconds);
+  const gone = rest ? 1 - Math.min(1, left / rest.totalSeconds) : 0;
 
   // Set before the first paint, so the bar at the bottom does not flash up next to this line
   useLayoutEffect(() => {
@@ -61,82 +62,89 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   }, [running, dispatch]);
   return (
     <>
-      <button
-        ref={ref}
-        type="button"
-        className={`restLine${rest ? " restLine--running" : set.done ? " restLine--done" : ""}`}
-        aria-label={m.rest.change(shown, number)}
-        aria-expanded={open}
-        onClick={onToggle}
-      >
-        {rest && (
-          <span className="restLine__fill" style={{ transform: `scaleX(${Math.min(1, left / rest.totalSeconds)})` }} />
-        )}
-        <span className="restLine__time" {...(rest && { role: "timer", "aria-label": m.rest.label })}>
-          {shown}
-        </span>
-      </button>
-      <div className={`restEdit${open ? " restEdit--open" : ""}`} inert={!open}>
-        <div className="restEdit__clip">
-          <div className="restEdit__panel" role="group" aria-label={m.rest.after(number)}>
-            <div className="restEdit__step">
-              <button
-                type="button"
-                className="chip"
-                aria-label={m.rest.less}
-                disabled={seconds === 0}
-                onClick={() => change(Math.max(0, seconds - STEP))}
-              >
-                −{STEP}
-              </button>
-              <button
-                type="button"
-                className="restEdit__value"
-                aria-label={m.rest.exact}
-                onClick={() => setTyping(true)}
-              >
-                {formatClock(seconds)}
-              </button>
-              <button type="button" className="chip" aria-label={m.rest.more} onClick={() => change(seconds + STEP)}>
-                +{STEP}
-              </button>
-            </div>
-            <div className="restEdit__presets">
-              {PRESETS.map((preset) => (
+      <div className={`restSlot${rest ? " restSlot--running" : ""}`}>
+        <button
+          ref={ref}
+          type="button"
+          className={`restLine${rest ? " restLine--running" : set.done ? " restLine--done" : ""}`}
+          aria-label={m.rest.change(shown, number)}
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          <span className="restLine__time" {...(rest && { role: "timer", "aria-label": m.rest.label })}>
+            {shown}
+          </span>
+          {rest && (
+            <span
+              className="restLine__fill"
+              style={{ clipPath: `inset(0 ${gone * 100}% 0 0)` }}
+              data-time={shown}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+        <div className={`restEdit${open ? " restEdit--open" : ""}`} inert={!open}>
+          <div className="restEdit__clip">
+            <div className="restEdit__panel" role="group" aria-label={m.rest.after(number)}>
+              <div className="restEdit__step">
                 <button
-                  key={preset}
                   type="button"
                   className="chip"
-                  aria-pressed={preset === seconds}
-                  onClick={() => change(preset)}
+                  aria-label={m.rest.less}
+                  disabled={seconds === 0}
+                  onClick={() => change(Math.max(0, seconds - STEP))}
                 >
-                  {formatClock(preset)}
+                  −{STEP}
                 </button>
-              ))}
-            </div>
-            <div className="restEdit__actions">
-              <button type="button" className="button button--quiet" onClick={() => change(seconds, true)}>
-                {m.rest.all}
-              </button>
-              <button type="button" className="button button--quiet" onClick={() => change(null)}>
-                {m.editor.restDefault}
-              </button>
-              {rest ? (
                 <button
                   type="button"
-                  className="button button--quiet"
-                  onClick={() => {
-                    dispatch(editorSlice.actions.restStopped());
-                    onToggle();
-                  }}
+                  className="restEdit__value"
+                  aria-label={m.rest.exact}
+                  onClick={() => setTyping(true)}
                 >
-                  {m.rest.skip}
+                  {formatClock(seconds)}
                 </button>
-              ) : (
-                <button type="button" className="button button--quiet" onClick={onToggle}>
-                  {m.common.done}
+                <button type="button" className="chip" aria-label={m.rest.more} onClick={() => change(seconds + STEP)}>
+                  +{STEP}
                 </button>
-              )}
+              </div>
+              <div className="restEdit__presets">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className="chip"
+                    aria-pressed={preset === seconds}
+                    onClick={() => change(preset)}
+                  >
+                    {formatClock(preset)}
+                  </button>
+                ))}
+              </div>
+              <div className="restEdit__actions">
+                <button type="button" className="button button--quiet" onClick={() => change(seconds, true)}>
+                  {m.rest.all}
+                </button>
+                <button type="button" className="button button--quiet" onClick={() => change(null)}>
+                  {m.editor.restDefault}
+                </button>
+                {rest ? (
+                  <button
+                    type="button"
+                    className="button button--quiet"
+                    onClick={() => {
+                      dispatch(editorSlice.actions.restStopped());
+                      onToggle();
+                    }}
+                  >
+                    {m.rest.skip}
+                  </button>
+                ) : (
+                  <button type="button" className="button button--quiet" onClick={onToggle}>
+                    {m.common.done}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

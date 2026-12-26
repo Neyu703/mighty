@@ -1,3 +1,15 @@
+// The pause line with its editor, across the whole set. A running pause sits on the sheet, not on the green
+.restSlot {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--end, 0px)) 0 calc(-1 * var(--start, 0px));
+  padding: 0 var(--end, 0px) 0 var(--start, 0px);
+
+  &--running {
+    background: var(--bg);
+  }
+}
+
 // Always the same height, so a pause that starts or ends moves nothing
 .restLine {
   position: relative;
@@ -39,13 +51,14 @@
     background-color: var(--fill);
   }
 
+  // Towards the text colour, so it stays readable on the green of a ticked set
   &--done {
-    color: var(--green);
+    color: color-mix(in srgb, var(--green) 70%, var(--label));
   }
 
   &--running {
     overflow: hidden;
-    background-color: var(--field);
+    background-color: var(--rest-wash);
     color: var(--label);
     animation: fade-in var(--dur) var(--ease);
 
@@ -55,14 +68,23 @@
     }
   }
 
+  // The solid part of the bar with its own copy of the time, clipped as one, so the digits stay readable on
+  // both sides of the edge
   &__fill {
     position: absolute;
     inset: 0;
-    background: var(--rest-wash);
-    transform-origin: left;
+    display: grid;
+    place-items: center;
+    background: var(--rest);
+    color: var(--on-rest);
     // Glides from tick to tick and to a new length after -15 or +15
-    transition: transform 0.25s linear;
+    transition: clip-path 0.25s linear;
     animation: fade-in var(--dur) var(--ease);
+
+    // Drawn by CSS, or the button would show its time twice and no longer match its name
+    &::after {
+      content: attr(data-time);
+    }
   }
 
   &__time {

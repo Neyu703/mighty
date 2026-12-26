@@ -173,6 +173,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--on-green": inkOn(colours.done),
     "--green-wash": see(colours.done, 17),
     "--rest": colours.rest,
+    "--on-rest": inkOn(colours.rest),
     "--rest-wash": see(colours.rest, 22),
     "--orange": colours.warning,
     "--red": isDark(theme) ? "#ff918a" : "#c50013",

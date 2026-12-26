@@ -1,7 +1,4 @@
 .sets {
-  // How far the shape of a row reaches around its controls, the same on every side
-  --inset: max(var(--row-pad), 2px);
-
   display: flex;
   flex-direction: column;
 
@@ -76,7 +73,7 @@
     align-items: center;
     justify-content: center;
     width: 44px;
-    min-height: max(44px, var(--field-height));
+    min-height: 44px;
 
     small {
       font-size: 0.625rem;
@@ -113,7 +110,7 @@
     display: grid;
     place-items: center;
     width: 44px;
-    height: max(44px, var(--field-height));
+    height: 44px;
     border-radius: var(--radius-control);
     background: var(--field);
     color: var(--label-tertiary);
@@ -173,25 +170,34 @@
   }
 }
 
-// A set and the pause after it; a ticked row is a green shape that frames its controls. The set reaches
-// to the screen edges, so the frame and a swiped row have room beside the columns
+// A set and the pause after it. The set reaches to the edges of the sheet, so the green of ticked sets and
+// their pause lines runs from edge to edge and reads as one area across neighbours
 .set {
-  margin: 0 -16px -2px;
+  --start: var(--gutter-left, 16px);
+  --end: var(--gutter-right, 16px);
+
+  position: relative;
+  // Keeps the green behind the set and in front of the sheet
+  isolation: isolate;
+  margin: 0 calc(-1 * var(--end)) -2px calc(-1 * var(--start));
   // Room for the pause line to reach past the set, or the clipping would cut its hit area
-  padding: 0 16px 2px;
+  padding: 0 var(--end) 2px var(--start);
   overflow: hidden;
 
-  .sets__row {
-    margin-inline: calc(-1 * var(--inset));
-    padding: var(--inset);
-    // Concentric with the corners of the controls inside
-    border-radius: calc(var(--radius-control) + var(--inset));
-    transition: background-color var(--dur) var(--ease);
+  // Stops where the next set starts, two see-through greens on top of each other would show as a stripe
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 2px;
+    z-index: -1;
+    background: var(--green-wash);
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
   }
 
   &--done {
-    .sets__row {
-      background: var(--green-wash);
+    &::before {
+      opacity: 1;
     }
 
     .cell,
@@ -202,18 +208,17 @@
     .cell--active {
       background: var(--field);
     }
-  }
 
-  // Ticked sets with nothing between them make one shape
-  &--done:has(> .swipeRow:last-child):has(+ .set--done) .sets__row {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    // Towards the text colour, the accent alone is too faint on the green
+    .setTimer--start {
+      color: color-mix(in srgb, var(--tint) 75%, var(--label));
+    }
   }
+}
 
-  &--done:has(> .swipeRow:last-child) + .set--done .sets__row {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
+// Leaves the stripe of a superset free
+.exercise--superset .set {
+  --start: 13px;
 }
 
 .swipeRow {
@@ -226,9 +231,7 @@
 
   &__under {
     position: absolute;
-    // Ends where the frame of the row ends and takes its corners
-    inset: 0 calc(-1 * var(--inset)) 0 auto;
-    border-radius: calc(var(--radius-control) + var(--inset));
+    inset: 0 calc(-1 * var(--end)) 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;

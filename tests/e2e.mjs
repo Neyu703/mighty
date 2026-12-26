@@ -188,6 +188,8 @@ await page.waitForTimeout(600);
 await shot("16-resting");
 await button("Exercise options").click();
 await button("Remove exercise").click();
+// The toast is there at once, the card only goes when it has collapsed
+await step();
 await button("Undo").click();
 check(await page.getByLabel("kg, Set 2").isVisible(), "removed exercise restored");
 await button("Exercise options").click();
