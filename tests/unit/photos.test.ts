@@ -1,5 +1,5 @@
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fitWithin,
   megabytes,
@@ -66,7 +66,8 @@ describe("progress photos", () => {
     const first = await start();
     first.store.dispatch(photosSlice.actions.saved([photo("a", 1), photo("b", 2)]));
     first.store.dispatch(photosSlice.actions.removed("b"));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Writes run in the background, so wait for what they leave behind rather than for some time
+    await vi.waitFor(async () => expect((await first.database.load()).photos?.map((item) => item.id)).toEqual(["a"]));
     first.database.close();
     const { store } = await start();
     expect(Object.keys(store.getState().photos)).toEqual(["a"]);

@@ -135,7 +135,8 @@ describe("persistence", () => {
     store.dispatch(bodySlice.actions.saved([{ id: "kg", kind: "weight", time: 1, value: 80 }]));
     store.dispatch(editor.workoutStarted(workout("running", 3, [])));
     store.dispatch(uiSlice.actions.uiChanged({ tab: "history" }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Writes run one after another in the background: once the last change is stored, all of them are
+    await vi.waitFor(async () => expect((await database.load()).editor?.workout?.id).toBe("running"));
     database.close();
 
     const reopened = await openDatabase("test", indexedDB);
