@@ -2,55 +2,19 @@ import { useState, Fragment } from "react";
 import { monthStart, workoutsByDay } from "../../core/calendar";
 
 import { searchWorkouts } from "../../core/search";
-import type { SessionRating, Workout } from "../../core/types";
+import type { Workout } from "../../core/types";
 import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
-import { useAppDispatch, useAppSelector } from "../../store";
+import { useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
-import { uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
+import { WorkoutCard } from "./WorkoutCard";
 import { useWorkoutStats } from "./useWorkoutStats";
 
 const PAGE = 30;
-
-const ratingLine = (rating: SessionRating, labels: { effort: string; energy: string }) =>
-  [
-    rating.effort === null ? "" : `${labels.effort} ${rating.effort}/5`,
-    rating.energy === null ? "" : `${labels.energy} ${rating.energy}/5`,
-    ...rating.tags,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?: string[] }) {
-  const dispatch = useAppDispatch();
-  const { exercises, line } = useWorkoutStats();
-  const m = useMessages();
-  return (
-    <button
-      type="button"
-      className="card card--button"
-      onClick={() => dispatch(uiSlice.actions.uiChanged({ historyId: workout.id }))}
-    >
-      <span className="card__title">{workout.name}</span>
-      <span className="hint">{line(workout)}</span>
-      {workout.rating && <span className="hint">{ratingLine(workout.rating, m.rating)}</span>}
-      {notes.map((note) => (
-        <span key={note} className="card__line notes">
-          {note}
-        </span>
-      ))}
-      {workout.exercises.map((entry) => (
-        <span key={entry.id} className="card__line">
-          {entry.sets.length} × {exercises.get(entry.exerciseId)?.name ?? "?"}
-        </span>
-      ))}
-    </button>
-  );
-}
 
 function CalendarView({ workouts }: { workouts: Workout[] }) {
   const m = useMessages();

@@ -6,6 +6,7 @@ import { CATALOGUE } from "../data/catalogue";
 import { entriesOf, valueAt } from "../core/body";
 import { inGerman } from "../core/exerciseNames";
 import { resolveLanguage } from "../core/language";
+import { recordCounts } from "../core/records";
 import type { Exercise, Workout } from "../core/types";
 import type { RootState } from ".";
 
@@ -86,4 +87,12 @@ export const selectFieldsOf = createSelector(
       ...MEASUREMENTS[measurement].fields,
       ...(measurement === "distanceDuration" ? (cardio[exerciseId] ?? []) : []),
     ],
+);
+
+/** Records per workout for the history cards, worked out once for all of them. */
+export const selectRecordCounts = createSelector(
+  selectWorkouts,
+  selectExerciseMap,
+  selectVolumeFactor,
+  (workouts, exercises, factorOf) => recordCounts(workouts, (id) => exercises.get(id)?.measurement ?? "reps", factorOf),
 );

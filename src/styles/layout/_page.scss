@@ -129,3 +129,25 @@
     padding-block: 2px;
   }
 }
+
+.historyCard {
+  &__exercise {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+
+  &__best {
+    margin-left: auto;
+    color: var(--label-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__records {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}

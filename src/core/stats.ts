@@ -155,3 +155,29 @@ export function previousSets(last: Session | undefined, current: SetEntry[]): (S
     return pool[kind][seen[kind]++] ?? null;
   });
 }
+
+/** What makes a set the best one, most telling first. */
+const BEST_BY: Record<Measurement, (set: SetEntry) => [number, number]> = {
+  weightReps: (set) => [set.weight ?? 0, set.reps ?? 0],
+  weightedBodyweight: (set) => [set.weight ?? 0, set.reps ?? 0],
+  // Less help is better
+  assisted: (set) => [-(set.weight ?? 0), set.reps ?? 0],
+  reps: (set) => [set.reps ?? 0, 0],
+  duration: (set) => [set.seconds ?? 0, 0],
+  weightDuration: (set) => [set.weight ?? 0, set.seconds ?? 0],
+  // The same distance is better in less time; without a distance only the time counts
+  distanceDuration: (set) => [set.distance ?? 0, set.distance ? -(set.seconds ?? 0) : (set.seconds ?? 0)],
+};
+
+/** The best working set of an exercise in one workout, or null where there is none. */
+export function bestSetOf(sets: SetEntry[], measurement: Measurement): SetEntry | null {
+  const rank = BEST_BY[measurement];
+  return sets.filter(countsForRecords).reduce<SetEntry | null>((best, set) => {
+    if (!best) {
+      return set;
+    }
+    const [first, second] = rank(set);
+    const [top, next] = rank(best);
+    return first > top || (first === top && second > next) ? set : best;
+  }, null);
+}

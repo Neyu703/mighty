@@ -86,3 +86,35 @@ export function summaryOf(
     };
   });
 }
+
+/** How many records each workout set, by the rules of the summary, in one pass over the history. */
+export function recordCounts(
+  workouts: Workout[],
+  measurementOf: (exerciseId: string) => Measurement,
+  factorOf: (exerciseId: string) => number = () => 1,
+): Map<string, number> {
+  const best = new Map<string, Map<string, number>>();
+  const counts = new Map<string, number>();
+  for (const workout of [...workouts].sort((first, second) => first.startedAt - second.startedAt)) {
+    let count = 0;
+    for (const exerciseId of new Set(workout.exercises.map((entry) => entry.exerciseId))) {
+      const sessions = sessionsOf([workout], exerciseId);
+      if (sessions.length === 0) {
+        continue;
+      }
+      // The first time everything would be a record, so nothing counts
+      const known = best.get(exerciseId);
+      const reached = known ?? new Map<string, number>();
+      for (const row of recordRows(sessions, measurementOf(exerciseId), factorOf(exerciseId))) {
+        const key = `${row.kind}${row.reps ?? ""}`;
+        if (row.value > (reached.get(key) ?? 0)) {
+          reached.set(key, row.value);
+          count += known ? 1 : 0;
+        }
+      }
+      best.set(exerciseId, reached);
+    }
+    counts.set(workout.id, count);
+  }
+  return counts;
+}
