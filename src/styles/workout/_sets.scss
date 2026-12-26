@@ -130,7 +130,9 @@
       transform: scale(0.88);
     }
 
-    &[aria-pressed="true"] {
+    // The preview of the colours has a tick that is not a button
+    &[aria-pressed="true"],
+    &[data-pressed="true"] {
       background: var(--green);
       color: var(--on-green);
       animation: pop 0.35s var(--ease-spring);
