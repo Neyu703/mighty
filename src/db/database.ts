@@ -121,14 +121,20 @@ export async function openDatabase(name: string, factory: IDBFactory = indexedDB
         const transaction = db.transaction([...COLLECTIONS, KEY_VALUE], "readwrite");
         transaction.oncomplete = () => resolve();
         transaction.onabort = () => reject(transaction.error);
-        for (const change of changes) {
-          if ("key" in change) {
-            transaction.objectStore(KEY_VALUE).put(change.value, change.key);
-          } else if ("put" in change) {
-            transaction.objectStore(change.store).put(change.put);
-          } else {
-            transaction.objectStore(change.store).delete(change.remove);
+        try {
+          for (const change of changes) {
+            if ("key" in change) {
+              transaction.objectStore(KEY_VALUE).put(change.value, change.key);
+            } else if ("put" in change) {
+              transaction.objectStore(change.store).put(change.put);
+            } else {
+              transaction.objectStore(change.store).delete(change.remove);
+            }
           }
+        } catch (error) {
+          // Otherwise what was asked for before the failing one would still be stored
+          transaction.abort();
+          throw error;
         }
       });
     },
