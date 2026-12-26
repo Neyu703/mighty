@@ -424,6 +424,17 @@ check((await field("Height \\(cm\\)").count()) === 1, "the row stays while its v
 await field("Height \\(cm\\)").press("Escape");
 await step();
 check((await field("Height \\(cm\\)").inputValue()) === "", "cancelling keeps the value missing");
+await fill("Height \\(cm\\)", "18");
+check(await page.getByText("Allowed: 100 to 250").isVisible(), "a height of 18 names the allowed range");
+check(
+  (await field("Height \\(cm\\)").getAttribute("aria-invalid")) === "true" &&
+    (await field("Height \\(cm\\)").inputValue()) === "18",
+  "the rejected height stays in its marked field, not saved",
+);
+await shot("27b-plan-range");
+await field("Height \\(cm\\)").press("Escape");
+await step();
+check((await field("Height \\(cm\\)").inputValue()) === "", "the rejected height is taken back");
 
 await tab("Training");
 await fill("Year of birth", "1990");

@@ -1,6 +1,12 @@
+import type { Range } from "../shared/number";
 import { choice, count, defineSection, hidden } from "./define";
 
 const UNSET = { en: "Not set", de: "Nicht gesetzt" };
+
+/** What a person can plausibly be; keeps a height of 18 or a year of 19 out. */
+const BIRTH_YEARS: Range = [1900, new Date().getFullYear() - 5];
+const HEIGHTS_CM: Range = [100, 250];
+const RESTING_BPM: Range = [25, 150];
 
 /** What the calculators need to know about the person; weight and girths come from the body log. */
 export const profile = defineSection(
@@ -11,9 +17,9 @@ export const profile = defineSection(
       male: { en: "Male", de: "Männlich" },
       female: { en: "Female", de: "Weiblich" },
     }),
-    birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET),
-    heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET),
-    restingHeartRate: count({ en: "Resting heart rate", de: "Ruhepuls" }, UNSET),
+    birthYear: count({ en: "Year of birth", de: "Geburtsjahr" }, UNSET, BIRTH_YEARS),
+    heightCm: count({ en: "Height (cm)", de: "Größe (cm)" }, UNSET, HEIGHTS_CM),
+    restingHeartRate: count({ en: "Resting heart rate", de: "Ruhepuls" }, UNSET, RESTING_BPM),
     /** Entered in the planner, kilograms. */
     goalKg: hidden<number>(0, (stored) => (typeof stored === "number" && stored >= 0 ? stored : undefined)),
     kgPerWeek: choice({ en: "Change per week (kg)", de: "Änderung pro Woche (kg)" }, "0.5", {

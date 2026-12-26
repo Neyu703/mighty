@@ -126,6 +126,18 @@
 
 // A single value, typed on the phone's number pad
 .numberInput {
+  &__field[aria-invalid="true"] {
+    border-color: var(--red);
+  }
+
+  &__error {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: right;
+    font-size: 0.8125rem;
+    color: var(--red);
+  }
+
   display: flex;
   align-items: center;
   justify-content: flex-end;

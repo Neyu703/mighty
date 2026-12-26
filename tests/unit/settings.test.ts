@@ -47,6 +47,21 @@ describe("settings registry", () => {
     expect(result.customThemes.map((theme) => theme.id)).toEqual(["a"]);
   });
 
+  it("takes a profile number only inside its range, and leaves stored ones alone", () => {
+    const year = new Date().getFullYear() - 5;
+    for (const [key, min, max] of [
+      ["birthYear", 1900, year],
+      ["heightCm", 100, 250],
+      ["restingHeartRate", 25, 150],
+    ] as const) {
+      expect([write(key, 0, min), write(key, 0, max)]).toEqual([min, max]);
+      expect([write(key, min, min - 1), write(key, max, max + 1), write(key, min, 0)]).toEqual([min, max, min]);
+      expect(write(key, min, null)).toBe(0);
+    }
+    const odd = { ...DEFAULT_SETTINGS, birthYear: 19, heightCm: 18, restingHeartRate: 999 };
+    expect(upgradeSettings(odd)).toEqual(odd);
+  });
+
   it("reads and writes each kind of row", () => {
     expect([read("sound", true), write("sound", true, false)]).toEqual([true, false]);
     expect([read("unit", "kg"), write("unit", "kg", "lb"), write("unit", "kg", "x")]).toEqual(["kg", "lb", "kg"]);

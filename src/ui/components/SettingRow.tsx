@@ -61,6 +61,6 @@ export function SettingRow({ name, row }: SettingRowProps) {
   return control.number === "duration" ? (
     <NumberField {...field} kind="duration" />
   ) : (
-    <NumberField {...field} kind={control.number} />
+    <NumberField {...field} kind={control.number} range={control.range} />
   );
 }

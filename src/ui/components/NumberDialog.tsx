@@ -8,8 +8,8 @@ import {
 
 function useNumberLabels(): NumberLabels {
   const m = useMessages();
-  const { less, more, erase, decimalSign } = m.keypad;
-  return { less, more, erase, done: m.common.done, decimalSign };
+  const { less, more, erase, decimalSign, range } = m.keypad;
+  return { less, more, erase, done: m.common.done, decimalSign, range };
 }
 
 export function NumberDialog(props: Omit<ComponentProps<typeof SharedNumberDialog>, "labels">) {

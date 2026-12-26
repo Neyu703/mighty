@@ -14,6 +14,8 @@ export interface NumberLabels {
   done: string;
   /** The decimal sign of the language. */
   decimalSign: string;
+  /** Names what a number may be. */
+  range: (min: number, max: number) => string;
 }
 
 interface NumberDialogProps {
@@ -95,7 +97,7 @@ type NumberFieldProps = { labels: NumberLabels } & (
       stacked?: boolean;
       live?: boolean;
     })
-  | Omit<NumberInputProps, "decimalSign">
+  | Omit<NumberInputProps, "decimalSign" | "rangeText">
 );
 
 /** One number of a list or form: typed on the phone's number pad, a duration on the app's own. */
@@ -103,7 +105,7 @@ export function NumberField({ labels, ...field }: NumberFieldProps) {
   return field.kind === "duration" ? (
     <DurationField {...field} labels={labels} />
   ) : (
-    <NumberInput {...field} decimalSign={labels.decimalSign} />
+    <NumberInput {...field} decimalSign={labels.decimalSign} rangeText={labels.range} />
   );
 }
 

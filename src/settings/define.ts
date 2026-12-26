@@ -3,6 +3,8 @@
  * page, all in one place. Knows nothing about workouts.
  */
 
+import { inRange, type Range } from "../shared/number";
+
 export interface Label {
   en: string;
   de: string;
@@ -12,7 +14,7 @@ export type Control =
   | { kind: "toggle" }
   | { kind: "choice"; options: { value: string; label: Label }[] }
   /** "unset" is shown while there is no value, "clear" names the button that removes it. */
-  | { kind: "number"; number: "duration" | "integer" | "decimal"; unset?: Label; clear?: Label };
+  | { kind: "number"; number: "duration" | "integer" | "decimal"; unset?: Label; clear?: Label; range?: Range };
 
 /** What a control shows and hands back. */
 export type Input = boolean | string | number | null;
@@ -96,17 +98,23 @@ export const duration = (label: Label, initial: number): Field<number> => ({
   ],
 });
 
-/** A whole number where 0 means "decide for me". */
-export const count = (label: Label, unset: Label): Field<number> => ({
+/**
+ * A whole number where 0 means "decide for me".
+ * @param range what can be entered; a stored value outside it stays until it is edited
+ */
+export const count = (label: Label, unset: Label, range?: Range): Field<number> => ({
   initial: 0,
   parse: (stored) => (whole(stored) ? stored : undefined),
   rows: [
     {
       id: "",
       label,
-      control: { kind: "number", number: "integer", unset, clear: unset },
+      control: { kind: "number", number: "integer", unset, clear: unset, range },
       read: (value) => value || null,
-      write: (_, input) => Number(input ?? 0),
+      write: (value, input) => {
+        const next = Number(input ?? 0);
+        return input === null || !range || inRange(next, range) ? next : value;
+      },
     },
   ],
 });

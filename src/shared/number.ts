@@ -1,3 +1,8 @@
+/** The values a number may take; both ends count. */
+export type Range = readonly [min: number, max: number];
+
+export const inRange = (value: number, [min, max]: Range): boolean => value >= min && value <= max;
+
 /**
  * Parses user input with decimal comma or point.
  * @returns a non-negative number, or null for empty or invalid input
