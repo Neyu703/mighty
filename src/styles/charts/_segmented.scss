@@ -2,22 +2,17 @@
 .segmented--fill {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  // Each name gets the width it needs, and the row scrolls rather than cuts it off or wraps
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
 
   button {
-    min-width: 0;
-    overflow: hidden;
     padding: 0 4px;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  // From four names on each gets the width it needs, and the row scrolls rather than wraps
   &:has(> :nth-child(4)) {
-    grid-auto-columns: minmax(max-content, 1fr);
-    overflow-x: auto;
-    scrollbar-width: none;
-
     @media (max-width: 359px) {
       button {
         font-size: 0.8125rem;
