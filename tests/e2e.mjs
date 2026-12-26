@@ -42,6 +42,12 @@ await button("Import").click();
 check((await page.getByRole("status").first().textContent()).includes("Imported 10 workouts"), "Strong import");
 
 await button("Workout").click();
+const backups = () => page.getByRole("button", { name: "Save backup" }).count();
+const reminder = page.getByRole("region", { name: "Back up your data" });
+check((await backups()) === 1 && !(await reminder.isVisible()), "the install card offers the only backup");
+await page.locator("aside.card").getByRole("button", { name: "Close" }).click();
+await step();
+check((await backups()) === 1 && (await reminder.isVisible()), "with the card closed the reminder is back");
 await button("Start empty workout").click();
 await button("Add exercises").click();
 await page

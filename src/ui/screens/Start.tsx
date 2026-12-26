@@ -12,7 +12,7 @@ import { WeekGlance } from "../components/WeekGlance";
 import { LogPastWorkout } from "../components/LogPastWorkout";
 import { startWorkout } from "../startWorkout";
 
-export function Start() {
+export function Start({ remindBackup }: { remindBackup: boolean }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const last = useAppSelector(selectWorkouts)[0];
@@ -36,7 +36,7 @@ export function Start() {
       <NextUp />
       <LogPastWorkout />
       {!hasHistory && <ImportButton className="button" />}
-      <BackupReminder />
+      {remindBackup && <BackupReminder />}
       <Programmes />
       <ImportTemplate />
       <TemplateList />

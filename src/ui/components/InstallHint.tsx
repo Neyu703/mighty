@@ -12,14 +12,20 @@ const inBrowserTab = (): boolean =>
   !window.matchMedia("(display-mode: standalone)").matches &&
   !(navigator as Navigator & { standalone?: boolean }).standalone;
 
+/** Whether the hint is still wanted, and how to close it for good. */
+export function useInstallHint(): [wanted: boolean, close: () => void] {
+  const [wanted, setWanted] = useState(() => inBrowserTab() && localStorage.getItem(DISMISSED_KEY) === null);
+  const close = () => {
+    localStorage.setItem(DISMISSED_KEY, "1");
+    setWanted(false);
+  };
+  return [wanted, close];
+}
+
 /** Tab and installed app have separate storage on iOS, so people are told before they collect data. */
-export function InstallHint({ hasData }: { hasData: boolean }) {
+export function InstallHint({ hasData, onClose }: { hasData: boolean; onClose: () => void }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
-  const [shown, setShown] = useState(() => inBrowserTab() && localStorage.getItem(DISMISSED_KEY) === null);
-  if (!shown) {
-    return null;
-  }
   return (
     <aside className="card">
       <h2 className="card__title">{m.install.title(APP_NAME)}</h2>
@@ -31,14 +37,7 @@ export function InstallHint({ hasData }: { hasData: boolean }) {
             {m.settings.backup}
           </button>
         )}
-        <button
-          type="button"
-          className="button button--small button--quiet"
-          onClick={() => {
-            localStorage.setItem(DISMISSED_KEY, "1");
-            setShown(false);
-          }}
-        >
+        <button type="button" className="button button--small button--quiet" onClick={onClose}>
           {m.common.close}
         </button>
       </div>

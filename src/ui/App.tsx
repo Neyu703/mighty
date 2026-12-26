@@ -9,7 +9,7 @@ import { useSplashPreference } from "../splash/preference";
 import { useAppDispatch, useAppSelector } from "../store";
 import { uiSlice, type UiState } from "../store/slices";
 import { Icon } from "./components/Icon";
-import { InstallHint } from "./components/InstallHint";
+import { InstallHint, useInstallHint } from "./components/InstallHint";
 import { Toast } from "./components/Toast";
 import { useLook } from "./theme";
 import { RestWatcher } from "./components/RestBar";
@@ -35,6 +35,8 @@ export function App() {
   const running = useAppSelector((state) => state.editor.workout !== null);
   const hasData = useAppSelector((state) => Object.keys(state.history).length > 0);
   const update = useUpdate();
+  const [hintWanted, closeHint] = useInstallHint();
+  const hinting = hintWanted && !running;
   const keepAwake = useAppSelector((state) => state.settings.keepAwake);
   useWakeLock(running && keepAwake);
   useLook();
@@ -73,8 +75,9 @@ export function App() {
             </button>
           </div>
         )}
-        {!running && ui.tab === "workout" && <InstallHint hasData={hasData} />}
-        {ui.tab === "workout" && <Start />}
+        {hinting && ui.tab === "workout" && <InstallHint hasData={hasData} onClose={closeHint} />}
+        {/* With data the hint offers the backup itself */}
+        {ui.tab === "workout" && <Start remindBackup={!(hinting && hasData)} />}
         {ui.tab === "history" && <History />}
         {ui.tab === "exercises" && (
           <>
