@@ -348,9 +348,7 @@ const openBody = async () => {
 };
 const enterBodyWeight = async (unit, typed) => {
   await button("Enter body weight").click();
-  await page.getByRole("button", { name: new RegExp(`^Body weight \\(${unit}\\)`) }).click();
-  for (const key of typed) await button(key).click();
-  await button("Done").click();
+  await page.getByRole("textbox", { name: new RegExp(`^Body weight \\(${unit}\\)`) }).fill(typed);
 };
 const level = page.locator(".strength__headline");
 
@@ -361,7 +359,7 @@ check(await button("Save").isDisabled(), "a body weight of 0 cannot be saved");
 await button("Cancel").click();
 await step();
 check((await level.count()) === 0, "cancelling enters nothing");
-await enterBodyWeight("kg", ["8", "0"]);
+await enterBodyWeight("kg", "80");
 await shot("25-strength-dialog");
 await button("Save").click();
 await step();
@@ -386,7 +384,7 @@ await button("Back").click();
 await step();
 await button("Workout").click();
 await openRecords();
-await enterBodyWeight("lb", ["1", "7", "6"]);
+await enterBodyWeight("lb", "176");
 await button("Save").click();
 await step();
 check(await page.getByText("at 176 lb body weight").isVisible(), "the body weight can be entered in pounds");
@@ -402,61 +400,77 @@ const field = (label) =>
   page
     .locator("dialog[open]")
     .last()
-    .getByRole("button", { name: new RegExp(`^${label}`) });
+    .getByRole("textbox", { name: new RegExp(`^${label}`) });
 const rowsNamed = (label) => page.getByRole("button", { name: new RegExp(`^${label}`) });
-const fill = async (label, keys) => {
-  await field(label).click();
-  for (const key of keys) await button(key).click();
-  await button("Done").click();
+const fill = async (label, typed) => {
+  await field(label).fill(typed);
+  await field(label).press("Enter");
   await step();
 };
 const focusedText = () => page.evaluate(() => document.activeElement.textContent);
 
 await tab("Plan");
 await step();
-check((await rowsNamed("Height \\(cm\\)").count()) === 1, "the plan asks for the height");
-check((await rowsNamed("Year of birth").count()) === 1, "the plan asks for the year of birth");
+check((await field("Height \\(cm\\)").count()) === 1, "the plan asks for the height");
+check((await field("Year of birth").count()) === 1, "the plan asks for the year of birth");
 check((await rowsNamed("Body weight").count()) === 0, "the plan does not ask for the weight it has");
 await shot("27-plan-missing");
-await field("Height \\(cm\\)").click();
-await button("1").click();
-check((await rowsNamed("Height \\(cm\\)").count()) === 1, "the row stays while its value is typed");
-await page.keyboard.press("Escape");
+check(
+  (await field("Height \\(cm\\)").getAttribute("inputmode")) === "numeric",
+  "whole numbers get the plain number pad",
+);
+await field("Height \\(cm\\)").fill("1");
+check((await field("Height \\(cm\\)").count()) === 1, "the row stays while its value is typed");
+await field("Height \\(cm\\)").press("Escape");
 await step();
-check((await rowsNamed("Height \\(cm\\): Not set").count()) === 1, "cancelling keeps the value missing");
+check((await field("Height \\(cm\\)").inputValue()) === "", "cancelling keeps the value missing");
 
 await tab("Training");
-await fill("Year of birth", ["1", "9", "9", "0"]);
+await fill("Year of birth", "1990");
 check(/^Maximum \d+ bpm$/.test(await focusedText()), "the heart rate zones appear and take the focus");
 
 await tab("Energy");
 await step();
-check((await rowsNamed("Year of birth").count()) === 0, "energy does not ask for the year it has");
-await fill("Height \\(cm\\)", ["1", "8", "0"]);
+check((await field("Year of birth").count()) === 0, "energy does not ask for the year it has");
+await fill("Height \\(cm\\)", "180");
 check((await focusedText()) === "Per day", "the energy need appears and takes the focus");
 
 await tab("Plan");
 await step();
 check(await page.getByText("Set a goal weight to see your plan.").isVisible(), "only the goal is missing");
-await fill("Goal weight", ["1", "6", "5"]);
+await fill("Goal weight", "165");
 check(await page.getByText("Your plan").first().isVisible(), "the plan appears with the goal");
 
 await tab("Body");
 await step();
-await field("Waist \\(cm\\)").click();
-await field("Waist \\(cm\\)").click();
-await button("0").click();
-await button("Done").click();
+await rowsNamed("Waist \\(cm\\)").click();
+await field("Waist \\(cm\\)").fill("0");
 check(await button("Save").isDisabled(), "a waist of 0 cannot be saved");
 await button("Cancel").click();
 await step();
-await field("Waist \\(cm\\)").click();
-await fill("Waist \\(cm\\)", ["8", "5"]);
+await rowsNamed("Waist \\(cm\\)").click();
+check((await field("Waist \\(cm\\)").getAttribute("inputmode")) === "decimal", "measurements get a decimal sign");
+await field("Waist \\(cm\\)").fill("85,55,1x");
+check((await field("Waist \\(cm\\)").inputValue()) === "85,55", "one sign, digits, five characters");
+await field("Waist \\(cm\\)").fill("85");
 await button("Save").click();
 await step();
 check((await rowsNamed("Waist \\(cm\\)").count()) === 0, "the entered waist is no longer asked for");
 check((await focusedText()) === "Weight", "focus stays at the results");
 await shot("28-calculators-filled");
+
+await tab("Plan");
+await step();
+await fill("Goal weight", "72,5");
+check((await field("Goal weight").inputValue()) === "72.5", "a comma is read and shown as the point of the language");
+await fill("Goal weight", "");
+check((await field("Goal weight").inputValue()) === "72.5", "an emptied field without a no-value keeps its value");
+await tab("Training");
+await step();
+await fill("Resting heart rate", "60");
+await button("Resting heart rate: Not set").click();
+await step();
+check((await field("Resting heart rate").inputValue()) === "", "a value is removed with its button");
 
 // Focus rings: none after a tap, there again with the first key of a keyboard
 await page.goto(url);

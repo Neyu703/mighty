@@ -8,14 +8,18 @@ import {
 
 function useNumberLabels(): NumberLabels {
   const m = useMessages();
-  const { less, more, erase, decimalSign, decimalName } = m.keypad;
-  return { less, more, erase, done: m.common.done, decimal: { sign: decimalSign, name: decimalName } };
+  const { less, more, erase, decimalSign } = m.keypad;
+  return { less, more, erase, done: m.common.done, decimalSign };
 }
 
 export function NumberDialog(props: Omit<ComponentProps<typeof SharedNumberDialog>, "labels">) {
   return <SharedNumberDialog {...props} labels={useNumberLabels()} />;
 }
 
-export function NumberField(props: Omit<ComponentProps<typeof SharedNumberField>, "labels">) {
-  return <SharedNumberField {...props} labels={useNumberLabels()} />;
+type FieldProps = ComponentProps<typeof SharedNumberField>;
+/** Takes `labels` away from each kind of field on its own, which `Omit` on the union would merge. */
+type Unlabelled<Props> = Props extends unknown ? Omit<Props, "labels"> : never;
+
+export function NumberField(props: Unlabelled<FieldProps>) {
+  return <SharedNumberField {...(props as FieldProps)} labels={useNumberLabels()} />;
 }

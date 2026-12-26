@@ -117,7 +117,8 @@ textarea.textInput {
   flex-direction: column;
   gap: 6px;
 
-  > span {
+  > span,
+  > label {
     font-size: 0.8125rem;
     color: var(--label-secondary);
   }

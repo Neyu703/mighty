@@ -32,3 +32,7 @@ export function formatClock(totalSeconds: number): string {
   const hours = Math.floor(whole / 3600);
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
 }
+
+/** What may stand in a number field: digits, and for decimals one comma or point. Anything after a second sign goes. */
+export const cleanNumber = (text: string, decimals: boolean): string =>
+  decimals ? text.replace(/[^\d.,]/g, "").replace(/([.,].*?)[.,].*$/, "$1") : text.replace(/\D.*$/, "");

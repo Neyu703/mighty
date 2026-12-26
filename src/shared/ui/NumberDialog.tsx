@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { formatClock, parseClock, parseDecimal } from "../number";
+import { formatClock, parseClock } from "../number";
 import { ERASE, KeyGrid } from "./KeyGrid";
+import { NumberInput, type NumberInputProps } from "./NumberInput";
 import { Prompt } from "./Prompt";
 
 const QUICK_DURATIONS = [60, 90, 120, 180];
@@ -11,14 +12,13 @@ export interface NumberLabels {
   more: (step: number) => string;
   erase: string;
   done: string;
-  /** The decimal sign of the language and its spoken name. */
-  decimal: { sign: string; name: string };
+  /** The decimal sign of the language. */
+  decimalSign: string;
 }
 
 interface NumberDialogProps {
   labels: NumberLabels;
   title: string;
-  kind: "duration" | "decimal" | "integer";
   value: number | null;
   /** Label of the button that removes the value, e.g. "Default" or "Off". */
   clearLabel?: string;
@@ -26,59 +26,47 @@ interface NumberDialogProps {
   onSubmit: (value: number | null) => void;
 }
 
-/** The app's own pad for single values. Durations fill from the right: 130 is 1:30. */
-export function NumberDialog({ title, kind, value, clearLabel, onClose, onSubmit, labels }: NumberDialogProps) {
+/** The app's own pad for durations. It fills from the right: 130 is 1:30. */
+export function NumberDialog({ title, value, clearLabel, onClose, onSubmit, labels }: NumberDialogProps) {
   const [draft, setDraft] = useState("");
-  const duration = kind === "duration";
-  const typed = duration ? parseClock(draft) : parseDecimal(draft);
-  const shown = typed ?? value;
-  const text = duration ? formatClock(shown ?? 0) : (draft || String(value ?? 0)).replace(/[.,]/, labels.decimal.sign);
+  const shown = parseClock(draft) ?? value;
   const submit = (next: number | null) => {
     onSubmit(next);
     onClose();
   };
   const press = (key: string) => {
-    if (key === "," && draft.includes(",")) {
-      return;
-    }
     setDraft((current) => (key === ERASE ? current.slice(0, -1) : (current + key).slice(0, 5)));
   };
   return (
     <Prompt title={title} onClose={onClose}>
       <div className="numberDialog">
-        {duration && (
-          <button
-            type="button"
-            className="chip"
-            aria-label={labels.less(DURATION_STEP)}
-            onClick={() => setDraft(toDigits(Math.max(0, (shown ?? 0) - DURATION_STEP)))}
-          >
-            −{DURATION_STEP}
-          </button>
-        )}
-        <output className="numberDialog__value">{text}</output>
-        {duration && (
-          <button
-            type="button"
-            className="chip"
-            aria-label={labels.more(DURATION_STEP)}
-            onClick={() => setDraft(toDigits((shown ?? 0) + DURATION_STEP))}
-          >
-            +{DURATION_STEP}
-          </button>
-        )}
+        <button
+          type="button"
+          className="chip"
+          aria-label={labels.less(DURATION_STEP)}
+          onClick={() => setDraft(toDigits(Math.max(0, (shown ?? 0) - DURATION_STEP)))}
+        >
+          −{DURATION_STEP}
+        </button>
+        <output className="numberDialog__value">{formatClock(shown ?? 0)}</output>
+        <button
+          type="button"
+          className="chip"
+          aria-label={labels.more(DURATION_STEP)}
+          onClick={() => setDraft(toDigits((shown ?? 0) + DURATION_STEP))}
+        >
+          +{DURATION_STEP}
+        </button>
       </div>
-      {duration && (
-        <div className="chips chips--center">
-          {QUICK_DURATIONS.map((seconds) => (
-            <button key={seconds} type="button" className="chip" onClick={() => submit(seconds)}>
-              {formatClock(seconds)}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="chips chips--center">
+        {QUICK_DURATIONS.map((seconds) => (
+          <button key={seconds} type="button" className="chip" onClick={() => submit(seconds)}>
+            {formatClock(seconds)}
+          </button>
+        ))}
+      </div>
       <div className="keypad keypad--plain">
-        <KeyGrid decimal={kind === "decimal" ? labels.decimal : undefined} eraseLabel={labels.erase} onKey={press} />
+        <KeyGrid eraseLabel={labels.erase} onKey={press} />
       </div>
       <div className={clearLabel ? "prompt__pair" : "prompt__actions"}>
         {clearLabel && (
@@ -97,20 +85,33 @@ export function NumberDialog({ title, kind, value, clearLabel, onClose, onSubmit
 /** Seconds as the digits that would be typed for them. */
 const toDigits = (seconds: number): string => formatClock(seconds).replaceAll(":", "");
 
-interface NumberFieldProps extends Omit<NumberDialogProps, "onClose" | "title" | "onSubmit"> {
-  label: string;
-  /** Text shown while no value is set. */
-  unset?: string;
-  onChange: (value: number | null) => void;
-  stacked?: boolean;
+type NumberFieldProps = { labels: NumberLabels } & (
+  | (Omit<NumberDialogProps, "onClose" | "title" | "onSubmit" | "labels"> & {
+      kind: "duration";
+      label: string;
+      /** Text shown while no value is set. */
+      unset?: string;
+      onChange: (value: number | null) => void;
+      stacked?: boolean;
+      live?: boolean;
+    })
+  | Omit<NumberInputProps, "decimalSign">
+);
+
+/** One number of a list or form: typed on the phone's number pad, a duration on the app's own. */
+export function NumberField({ labels, ...field }: NumberFieldProps) {
+  return field.kind === "duration" ? (
+    <DurationField {...field} labels={labels} />
+  ) : (
+    <NumberInput {...field} decimalSign={labels.decimalSign} />
+  );
 }
 
-export function NumberField({ label, unset, onChange, stacked, ...dialog }: NumberFieldProps) {
+type DurationFieldProps = Extract<NumberFieldProps, { kind: "duration" }>;
+
+function DurationField({ label, unset, onChange, stacked, value, clearLabel, labels }: DurationFieldProps) {
   const [open, setOpen] = useState(false);
-  const { value, kind } = dialog;
-  const written = () =>
-    kind === "duration" ? formatClock(value!) : String(value).replace(".", dialog.labels.decimal.sign);
-  const text = value === null ? (unset ?? "–") : written();
+  const text = value === null ? (unset ?? "–") : formatClock(value);
   return (
     <>
       <div className={stacked ? "field" : "row row--static"}>
@@ -119,7 +120,16 @@ export function NumberField({ label, unset, onChange, stacked, ...dialog }: Numb
           {text}
         </button>
       </div>
-      {open && <NumberDialog {...dialog} title={label} onClose={() => setOpen(false)} onSubmit={onChange} />}
+      {open && (
+        <NumberDialog
+          title={label}
+          value={value}
+          clearLabel={clearLabel}
+          labels={labels}
+          onClose={() => setOpen(false)}
+          onSubmit={onChange}
+        />
+      )}
     </>
   );
 }

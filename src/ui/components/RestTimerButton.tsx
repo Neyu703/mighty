@@ -103,7 +103,6 @@ export function RestTimerButton() {
       {typing && (
         <NumberDialog
           title={m.rest.label}
-          kind="duration"
           value={null}
           onClose={() => setTyping(false)}
           onSubmit={(seconds) => seconds && start(seconds)}

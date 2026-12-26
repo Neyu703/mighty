@@ -124,6 +124,38 @@
   }
 }
 
+// A single value, typed on the phone's number pad
+.numberInput {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+
+  &__field {
+    width: 7.5rem;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--field);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  // In a row the button stands before its field, so the fields stay in one column
+  .row & > .iconButton {
+    order: -1;
+  }
+
+  .field & &__field {
+    flex: 1;
+    width: 100%;
+  }
+}
+
 .row--static {
   flex-wrap: wrap;
 

@@ -7,6 +7,7 @@ import { guessMuscles } from "../../src/core/muscleGuess";
 import { estimate1RM, previousSets, recordsOf, sessionsOf, workoutVolume } from "../../src/core/stats";
 import type { AppData } from "../../src/core/types";
 import { formatClock, fromKg, parseClock, parseDecimal, toKg } from "../../src/core/units";
+import { cleanNumber } from "../../src/shared/number";
 import {
   copyExercises,
   createSet,
@@ -44,6 +45,15 @@ describe("csv", () => {
 });
 
 describe("units", () => {
+  it("keeps what may stand in a number field", () => {
+    expect(["82,5", "82.5.1", "-8 kg", "1x,2,"].map((text) => cleanNumber(text, true))).toEqual([
+      "82,5",
+      "82.5",
+      "8",
+      "1,2",
+    ]);
+    expect(["12.5", "1a2", "70"].map((text) => cleanNumber(text, false))).toEqual(["12", "1", "70"]);
+  });
   it("converts and parses", () => {
     expect(fromKg(toKg(225, "lb"), "lb")).toBe(225);
     expect(fromKg(toKg(80, "kg"), "kg")).toBe(80);

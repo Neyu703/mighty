@@ -152,7 +152,6 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
       {typing && (
         <NumberDialog
           title={m.rest.after(number)}
-          kind="duration"
           value={seconds}
           clearLabel={`${m.editor.restDefault} (${formatClock(fallback)})`}
           onClose={() => setTyping(false)}

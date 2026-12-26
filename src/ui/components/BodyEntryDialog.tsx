@@ -55,6 +55,7 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
         kind="decimal"
         value={typed}
         onChange={setTyped}
+        live
       />
       <label className="field">
         <span>{m.body.date}</span>

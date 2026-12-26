@@ -55,8 +55,8 @@ export function TrainingResults() {
             onChange={takeBest}
           />
         )}
-        <NumberField label={`${m.health.lifted} (${unit})`} kind="decimal" value={lifted} onChange={setLifted} />
-        <NumberField label={m.health.reps} kind="integer" value={reps} onChange={setReps} />
+        <NumberField label={`${m.health.lifted} (${unit})`} kind="decimal" value={lifted} onChange={setLifted} live />
+        <NumberField label={m.health.reps} kind="integer" value={reps} onChange={setReps} live />
       </div>
       <Facts
         title={m.health.estimate}
@@ -81,8 +81,8 @@ export function TrainingResults() {
       )}
       <h3 className="listTitle">{m.health.running}</h3>
       <div className="list">
-        <NumberField label={m.health.distance} kind="decimal" value={km} onChange={setKm} />
-        <NumberField label={m.health.minutes} kind="decimal" value={minutes} onChange={setMinutes} />
+        <NumberField label={m.health.distance} kind="decimal" value={km} onChange={setKm} live />
+        <NumberField label={m.health.minutes} kind="decimal" value={minutes} onChange={setMinutes} live />
       </div>
       <Facts
         title={m.health.forecast}

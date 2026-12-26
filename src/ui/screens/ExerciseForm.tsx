@@ -144,6 +144,7 @@ export function ExerciseForm({ id, name }: { id: string | null; name: string }) 
             stacked
             label={label}
             kind="integer"
+            live
             value={Number(range[position]) || null}
             unset={m.prefs.auto}
             clearLabel={m.prefs.auto}

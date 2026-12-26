@@ -51,14 +51,16 @@ export function SettingRow({ name, row }: SettingRowProps) {
       />
     );
   }
-  return (
-    <NumberField
-      label={label}
-      kind={control.number}
-      value={value as number | null}
-      unset={control.unset && text(control.unset)}
-      clearLabel={control.clear && text(control.clear)}
-      onChange={change}
-    />
+  const field = {
+    label,
+    value: value as number | null,
+    unset: control.unset && text(control.unset),
+    clearLabel: control.clear && text(control.clear),
+    onChange: change,
+  };
+  return control.number === "duration" ? (
+    <NumberField {...field} kind="duration" />
+  ) : (
+    <NumberField {...field} kind={control.number} />
   );
 }
