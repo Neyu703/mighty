@@ -34,7 +34,7 @@ export function WeekGlance() {
     key === "volume" ? `${format.number(fromKg(value, unit), 0)} ${unit}` : format.number(value, 0);
 
   return (
-    <section aria-label={m.weekGlance.title}>
+    <section className="weekSection" aria-label={m.weekGlance.title}>
       <h2 className="listTitle">{m.weekGlance.title}</h2>
       {goal > 0 && <WeekGoal goal={goal} {...streakOf(workouts, goal, now)} />}
       <dl className="card weekGlance">

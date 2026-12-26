@@ -1,10 +1,16 @@
+.weekSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .weekGlance {
   display: grid;
   // Columns as wide as their numbers, so the volume keeps its unit beside it
   grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   gap: 12px;
-  margin: 8px 0 0;
+  margin: 0;
 
   div {
     display: flex;
