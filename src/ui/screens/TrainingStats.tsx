@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { balancesOf, fitTrend, muscleSetsOf, weeksOf, weeksSpanned } from "../../core/insights";
-import { fromKg } from "../../core/units";
+import { fromKg, toKg } from "../../core/units";
 import { yearsOf } from "../../core/yearReview";
 import type { Muscle } from "../../data/muscles";
 import { OVERVIEW_WEEKS, WEEK_METRICS, type OverviewRange, type WeekMetric } from "../../data/insights";
@@ -43,11 +43,13 @@ export function TrainingStats() {
   const count = OVERVIEW_WEEKS[range] ?? weeksSpanned(workouts, now);
   const weeks = weeksOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", count, now, bodyKgAt, factorOf);
   const total = (key: WeekMetric) => weeks.reduce((sum, week) => sum + week[key], 0);
+  /** Stored units in one shown unit: kilograms per pound, seconds per hour. */
+  const unitSize: Partial<Record<WeekMetric, number>> = { volume: toKg(1, unit), seconds: 3600 };
   const write = (key: WeekMetric, value: number) => {
     if (key === "volume") {
       return `${format.number(fromKg(value, unit), 0)} ${unit}`;
     }
-    return key === "seconds" ? `${format.number(value / 3600, 1)} h` : format.number(value, 0);
+    return key === "seconds" ? `${format.number(value / unitSize.seconds!, 1)} h` : format.number(value, 0);
   };
   const showTrend = useAppSelector((state) => state.settings.trendLines);
   const trend = showTrend
@@ -98,6 +100,7 @@ export function TrainingStats() {
                 value: week[metric],
               }))}
               format={(value) => write(metric, value)}
+              unitSize={unitSize[metric]}
               trend={trend?.values}
             />
           </section>

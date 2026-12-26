@@ -7,8 +7,14 @@ export interface Scale {
 
 const STEPS = [1, 2, 2.5, 5, 10];
 
-/** Rounded axis range with at most `intervals` + 1 ticks that contains all values. */
-export function niceScale(values: number[], { zero = false, intervals = 3 } = {}): Scale {
+/**
+ * Rounded axis range with at most `intervals` + 1 ticks that contains all values. The steps are
+ * round in the shown unit, `unitSize` being how many of the values' units make one of it; the
+ * result is in the units of the values again.
+ */
+export function niceScale(stored: number[], { zero = false, intervals = 3, unitSize = 1 } = {}): Scale {
+  // Rounded so that a value entered on a tick is not a hair above it after converting back
+  const values = stored.map((value) => Number((value / unitSize).toFixed(6)));
   let low = zero || values.length === 0 ? 0 : Math.min(...values);
   let high = values.length === 0 ? 1 : Math.max(...values, low);
   if (low === high) {
@@ -32,7 +38,10 @@ export function niceScale(values: number[], { zero = false, intervals = 3 } = {}
   }
   const first = Math.floor(low / step);
   const last = Math.ceil(high / step);
-  const ticks = Array.from({ length: last - first + 1 }, (_, at) => Number(((first + at) * step).toFixed(6)));
+  const ticks = Array.from(
+    { length: last - first + 1 },
+    (_, at) => Number(((first + at) * step).toFixed(6)) * unitSize,
+  );
   return { min: ticks[0]!, max: ticks.at(-1)!, ticks };
 }
 

@@ -84,6 +84,7 @@ export function PlanResults() {
                 value: point.weightKg,
               }))}
               format={weight}
+              unitSize={toKg(1, unit)}
             />
           </section>
         </>

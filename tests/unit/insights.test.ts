@@ -134,6 +134,15 @@ describe("chart scale", () => {
     expect(niceScale([9, 31]).ticks).toEqual([0, 20, 40]);
   });
 
+  it("takes its steps in the shown unit", () => {
+    const pound = 0.45359237;
+    const lb = niceScale([140 * pound, 176 * pound, 200 * pound], { unitSize: pound });
+    expect(lb.ticks.map((tick) => Number((tick / pound).toFixed(6)))).toEqual([140, 160, 180, 200]);
+    const inches = niceScale([76.2, 101.6], { unitSize: 2.54 });
+    expect(inches.ticks.map((tick) => Number((tick / 2.54).toFixed(6)))).toEqual([30, 35, 40]);
+    expect([lb.min, lb.max]).toEqual([lb.ticks[0], lb.ticks.at(-1)]);
+  });
+
   it("finds the closest position", () => {
     expect(nearestIndex([0, 10, 20], 14)).toBe(1);
     expect(nearestIndex([0, 10, 20], 99)).toBe(2);

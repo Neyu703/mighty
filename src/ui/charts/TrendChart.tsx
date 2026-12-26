@@ -17,6 +17,8 @@ interface TrendChartProps {
   /** Accessible name. */
   title: string;
   format: (value: number) => string;
+  /** Stored units in one shown unit, when `format` converts: the axis steps are round in the shown one. */
+  unitSize?: number;
   /** Fitted value per point, drawn as a dashed line. */
   trend?: number[];
   /** Target range shaded behind the data. */
@@ -32,7 +34,7 @@ const PAD = 8;
 const MAX_BAR = 24;
 
 /** A single series with tap or drag read-out. */
-export function TrendChart({ data, kind, title, format, trend, target, goal }: TrendChartProps) {
+export function TrendChart({ data, kind, title, format, unitSize, trend, target, goal }: TrendChartProps) {
   const [measure, width] = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
   const last = data.length - 1;
@@ -42,6 +44,7 @@ export function TrendChart({ data, kind, title, format, trend, target, goal }: T
     [...data.map((datum) => datum.value), ...(trend ?? []), ...(target ?? []), ...(goal === undefined ? [] : [goal])],
     {
       zero: kind === "bar",
+      unitSize,
     },
   );
   const axis = Math.max(...scale.ticks.map((tick) => format(tick).length)) * CHAR_PX + PAD;

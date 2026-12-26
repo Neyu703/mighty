@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { bodyUnit, entriesOf, shownValue } from "../../core/body";
+import { bodyUnit, entriesOf, shownValue, storedValue } from "../../core/body";
 import { withinRange } from "../../core/insights";
 import type { BodyEntry } from "../../core/types";
 import { BODY_KINDS, BODY_METRICS, type BodyKind } from "../../data/body";
@@ -81,6 +81,7 @@ export function Body() {
                   value: point.value,
                 }))}
                 format={write}
+                unitSize={storedValue(kind, 1, units)}
               />
             )}
           </section>

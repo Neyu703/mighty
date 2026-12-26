@@ -3,10 +3,11 @@ import { movedWeight } from "../../core/body";
 import { fitTrend, seriesOf, withinRange } from "../../core/insights";
 import { goalRecordOf, type RecordKey, type Session } from "../../core/stats";
 import { CHART_RANGES, CHARTS, DAYS_PER_MONTH, METRICS, type ChartRange, type MetricKey } from "../../data/insights";
+import { toKg } from "../../core/units";
 import type { Measurement } from "../../data/measurements";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
-import { selectBodyKgAt, selectVolumeFactor } from "../../store/selectors";
+import { selectBodyKgAt, selectUnitOf, selectVolumeFactor } from "../../store/selectors";
 import { Choice } from "../charts/Choice";
 import { TrendChart } from "../charts/TrendChart";
 import { useValueText } from "../useValueText";
@@ -28,6 +29,7 @@ export function ExerciseCharts({ exerciseId, sessions, measurement }: ExerciseCh
   const m = useMessages();
   const format = useFormat();
   const write = useValueText();
+  const unit = useAppSelector(selectUnitOf)(exerciseId);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const factor = useAppSelector(selectVolumeFactor)(exerciseId);
   const [picked, setPicked] = useState<MetricKey | null>(null);
@@ -75,6 +77,7 @@ export function ExerciseCharts({ exerciseId, sessions, measurement }: ExerciseCh
               value: point.value,
             }))}
             format={(value) => write(value, METRICS[metric].unit, exerciseId)}
+            unitSize={METRICS[metric].unit === "weight" ? toKg(1, unit) : 1}
             trend={trend?.values}
             goal={goalValue}
           />
