@@ -41,7 +41,12 @@
   .keypad__next {
     background: var(--tint);
     color: var(--on-tint);
-    font-size: 1.0625rem;
+    // Large text must not break the word apart in its narrow column
+    font-size: min(1.0625rem, 5vw);
+  }
+
+  .keypad__effort {
+    font-size: min(1.375rem, 7vw);
   }
 
   // The keys of the fourth column; digits flow into the other three
