@@ -289,6 +289,12 @@ await wheel("Seconds").press("End");
 await page.locator('[aria-label="Seconds"][aria-valuetext="59 s"]').waitFor({ timeout: 5000 });
 await step();
 check((await wheelsAt()).join() === "2 min,59 s", "the arrow and End keys turn the wheels");
+await wheel("Minutes").hover();
+// The browser divides by the pixel ratio of the screen; a notch arrives as 100 in the page
+await page.mouse.wheel(0, 100 * (await page.evaluate(() => devicePixelRatio)));
+await page.locator('[aria-label="Minutes"][aria-valuetext="3 min"]').waitFor({ timeout: 5000 });
+await step();
+check((await wheelsAt()).join() === "3 min,59 s", "one notch of the mouse wheel moves one number");
 await page.keyboard.press("Escape");
 await step();
 check(await button("Default rest: 2:00").isVisible(), "a cancelled duration changes nothing");
