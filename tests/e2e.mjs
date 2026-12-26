@@ -451,6 +451,31 @@ check((await rowsNamed("Waist \\(cm\\)").count()) === 0, "the entered waist is n
 check((await focusedText()) === "Weight", "focus stays at the results");
 await shot("28-calculators-filled");
 
+// Focus rings: none after a tap, there again with the first key of a keyboard
+await page.goto(url);
+const ring = () =>
+  page.evaluate(() => {
+    const { outlineStyle, outlineOffset } = getComputedStyle(document.activeElement);
+    return outlineStyle === "none" ? "none" : outlineOffset;
+  });
+const onDialog = () => page.evaluate(() => document.activeElement.tagName === "DIALOG");
+await button("Settings").click();
+const appearance = page.getByRole("button", { name: /^Appearance/ });
+await appearance.tap();
+await step();
+check(await onDialog(), "an opened page takes the focus itself");
+await button("Back").tap();
+await step();
+check((await ring()) === "none", "no ring after going back by tap");
+await appearance.press("Enter");
+await step();
+check((await onDialog()) && (await ring()) === "none", "the page opened by keyboard has no ring of its own");
+await page.keyboard.press("Tab");
+check((await ring()) === "-6px", "Tab reaches the back button, with a ring around the icon");
+await page.keyboard.press("Enter");
+await step();
+check((await ring()) === "2px", "focus returns to the opener, ringed for the keyboard");
+
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();
 await server.close();

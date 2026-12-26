@@ -84,8 +84,17 @@ button {
   }
 }
 
+// Focus rings only while a keyboard is in use, see shared/ui/inputKind.ts
+:root {
+  --ring: none;
+
+  &[data-keyboard] {
+    --ring: 2px solid var(--tint);
+  }
+}
+
 :focus-visible {
-  outline: 2px solid var(--tint);
+  outline: var(--ring);
   outline-offset: 2px;
 }
 

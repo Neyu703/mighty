@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { leavesAsCard } from "./leave";
+import { showModal } from "./showModal";
 import { useReturnFocus } from "./useReturnFocus";
 
 interface PromptProps {
@@ -38,7 +39,7 @@ export function Prompt({ title, body, onClose, children, anchor }: PromptProps) 
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
+    showModal(dialog);
     return () => dialog?.close();
   }, []);
   useReturnFocus(anchor);
@@ -60,6 +61,7 @@ export function Prompt({ title, body, onClose, children, anchor }: PromptProps) 
   return (
     <dialog
       ref={attach}
+      tabIndex={-1}
       className={anchor ? "prompt prompt--popover" : "prompt"}
       aria-label={title}
       onCancel={(event) => {

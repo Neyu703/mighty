@@ -67,6 +67,11 @@
   &:active {
     background: var(--fill);
   }
+
+  // Around the icon, inside the 44 px a finger gets
+  &:focus-visible {
+    outline-offset: -6px;
+  }
 }
 
 .textInput,
@@ -283,7 +288,7 @@ a.button {
 }
 
 label.button:focus-within {
-  outline: 2px solid var(--tint);
+  outline: var(--ring);
   outline-offset: 2px;
 }
 

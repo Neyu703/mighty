@@ -8,10 +8,12 @@ import { connectDatabase } from "./db/persist";
 import { de } from "./i18n/de";
 import { en } from "./i18n/en";
 import { createAppStore } from "./store";
+import { watchInputKind } from "./shared/ui/inputKind";
 import { uiSlice } from "./store/slices";
 import { App } from "./ui/App";
 import "./styles/global.scss";
 
+watchInputKind();
 const store = createAppStore();
 const root = createRoot(document.getElementById("root")!);
 const messages = () => (resolveLanguage(store.getState().settings.language, navigator.language) === "de" ? de : en);

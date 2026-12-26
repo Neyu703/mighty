@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { leavesAsSheet } from "./leave";
 import { Icon, type IconName } from "./Icon";
+import { showModal } from "./showModal";
 import { useReturnFocus } from "./useReturnFocus";
 
 /** Drag distance from which releasing closes the sheet. */
@@ -53,7 +54,7 @@ export function Sheet({
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
+    showModal(dialog);
     return () => dialog?.close();
   }, []);
   useReturnFocus();
@@ -193,6 +194,7 @@ export function Sheet({
   return (
     <dialog
       ref={attach}
+      tabIndex={-1}
       className={`sheet${draggable ? " sheet--handle" : ""}${push ? " sheet--push" : ""}${leaving ? " sheet--leaving" : ""}`}
       aria-label={label ?? title}
       onCancel={(event) => {
