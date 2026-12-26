@@ -198,7 +198,12 @@ export function Keypad() {
             {effortKey}
           </>
         ) : (
-          <KeyGrid decimal={!rates} eraseLabel={m.keypad.erase} onKey={type} extra={rates ? effortKey : undefined} />
+          <KeyGrid
+            decimal={rates ? undefined : { sign: m.keypad.decimalSign, name: m.keypad.decimalName }}
+            eraseLabel={m.keypad.erase}
+            onKey={type}
+            extra={rates ? effortKey : undefined}
+          />
         )}
         <button type="button" className="keypad__side" aria-label={m.keypad.hide} title={m.keypad.hide} onClick={close}>
           <Icon name="down" />

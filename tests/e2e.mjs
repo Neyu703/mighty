@@ -65,7 +65,8 @@ check((await weight.textContent()) === "70", "previous weight filled with one ta
 check(await page.getByRole("timer").first().isVisible(), "rest timer runs");
 check(/^1 set\b/.test(await page.locator(".sheet__title small").last().textContent()), "running totals");
 await weight.click();
-for (const key of ["7", "2", ",", "5"]) await button(key).click();
+check((await button("decimal point").textContent()) === ".", "the English pad shows a point");
+for (const key of ["7", "2", "decimal point", "5"]) await button(key).click();
 await button("Next").click();
 await button("6").click();
 await shot("03-keypad");

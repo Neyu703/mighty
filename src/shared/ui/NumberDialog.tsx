@@ -11,6 +11,8 @@ export interface NumberLabels {
   more: (step: number) => string;
   erase: string;
   done: string;
+  /** The decimal sign of the language and its spoken name. */
+  decimal: { sign: string; name: string };
 }
 
 interface NumberDialogProps {
@@ -30,7 +32,7 @@ export function NumberDialog({ title, kind, value, clearLabel, onClose, onSubmit
   const duration = kind === "duration";
   const typed = duration ? parseClock(draft) : parseDecimal(draft);
   const shown = typed ?? value;
-  const text = duration ? formatClock(shown ?? 0) : draft || String(value ?? 0);
+  const text = duration ? formatClock(shown ?? 0) : (draft || String(value ?? 0)).replace(/[.,]/, labels.decimal.sign);
   const submit = (next: number | null) => {
     onSubmit(next);
     onClose();
@@ -76,7 +78,7 @@ export function NumberDialog({ title, kind, value, clearLabel, onClose, onSubmit
         </div>
       )}
       <div className="keypad keypad--plain">
-        <KeyGrid decimal={kind === "decimal"} eraseLabel={labels.erase} onKey={press} />
+        <KeyGrid decimal={kind === "decimal" ? labels.decimal : undefined} eraseLabel={labels.erase} onKey={press} />
       </div>
       <div className={clearLabel ? "prompt__pair" : "prompt__actions"}>
         {clearLabel && (
@@ -106,7 +108,9 @@ interface NumberFieldProps extends Omit<NumberDialogProps, "onClose" | "title" |
 export function NumberField({ label, unset, onChange, stacked, ...dialog }: NumberFieldProps) {
   const [open, setOpen] = useState(false);
   const { value, kind } = dialog;
-  const text = value === null ? (unset ?? "–") : kind === "duration" ? formatClock(value) : String(value);
+  const written = () =>
+    kind === "duration" ? formatClock(value!) : String(value).replace(".", dialog.labels.decimal.sign);
+  const text = value === null ? (unset ?? "–") : written();
   return (
     <>
       <div className={stacked ? "field" : "row row--static"}>
