@@ -1,30 +1,35 @@
-.changes {
+// The change next to an exercise name, and the folded table with all of them
+.changeHead {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
 
-  div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
+  .exercise__name {
+    flex: 1 1 10rem;
+    text-align: left;
+  }
+}
+
+.changeNote {
+  margin: 0 0 0 auto;
+  text-align: right;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-secondary);
+
+  strong,
+  small {
+    display: block;
   }
 
-  dt {
-    flex-basis: 100%;
+  strong {
     font-weight: 600;
   }
 
-  dd {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-  }
-
   small {
-    color: var(--label-secondary);
+    font-size: 0.75rem;
   }
 
   &--up {
@@ -33,5 +38,80 @@
 
   &--down {
     color: var(--red);
+  }
+}
+
+.compare {
+  container-type: inline-size;
+  gap: 0;
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &:not([open]) {
+    padding-block: 2px;
+  }
+
+  &__table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    gap: 12px;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__group,
+  &__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__group {
+    row-gap: 6px;
+
+    h4 {
+      grid-column: 1 / -1;
+      font-size: 0.9375rem;
+    }
+  }
+
+  &__row {
+    position: relative;
+    align-items: baseline;
+
+    > :not(:first-child) {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    &--head {
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+    }
+  }
+
+  // Narrow, or large text: the label gets its own line and the numbers share the next
+  @container (max-width: 22em) {
+    &__table {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__row > :first-child {
+      grid-column: 1 / -1;
+      color: var(--label-secondary);
+    }
+
+    &__row--head > :first-child {
+      display: none;
+    }
   }
 }

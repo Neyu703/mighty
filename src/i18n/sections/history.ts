@@ -18,8 +18,14 @@ const en = {
   savedAsTemplate: "Saved as template",
   deleteTitle: "Delete this workout?",
   deleteBody: "It disappears from history and records.",
-  changesSince: (day: string) => `Since ${day}`,
+  comparedWith: (day: string) => `Compared with ${day}`,
   newExercise: "New this time",
+  sameAsLast: "Same as last time",
+  before: "Before",
+  now: "Now",
+  change: "Change",
+  changeSentence: (label: string, before: string, now: string, difference: string, up: boolean, better: boolean) =>
+    `${label}: ${before} before, ${now} now, ${up ? "up" : "down"} ${difference}, ${better ? "better" : "worse"}`,
   showMore: "Show more",
 };
 
@@ -43,8 +49,14 @@ const de: typeof en = {
   savedAsTemplate: "Als Vorlage gespeichert",
   deleteTitle: "Dieses Training löschen?",
   deleteBody: "Es verschwindet aus Verlauf und Rekorden.",
-  changesSince: (day: string) => `Seit ${day}`,
+  comparedWith: (day: string) => `Verglichen mit ${day}`,
   newExercise: "Neu dabei",
+  sameAsLast: "Wie letztes Mal",
+  before: "Vorher",
+  now: "Jetzt",
+  change: "Änderung",
+  changeSentence: (label, before, now, difference, up, better) =>
+    `${label}: vorher ${before}, jetzt ${now}, ${difference} ${up ? "mehr" : "weniger"}, ${better ? "besser" : "schlechter"}`,
   showMore: "Mehr anzeigen",
 };
 

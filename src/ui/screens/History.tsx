@@ -30,7 +30,7 @@ import { startWorkout } from "../startWorkout";
 import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
-import { WorkoutChanges } from "./WorkoutChanges";
+import { ChangeNote, Comparison, useComparison } from "./WorkoutChanges";
 
 const PAGE = 30;
 
@@ -220,6 +220,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
   const [removing, setRemoving] = useState(false);
   const [retiming, setRetiming] = useState(false);
   const [saved, setSaved] = useState(false);
+  const comparison = useComparison(workout);
   if (!workout) {
     return null;
   }
@@ -228,17 +229,19 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
     <Sheet title={workout.name} onClose={close}>
       <p className="hint">{line(workout)}</p>
       {workout.notes && <p className="notes">{workout.notes}</p>}
-      <WorkoutChanges workout={workout} />
       <Rating workout={workout} />
       {workout.exercises.map((entry) => (
         <section key={entry.id} className={`card${entry.supersetId ? " exercise--superset" : ""}`}>
-          <button
-            type="button"
-            className="exercise__name"
-            onClick={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: entry.exerciseId }))}
-          >
-            {exercises.get(entry.exerciseId)?.name ?? "?"}
-          </button>
+          <div className="changeHead">
+            <button
+              type="button"
+              className="exercise__name"
+              onClick={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: entry.exerciseId }))}
+            >
+              {exercises.get(entry.exerciseId)?.name ?? "?"}
+            </button>
+            <ChangeNote comparison={comparison} exerciseId={entry.exerciseId} />
+          </div>
           {entry.notes && <p className="notes">{entry.notes}</p>}
           <ol className="setLines">
             {entry.sets.map((set) => (
@@ -252,6 +255,7 @@ export function WorkoutDetail({ workoutId }: { workoutId: string }) {
           </ol>
         </section>
       ))}
+      <Comparison comparison={comparison} />
       <button
         type="button"
         className="button button--primary"
