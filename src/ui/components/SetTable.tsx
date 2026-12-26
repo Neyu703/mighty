@@ -18,7 +18,7 @@ interface SetTableProps {
   entry: WorkoutExercise;
   exercise: Exercise;
   /** Id of the set that is collapsing before it is removed. */
-  leaving: string | null;
+  leaving: string[];
   onOpenMenu: (setId: string, anchor: HTMLElement) => void;
   onRemove: (set: SetEntry) => void;
   onChange: (set: SetEntry, changes: Partial<SetEntry>, keep?: boolean) => void;
@@ -91,7 +91,7 @@ export function SetTable({ target, entry, exercise, leaving, onOpenMenu, onRemov
             record={records?.has(set.id) ?? false}
             columns={columns}
             appear={settled.current}
-            leaving={leaving === set.id}
+            leaving={leaving.includes(set.id)}
             timed={set.id === timed || set.id === timing}
             shaken={shaken === set.id}
             onShakeEnd={() => setShaken(null)}

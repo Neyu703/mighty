@@ -32,6 +32,8 @@ export interface UiState {
   restInView: boolean;
   /** Exercise to bring into view, e.g. the next one of a superset. */
   jump: { entryId: string; at: number } | null;
+  /** Exercises and sets collapsing before they are taken out. */
+  leaving: string[];
 }
 
 export interface ActiveField {
@@ -66,6 +68,7 @@ const INITIAL_UI: UiState = {
   field: null,
   restInView: false,
   jump: null,
+  leaving: [],
 };
 
 export const uiSlice = createSlice({

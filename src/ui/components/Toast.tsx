@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { leavesAsToast } from "../../shared/ui/leave";
+import { stay } from "../../store/leaving";
 import { editorSlice, programmesSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { undoMerge } from "../actions";
 
@@ -76,6 +77,9 @@ export function Toast() {
               type="button"
               className="toast__action"
               onClick={() => {
+                if (toast.kind === "setRemoved" || toast.kind === "entryChanged") {
+                  dispatch(stay(toast.kind === "setRemoved" ? toast.set.id : toast.entry.id));
+                }
                 dispatch(
                   toast.kind === "templateRemoved"
                     ? templatesSlice.actions.saved([toast.template])

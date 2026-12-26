@@ -22,7 +22,7 @@ const EMPTY_EDITOR: EditorState = { workout: null, template: null, past: null, r
 /** Which of the documents an editor action changes. */
 export type Target = "workout" | "template" | "past";
 
-interface EntryRef {
+export interface EntryRef {
   target: Target;
   entryId: string;
 }
@@ -196,7 +196,12 @@ export const editorSlice = createSlice({
       }
     },
     setRestored: (state, action: PayloadAction<EntryRef & { set: SetEntry; index: number }>) => {
-      entryOf(state, action.payload)?.sets.splice(action.payload.index, 0, action.payload.set);
+      const { index, set } = action.payload;
+      const sets = entryOf(state, action.payload)?.sets;
+      // Still there when the undo came before the row had left
+      if (sets && !sets.some((item) => item.id === set.id)) {
+        sets.splice(index, 0, set);
+      }
     },
     restStarted: (state, action: PayloadAction<{ seconds: number; now: number; setId?: string }>) => {
       const { seconds, now, setId } = action.payload;

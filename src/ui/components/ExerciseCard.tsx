@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExerciseMap } from "../../store/selectors";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { restOf } from "../../core/workout";
+import { removeEntryLeaving, removeSetLeaving } from "../../store/leaving";
 import { useCollapse } from "../../shared/ui/useCollapse";
 import { ExerciseMenu } from "./ExerciseMenu";
 import { Icon } from "./Icon";
@@ -21,8 +22,6 @@ import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNo
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { VolumeHint } from "../../features/volume/VolumeHint";
-
-const LEAVE_MS = 180;
 
 interface ExerciseCardProps {
   target: Target;
@@ -45,7 +44,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const [pinning, setPinning] = useState(false);
   const [interval, setIntervalOpen] = useState(false);
   const [setMenuId, setSetMenuId] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState<string | null>(null);
+  const leaving = useAppSelector((state) => state.ui.leaving);
   const jumpedAt = useAppSelector((state) => (state.ui.jump?.entryId === entry.id ? state.ui.jump.at : 0));
   useEffect(() => {
     // An old jump must not scroll again when the workout is reopened
@@ -55,7 +54,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       card.current?.animate?.([{ background: "var(--tint-wash)" }, { background: "transparent" }], 1200);
     }
   }, [jumpedAt]);
-  const card = useCollapse<HTMLElement>(appear, leaving === entry.id);
+  const card = useCollapse<HTMLElement>(appear, leaving.includes(entry.id));
 
   if (!exercise || !entries) {
     return null;
@@ -82,25 +81,13 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
   const change = (set: SetEntry, changes: Partial<SetEntry>, keep = false) =>
     dispatch(editorSlice.actions.setChanged({ ...ref, setId: set.id, changes, keep }));
 
-  /** Lets a row or block collapse before it is taken out. */
-  const leaveThen = (id: string, remove: () => void) => {
-    setLeaving(id);
-    setTimeout(() => {
-      setLeaving(null);
-      remove();
-    }, LEAVE_MS);
-  };
-
   const removeEntry = () => {
-    dispatch(uiSlice.actions.uiChanged({ toast: { kind: "entryChanged", target, entry, index, change: "removed" } }));
     setMenu(false);
-    leaveThen(entry.id, () => dispatch(editorSlice.actions.entryRemoved(ref)));
+    dispatch(removeEntryLeaving(ref));
   };
 
   const removeSet = (set: SetEntry) => {
-    const position = entry.sets.indexOf(set);
-    leaveThen(set.id, () => dispatch(editorSlice.actions.setRemoved({ ...ref, setId: set.id })));
-    dispatch(uiSlice.actions.uiChanged({ toast: { kind: "setRemoved", ...ref, set, index: position } }));
+    dispatch(removeSetLeaving(ref, set.id));
     setSetMenuId(null);
   };
 

@@ -106,7 +106,7 @@ export function SetRow({
 
   return (
     <SetBlock done={set.done} appear={appear} leaving={leaving}>
-      <SwipeRow label={m.editor.removeSet} onRemove={onRemove}>
+      <SwipeRow label={m.editor.removeSet} leaving={leaving} onRemove={onRemove}>
         <div className={`sets__row${shaken ? " sets__row--missing" : ""}`} onAnimationEnd={onShakeEnd}>
           <button
             type="button"

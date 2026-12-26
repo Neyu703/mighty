@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 /** Movement from which a touch counts as a swipe and no longer as a tap. */
 const SLOP_PX = 10;
@@ -12,6 +12,8 @@ interface SwipeRowProps {
   /** Shown in the area that opens up. */
   label: string;
   onRemove: () => void;
+  /** The row is collapsing; if that is called off, it slides back. */
+  leaving: boolean;
   children: ReactNode;
 }
 
@@ -23,7 +25,7 @@ interface Gesture {
 }
 
 /** A row that can be swiped to the left to remove it; scrolling up and down stays with the browser. */
-export function SwipeRow({ label, onRemove, children }: SwipeRowProps) {
+export function SwipeRow({ label, onRemove, leaving, children }: SwipeRowProps) {
   const content = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLSpanElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -34,6 +36,14 @@ export function SwipeRow({ label, onRemove, children }: SwipeRowProps) {
     Object.assign(content.current!.style, { transition, translate: offset ? `${-offset}px 0` : "" });
     Object.assign(under.current!.style, { transition, width: `${offset}px` });
   };
+
+  const left = useRef(leaving);
+  useLayoutEffect(() => {
+    if (left.current && !leaving) {
+      place(0, true);
+    }
+    left.current = leaving;
+  }, [leaving]);
 
   const move = (event: PointerEvent<HTMLElement>) => {
     const current = gesture.current;
