@@ -115,14 +115,21 @@ function madeUp(settings) {
 const settled = (page) =>
   page.evaluate(async () => {
     const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
-    await frame();
-    await Promise.all(
-      document
+    // With reduced motion every change is still a transition of 0.01 ms, inherited colours and sizes too: each
+    // level of the page starts its own a frame after the one above. So two frames in a row have to be still, which
+    // also lets a change of the colour scheme reach the app
+    // Bounded, so that something that never comes to rest cannot hold the walk up for ever
+    for (let still = 0, frames = 0; still < 2 && frames < 100; still += 1, frames += 1) {
+      await frame();
+      const moving = document
         .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-        .map((animation) => animation.finished.catch(() => undefined)),
-    );
-    await frame();
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().endTime !== Infinity && animation.playState !== "finished",
+        );
+      if (moving.length > 0) still = -1;
+      await Promise.all(moving.map((animation) => animation.finished.catch(() => undefined)));
+    }
   });
 
 /** Runs in the page: the faults of the open dialog, or of the page without one. */
@@ -259,18 +266,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
   const session = await context.newCDPSession(page);
   await session.send("Page.enable");
   /** The text size of the browser, as someone who reads large would set it. */
-  const textSize = async (standard) => {
-    await session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
-    // Changed while the page is up, Chromium may leave some elements at the old inherited size; a root size
-    // that differs for a moment makes it resolve all of them again
-    await page.evaluate(() => {
-      const root = document.documentElement;
-      root.style.fontSize = "1px";
-      void document.body.offsetHeight;
-      root.style.fontSize = "";
-      void document.body.offsetHeight;
-    });
-  };
+  const textSize = (standard) => session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
 
   let count = 0;
   const dialogs = () => page.locator("dialog[open]");
@@ -302,6 +298,10 @@ async function walk(browser, url, { name, locale, data }, section, report) {
     await contrast(where, "dark", ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
     await page.emulateMedia({ colorScheme: "light" });
     await settled(page);
+    if (!(await page.evaluate(() => document.documentElement.dataset.theme === "light"))) {
+      report(`${name} light`, where, "the page is not light");
+    }
+    await picture(where, "light");
     await contrast(where, "light", { type: "rule", values: ["color-contrast"] });
     await page.emulateMedia({ colorScheme: "dark" });
     await textSize(32);
@@ -331,6 +331,20 @@ async function walk(browser, url, { name, locale, data }, section, report) {
     await nav().nth(tab).click();
     await settled(page);
   };
+
+  /** The default theme is dark whatever the phone prefers, so the one that follows the phone is chosen. */
+  async function followPhone() {
+    await home(3);
+    await page
+      .locator(".settings__menu button.row")
+      .filter({ hasText: /^(Appearance|Aussehen)/ })
+      .click();
+    await top().locator(".sheet__body button.row").first().click();
+    const system = top().locator(".sheet__body ul.list button.row").last();
+    await system.click();
+    await top().locator(".sheet__body ul.list button.row[aria-pressed=true]").last().waitFor();
+    await settled(page);
+  }
 
   const failed = (where, error) => report(name, where, `not reached: ${error.message.split("\n")[0]}`);
 
@@ -605,6 +619,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
       await top().locator(".button--primary").click();
       await page.locator(".toast").first().waitFor();
     }
+    await followPhone();
     await sections[section]();
   } catch (error) {
     failed(section, error);
