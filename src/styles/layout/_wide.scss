@@ -4,10 +4,6 @@
   display: contents;
 }
 
-.wide > .listTitle {
-  margin-bottom: -12px;
-}
-
 @media (min-width: 720px) {
   .page--wide {
     max-width: 1100px;
@@ -20,7 +16,6 @@
 
       > .listTitle {
         grid-column: 1 / -1;
-        margin-bottom: 0;
       }
     }
 
