@@ -203,6 +203,11 @@
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
+
+    // Scrolls with whole words instead of squeezing the names until they break
+    button {
+      flex: none;
+    }
   }
 }
 
