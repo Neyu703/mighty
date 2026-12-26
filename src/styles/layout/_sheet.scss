@@ -78,7 +78,11 @@
 
   &__bar {
     position: relative;
+    // Over the strip for swiping back, which a title on several lines would otherwise reach into
+    z-index: 1;
     display: flex;
+    // With large text the action takes its own line rather than squeeze the title into a column
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: calc(6px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px
@@ -91,11 +95,11 @@
   }
 
   &__title {
-    flex: 1;
+    flex: 1 1 4em;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    // Large text breaks a long name onto further lines instead of cutting it off
+    overflow-wrap: anywhere;
+    hyphens: auto;
     font-size: 1.0625rem;
     font-variant-numeric: tabular-nums;
   }

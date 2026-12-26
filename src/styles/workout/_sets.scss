@@ -1,6 +1,9 @@
 .sets {
   display: flex;
   flex-direction: column;
+  // Keeps the green of ticked sets behind their rows and in front of the sheet. On each set it would let the
+  // next one cover the pause line of the one before, 2 px of its hit area
+  isolation: isolate;
 
   &__row {
     display: grid;
@@ -127,7 +130,9 @@
       transform: scale(0.88);
     }
 
-    &[aria-pressed="true"] {
+    // The preview of the colours has a tick that is not a button
+    &[aria-pressed="true"],
+    &[data-pressed="true"] {
       background: var(--green);
       color: var(--on-green);
       animation: pop 0.35s var(--ease-spring);
@@ -177,8 +182,6 @@
   --end: var(--gutter-right, 16px);
 
   position: relative;
-  // Keeps the green behind the set and in front of the sheet
-  isolation: isolate;
   margin: 0 calc(-1 * var(--end)) -2px calc(-1 * var(--start));
   // Room for the pause line to reach past the set, or the clipping would cut its hit area
   padding: 0 var(--end) 2px var(--start);

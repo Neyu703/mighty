@@ -64,6 +64,23 @@
     white-space: nowrap;
   }
 
+  // In em, so with large text the value goes under its title instead of being cut off
+  @media (max-width: 18em) {
+    &__menu .row {
+      flex-wrap: wrap;
+    }
+
+    &__menu .row__text {
+      flex-basis: 0;
+    }
+
+    &__value {
+      order: 1;
+      flex-basis: 100%;
+      white-space: normal;
+    }
+  }
+
   &__reset {
     align-self: center;
   }

@@ -198,6 +198,12 @@
     // "anywhere" would make a single letter the smallest width
     overflow-wrap: break-word;
   }
+
+  > .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 
 .list--scroll {
@@ -242,14 +248,18 @@
 
 // The preview stays in view while colours are changed below it
 .themePreview {
-  position: sticky;
-  top: -12px;
-  z-index: 1;
   overflow: hidden;
   padding: 8px 16px;
   border-radius: var(--radius-card);
   background: var(--bg);
   border: 1px solid var(--separator);
+
+  // In em, so with large text it scrolls away instead of covering what is changed below it
+  @media (min-height: 36em) {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+  }
 }
 
 // The preview's cells are not buttons, so they centre their text themselves
