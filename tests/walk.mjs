@@ -161,7 +161,10 @@ function measure() {
         const range = document.createRange();
         range.setStart(child, index);
         range.setEnd(child, index + number.length);
-        if (range.getClientRects().length > 1) faults.push(`broken number ${number}: ${label(node)}`);
+        if (range.getClientRects().length > 1)
+          faults.push(
+            `broken number ${number} in ${node.clientWidth} px at ${getComputedStyle(node).fontSize}: ${label(node)}`,
+          );
       }
     }
     // One value alone in a control sits in its middle
@@ -419,6 +422,9 @@ async function walk(browser, url, { name, locale, data }, section, report) {
       await top().locator(".button--primary").first().click();
       await top().locator(".list button.row").first().click();
       await top().locator(".button--primary").last().click();
+      // The next step loads the page anew, so the exercise has to be in the workout first
+      await top().locator("button.cell").first().waitFor();
+      await settled(page);
       for (const face of faces) {
         await step(`workout in ${face}`, async () => {
           await show(face);
