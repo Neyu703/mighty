@@ -64,7 +64,7 @@ export function WarmupButton({ target, entryId, exercise, sets, onAdded }: Warmu
         onAdded();
       }}
     >
-      {m.editor.addWarmup(format.decimals(ramp.map((set) => fromKg(set.weight, unit)).join("\u00a0·\u00a0")))}
+      {m.editor.addWarmup(format.decimals(ramp.map((set) => fromKg(set.weight, unit)).join("\u00a0· ")))}
     </button>
   );
 }

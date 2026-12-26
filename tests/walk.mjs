@@ -1,5 +1,5 @@
 // Opens every screen, sheet and menu of the production build and measures what a look at the phone would find:
-// sideways scrolling, cut-off text, values off the middle of their field, broken values, headings without a
+// sideways scrolling, cut-off text, numbers broken over two lines, values off the middle of their field, broken values, headings without a
 // gap, small hit areas and what axe reports. Buttons are found by walking the page, not by name, so that a new settings page
 // or sheet is covered without touching this file.
 // Each place is measured at normal and 200 % text and checked for contrast in the dark and the light theme.
@@ -15,7 +15,7 @@ const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const shots = process.env.WALK_SHOTS;
 
 // The order decides what shares a shard: of four, the first takes history and body, the two short ones
-const SECTIONS = ["history", "settings", "exercises", "start", "body"];
+const SECTIONS = ["history", "settings", "exercises", "start", "body", "typefaces"];
 
 /** Language and units change what is written, so each is walked; the empty app only once. */
 const VARIANTS = [
@@ -134,8 +134,9 @@ function measure() {
   const shown = (node) =>
     node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
     !node.closest("[inert], svg, .visuallyHidden, .wheels");
-  const wide = [document.documentElement, ...root.querySelectorAll(".sheet__body")];
-  if (wide.some((node) => node.scrollWidth > node.clientWidth + 1)) {
+  const wide = [document.documentElement, ...root.querySelectorAll("main, .sheet__body")];
+  // A phone widens the page to what is in it, so that nothing on it looks too wide: the screen tells
+  if (innerWidth > screen.width + 1 || wide.some((node) => node.scrollWidth > node.clientWidth + 1)) {
     faults.push("scrolls sideways");
   }
   for (const node of root.querySelectorAll("*")) {
@@ -153,6 +154,15 @@ function measure() {
     }
     if (ownText && !scroller && (box.right > innerWidth + 1 || box.left < -1)) {
       faults.push(`past the edge: ${label(node)}`);
+    }
+    for (const child of node.childNodes) {
+      if (child.nodeType !== 3) continue;
+      for (const { 0: number, index } of child.textContent.matchAll(/\d+(?:[.,]\d+)?/g)) {
+        const range = document.createRange();
+        range.setStart(child, index);
+        range.setEnd(child, index + number.length);
+        if (range.getClientRects().length > 1) faults.push(`broken number ${number}: ${label(node)}`);
+      }
     }
     // One value alone in a control sits in its middle
     if (node.matches(".button, .chip, .pickerButton, [role=radio], .tabBar button") && node.children.length === 0) {
@@ -372,6 +382,52 @@ async function walk(browser, url, { name, locale, data }, section, report) {
   };
 
   const sections = {
+    // The typefaces of the settings differ in width, which large text shows first
+    async typefaces() {
+      const faces = ["system", "rounded", "serif", "mono"];
+      const show = async (face) => {
+        await home(0);
+        await page.evaluate((chosen) => (document.documentElement.dataset.typeface = chosen), face);
+      };
+      for (const face of faces) await step(`start in ${face}`, () => show(face));
+      // The month and the totals: two-digit days and the longest numbers
+      for (const face of data ? faces : []) {
+        for (const [name, index] of [
+          ["calendar", 1],
+          ["statistics", 2],
+        ]) {
+          await step(`${name} in ${face}`, async () => {
+            await view(index);
+            await page.evaluate((chosen) => (document.documentElement.dataset.typeface = chosen), face);
+          });
+        }
+      }
+      // The offer of a backup only shows once the one to install the app is closed
+      await show("system");
+      await page.locator("main .card__actions .button--quiet").click();
+      if (data) {
+        for (const face of faces) {
+          await step(`start with the backup offer in ${face}`, async () => {
+            await show(face);
+            await page.locator(".backupNotice").waitFor();
+          });
+        }
+      }
+      // Once, for all typefaces: a running workout with an exercise that was trained before
+      await show("system");
+      await page.locator("main .button--primary").first().click();
+      await top().locator(".button--primary").first().click();
+      await top().locator(".list button.row").first().click();
+      await top().locator(".button--primary").last().click();
+      for (const face of faces) {
+        await step(`workout in ${face}`, async () => {
+          await show(face);
+          await page.locator(".resumeBar").click();
+          await top().locator("button.cell").first().waitFor();
+        });
+      }
+    },
+
     async start() {
       await step("start", () => home(0));
       await open("start", () => home(0), "main", 2);

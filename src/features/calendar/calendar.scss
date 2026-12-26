@@ -36,6 +36,8 @@
     border: 2px solid transparent;
     border-radius: 50%;
     line-height: 1.1;
+    // Seven share the width of a phone, however large the text
+    font-size: min(1rem, 6vw);
 
     small {
       font-size: 0.625rem;

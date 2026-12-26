@@ -4,6 +4,8 @@
   // Keeps the green of ticked sets behind their rows and in front of the sheet. On each set it would let the
   // next one cover the pause line of the one before, 2 px of its hit area
   isolation: isolate;
+  // Measured in text sizes, so that large text rearranges the rows as a narrow screen would
+  container-type: inline-size;
 
   &__row {
     display: grid;
@@ -137,6 +139,35 @@
       color: var(--on-green);
       animation: pop 0.35s var(--ease-spring);
     }
+  }
+}
+
+// Large text: what was done last time moves to a line of its own, so that the numbers keep their width
+@container (max-width: 17em) {
+  .sets .sets__row {
+    grid-template-columns: 44px repeat(var(--fields), minmax(0, 1fr)) 44px;
+    row-gap: 0;
+  }
+
+  .sets.sets--template .sets__row {
+    grid-template-columns: 44px repeat(var(--fields), minmax(0, 1fr));
+  }
+
+  .sets .sets__previous {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .sets:not(.sets--noPrevious) .sets__row--head > :nth-child(2) {
+    display: none;
+  }
+
+  .sets .sets__row--head {
+    font-size: min(0.875rem, 4vw);
+  }
+
+  .sets .cell {
+    font-size: min(1.0625rem, 7vw);
   }
 }
 

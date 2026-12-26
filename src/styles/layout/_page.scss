@@ -70,6 +70,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    container-type: inline-size;
 
     .button {
       flex: 1 1 140px;
@@ -222,5 +223,12 @@
   &__records {
     font-size: 0.875rem;
     font-weight: 600;
+  }
+}
+
+// Large text in a wide typeface: a long label takes two lines rather than widen the page
+@container (max-width: 17em) {
+  .card__actions .button {
+    white-space: normal;
   }
 }
