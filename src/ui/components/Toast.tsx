@@ -5,13 +5,14 @@ import { leavesAsToast } from "../../shared/ui/leave";
 import { stay } from "../../store/leaving";
 import { editorSlice, programmesSlice, templatesSlice, uiSlice } from "../../store/slices";
 import { undoMerge } from "../actions";
+import { Icon } from "./Icon";
 
 const TOAST_MS = 5000;
 /** Undoing a merge deserves a second look. */
 const MERGED_MS = 12_000;
 
 /** Rendered inside the open sheet, because a modal dialog makes everything outside it unclickable. */
-export function Toast() {
+export function Toast({ closable = false }: { closable?: boolean }) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const toast = useAppSelector((state) => state.ui.toast);
@@ -93,6 +94,16 @@ export function Toast() {
               }}
             >
               {m.common.undo}
+            </button>
+          )}
+          {closable && (
+            <button
+              type="button"
+              className="toast__close"
+              aria-label={m.common.close}
+              onClick={() => dispatch(uiSlice.actions.uiChanged({ toast: null }))}
+            >
+              <Icon name="close" />
             </button>
           )}
         </div>

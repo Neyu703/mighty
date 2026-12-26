@@ -65,9 +65,10 @@
   position: fixed;
   inset: auto 16px calc(var(--tab-bar) + env(safe-area-inset-bottom) + 12px);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: flex-end;
+  gap: 4px 16px;
   z-index: 20;
   max-width: 420px;
   margin: 0 auto;
@@ -78,17 +79,37 @@
   background: var(--label);
   color: var(--bg);
 
+  // With large text the buttons take their own line rather than squeeze the words into a column
+  > span {
+    flex: 1 1 9em;
+    min-width: 0;
+  }
+
   &__action {
     min-height: 44px;
     padding: 0 8px;
     font-weight: 700;
     text-decoration: underline;
   }
+
+  &__close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .sheet__footer .toast {
   position: static;
   margin-bottom: 8px;
+}
+
+// Over the head of the sheet while the number pad is open: at large text there is no room beside it
+.sheet__footer:has(.keypad) .toast {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + 8px) 8px auto;
 }
 
 .folder__bar {

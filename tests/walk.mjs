@@ -205,6 +205,25 @@ function measure() {
   return faults;
 }
 
+/** Runs in the page: what a message over the number pad takes away from what is being typed. */
+function padFaults() {
+  const root = [...document.querySelectorAll("dialog[open]")].at(-1);
+  const faults = [];
+  if (root.querySelector(".keypad").getBoundingClientRect().bottom > innerHeight + 1) {
+    faults.push("number pad leaves the screen");
+  }
+  const cell = root.querySelector(".cell--active");
+  cell.scrollIntoView({ block: "nearest", behavior: "instant" });
+  const box = cell.getBoundingClientRect();
+  const seen = [box.top + 2, box.bottom - 2].every((y) =>
+    cell.contains(document.elementFromPoint(box.left + box.width / 2, y)),
+  );
+  if (!seen) faults.push("the edited set cannot be seen");
+  const message = root.querySelector(".toast").getBoundingClientRect();
+  if (message.top < 0 || message.bottom > innerHeight) faults.push("the message leaves the screen");
+  return faults;
+}
+
 async function walk(browser, url, { name, locale, data }, section, report) {
   const context = await browser.newContext({
     ...devices["iPhone 13"],
@@ -374,6 +393,37 @@ async function walk(browser, url, { name, locale, data }, section, report) {
         await top().locator(".button--primary").last().click();
       });
       await step("number pad", () => top().locator("button.cell").first().click());
+      // The message is gone after a few seconds, so large text is set first and it is measured once
+      const where = "message above the number pad";
+      try {
+        await workout();
+        await textSize(32);
+        // One set has to stay for the pad to write into
+        await top().locator(".button--add").first().click();
+        await top().locator(".sets__mark").first().click();
+        await top().locator(".button--danger").click();
+        await top().locator("button.cell").first().click();
+        await top().locator(".keypad").waitFor();
+        await settled(page);
+        for (const fault of await page.evaluate(padFaults)) report(`${name} 200 %`, where, fault);
+        await picture(where, "200");
+        for (const fault of await page.evaluate(measure)) {
+          // The message lies over the head of the sheet for a moment
+          if (!/ under (toast\S*|span) /.test(fault)) report(`${name} 200 %`, where, fault);
+        }
+        const room = () =>
+          top()
+            .locator(".sheet__body")
+            .evaluate((body) => body.clientHeight);
+        const beside = await room();
+        await top().locator(".toast__close").click({ timeout: 1000 });
+        await top().locator(".toast").waitFor({ state: "detached" });
+        if ((await room()) > beside) report(`${name} 200 %`, where, "the message takes room from the sets");
+      } catch (error) {
+        failed(where, error);
+      } finally {
+        await textSize(16);
+      }
       await open("workout", workout, "dialog[open]");
     },
 

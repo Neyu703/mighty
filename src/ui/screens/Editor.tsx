@@ -165,7 +165,7 @@ export function Editor({ target }: { target: Target }) {
       draggable={!past}
       footer={
         <>
-          <Toast />
+          <Toast closable={Boolean(keypad)} />
           {keypad ? <Keypad /> : running && <RestBar />}
         </>
       }
