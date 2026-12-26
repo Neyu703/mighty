@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { recordCounts, summaryOf } from "../../src/core/records";
+import { monthOf, monthReportOf } from "../../src/core/monthReport";
+import { exercisesWithRecords, recordCounts, summaryOf } from "../../src/core/records";
 import { bestSetOf } from "../../src/core/stats";
+import { yearReviewOf } from "../../src/core/yearReview";
 import type { Measurement } from "../../src/data/measurements";
 import { createAppStore } from "../../src/store";
 import { selectRecordCounts } from "../../src/store/selectors";
@@ -92,10 +94,7 @@ describe("records per workout", () => {
       const summary = summaryOf(item, history, measurementOf).filter((part) =>
         item.exercises.some((own) => own.exerciseId === part.exerciseId && own.sets.length > 0),
       );
-      expect([item.id, counts.get(item.id)]).toEqual([
-        item.id,
-        summary.reduce((total, part) => total + part.records.length, 0),
-      ]);
+      expect([item.id, counts.get(item.id)]).toEqual([item.id, exercisesWithRecords(summary)]);
     }
     expect(counts.get("a")).toBe(0);
     expect(counts.get("d")).toBeGreaterThan(0);
@@ -106,5 +105,22 @@ describe("records per workout", () => {
     store.dispatch(historySlice.actions.saved(history));
     // Unknown exercises count as reps, so only the sixth rep of "d" is a record
     expect(selectRecordCounts(store.getState()).get("d")).toBeGreaterThan(0);
+  });
+});
+
+describe("record counts", () => {
+  const at = (day: number) => new Date(2026, 2, day, 12).getTime();
+  const lift = (id: string, day: number, weight: number) =>
+    workout(id, at(day), [entry("bench", [set({ weight, reps: 5, done: true })])]);
+  const history = [lift("a", 2, 100), lift("b", 9, 110)];
+  const measurementOf = (): Measurement => "weightReps";
+
+  it("counts an exercise once, however many records one set breaks, the same everywhere", () => {
+    const [bench] = summaryOf(history[1]!, history, measurementOf);
+    expect(bench!.records.length).toBeGreaterThan(1);
+    expect(exercisesWithRecords(summaryOf(history[1]!, history, measurementOf))).toBe(1);
+    expect(recordCounts(history, measurementOf).get("b")).toBe(1);
+    expect(monthReportOf(history, monthOf(at(2)), measurementOf, () => undefined).records).toBe(1);
+    expect(yearReviewOf(history, measurementOf, 2026).records).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 import type { Measurement } from "../data/measurements";
-import { mondayOf, secondsOf, seriesOf } from "./insights";
-import { sessionsOf, workoutVolume } from "./stats";
+import { mondayOf, secondsOf } from "./insights";
+import { workoutVolume } from "./stats";
+import { recordCounts } from "./records";
 import type { Workout } from "./types";
 
 const TOP_EXERCISES = 5;
@@ -14,7 +15,7 @@ export interface YearReview {
   /** Most weeks in a row with a workout, counted inside the year. */
   streak: number;
   top: { exerciseId: string; workouts: number }[];
-  /** Sessions whose estimated 1RM beat everything before them; a first session is no record. */
+  /** Exercises with a new record, added up over the workouts; the same count as on their cards. */
   records: number;
   /** 0 is January; null when nothing was lifted. */
   month: number | null;
@@ -48,19 +49,6 @@ function longestStreak(workouts: Workout[]): number {
   return best;
 }
 
-/** Sessions inside a span of time whose estimated 1RM beat everything before them. */
-export function newRecords(workouts: Workout[], exerciseId: string, inSpan: (time: number) => boolean): number {
-  let best = 0;
-  let count = 0;
-  for (const { time, value } of seriesOf(sessionsOf(workouts, exerciseId), "best1RM")) {
-    if (value > best) {
-      count += best > 0 && inSpan(time) ? 1 : 0;
-      best = value;
-    }
-  }
-  return count;
-}
-
 /** @param year one of `yearsOf(workouts)` */
 export function yearReviewOf(
   workouts: Workout[],
@@ -70,6 +58,7 @@ export function yearReviewOf(
   factorOf?: (exerciseId: string) => number,
 ): YearReview {
   const inYear = workouts.filter((workout) => yearOf(workout.startedAt) === year);
+  const records = recordCounts(workouts, measurementOf, factorOf);
   const months = Array<number>(12).fill(0);
   const weekdays = Array<number>(7).fill(0);
   const exercises = new Map<string, number>();
@@ -98,9 +87,7 @@ export function yearReviewOf(
       .map(([exerciseId, count]) => ({ exerciseId, workouts: count }))
       .sort((first, second) => second.workouts - first.workouts)
       .slice(0, TOP_EXERCISES),
-    records: [...exercises.keys()]
-      .filter((id) => measurementOf(id) === "weightReps")
-      .reduce((total, id) => total + newRecords(workouts, id, (time) => yearOf(time) === year), 0),
+    records: inYear.reduce((total, workout) => total + records.get(workout.id)!, 0),
     month: volume > 0 ? largest(months) : null,
     weekday: largest(weekdays),
   };

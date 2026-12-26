@@ -3,7 +3,7 @@ import type { MuscleUsage } from "../data/muscles";
 import { muscleSetsOf, secondsOf, type MuscleSets } from "./insights";
 import { workoutVolume } from "./stats";
 import type { Workout } from "./types";
-import { newRecords } from "./yearReview";
+import { recordCounts } from "./records";
 
 const TOP = 5;
 
@@ -17,7 +17,7 @@ export interface MonthTotals {
 export interface MonthReport extends MonthTotals {
   /** The calendar month before, with zeroes when nothing was trained in it. */
   before: MonthTotals;
-  /** Sessions whose estimated 1RM beat everything before them. */
+  /** Exercises with a new record, added up over the workouts; the same count as on their cards. */
   records: number;
   exercises: { exerciseId: string; workouts: number }[];
   muscles: MuscleSets[];
@@ -57,6 +57,7 @@ export function monthReportOf(
   });
   const inMonth = during(month);
   const counts = new Map<string, number>();
+  const records = recordCounts(workouts, measurementOf, factorOf);
   for (const workout of inMonth) {
     for (const id of new Set(workout.exercises.map((entry) => entry.exerciseId))) {
       counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -65,9 +66,7 @@ export function monthReportOf(
   return {
     ...totals(inMonth),
     before: totals(during(monthOf(month, 1))),
-    records: [...counts.keys()]
-      .filter((id) => measurementOf(id) === "weightReps")
-      .reduce((sum, id) => sum + newRecords(workouts, id, (time) => monthOf(time) === month), 0),
+    records: inMonth.reduce((sum, workout) => sum + records.get(workout.id)!, 0),
     exercises: [...counts]
       .map(([exerciseId, count]) => ({ exerciseId, workouts: count }))
       .sort((first, second) => second.workouts - first.workouts)

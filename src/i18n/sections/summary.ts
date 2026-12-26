@@ -1,6 +1,6 @@
 const en = {
   title: "Workout complete",
-  newRecords: (count: number) => `${count} new ${count === 1 ? "record" : "records"}`,
+  newRecords: (count: number) => `Records in ${count} ${count === 1 ? "exercise" : "exercises"}`,
   noRecords: "Logged",
   firstTime: "First time, today sets the bar.",
   toHealth: "Send to Apple Health",
@@ -11,7 +11,7 @@ const en = {
 
 const de: typeof en = {
   title: "Training geschafft",
-  newRecords: (count) => `${count} ${count === 1 ? "neuer Rekord" : "neue Rekorde"}`,
+  newRecords: (count) => `Rekorde in ${count} ${count === 1 ? "Übung" : "Übungen"}`,
   noRecords: "Geloggt",
   firstTime: "Erstes Mal, ab jetzt gilt das als Messlatte.",
   toHealth: "An Apple Health senden",

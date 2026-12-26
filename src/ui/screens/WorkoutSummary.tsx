@@ -2,7 +2,7 @@ import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { HEALTH_SHORTCUT, healthLink } from "../../core/appleHealth";
 import { FeedbackCard } from "../../features/volume/FeedbackCard";
-import { summaryOf } from "../../core/records";
+import { exercisesWithRecords, summaryOf } from "../../core/records";
 import { CHARTS } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
 import { workoutVolume } from "../../core/stats";
@@ -38,7 +38,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
   const summary = summaryOf(workout, workouts, measurementOf, factorOf);
   const volume = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
   const sets = workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.type !== "warmup").length;
-  const records = summary.reduce((total, item) => total + item.records.length, 0);
+  const records = exercisesWithRecords(summary);
   const close = () => dispatch(uiSlice.actions.uiChanged({ summaryId: null }));
 
   return (

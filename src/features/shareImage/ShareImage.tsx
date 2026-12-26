@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { summaryOf } from "../../core/records";
+import { exercisesWithRecords, summaryOf } from "../../core/records";
 import { estimate1RM, workoutVolume } from "../../core/stats";
 import type { SetEntry, Workout } from "../../core/types";
 import { formatClock, fromKg } from "../../core/units";
@@ -48,10 +48,7 @@ export function ShareImage({ workout }: { workout: Workout }) {
     const measurementOf = (id: string) => exercises.get(id)?.measurement ?? "reps";
     const volume = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
     const working = workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.type !== "warmup");
-    const records = summaryOf(workout, workouts, measurementOf, factorOf).reduce(
-      (total, item) => total + item.records.length,
-      0,
-    );
+    const records = exercisesWithRecords(summaryOf(workout, workouts, measurementOf, factorOf));
     const lines = workout.exercises.map((entry) => ({
       name: `${entry.sets.length} × ${exercises.get(entry.exerciseId)?.name ?? "?"}`,
       detail: best(entry.exerciseId, entry.sets),

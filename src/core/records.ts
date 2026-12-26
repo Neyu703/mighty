@@ -87,7 +87,11 @@ export function summaryOf(
   });
 }
 
-/** How many records each workout set, by the rules of the summary, in one pass over the history. */
+/** An exercise counts once, however many kinds of record its sets broke. */
+export const exercisesWithRecords = (summary: ExerciseSummary[]): number =>
+  summary.filter((item) => item.records.length > 0).length;
+
+/** How many exercises of each workout set a record, by the rules of the summary, in one pass over the history. */
 export function recordCounts(
   workouts: Workout[],
   measurementOf: (exerciseId: string) => Measurement,
@@ -105,13 +109,15 @@ export function recordCounts(
       // The first time everything would be a record, so nothing counts
       const known = best.get(exerciseId);
       const reached = known ?? new Map<string, number>();
+      let broken = false;
       for (const row of recordRows(sessions, measurementOf(exerciseId), factorOf(exerciseId))) {
         const key = `${row.kind}${row.reps ?? ""}`;
         if (row.value > (reached.get(key) ?? 0)) {
           reached.set(key, row.value);
-          count += known ? 1 : 0;
+          broken = known !== undefined;
         }
       }
+      count += broken ? 1 : 0;
       best.set(exerciseId, reached);
     }
     counts.set(workout.id, count);
