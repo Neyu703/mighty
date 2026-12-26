@@ -198,6 +198,12 @@
     // "anywhere" would make a single letter the smallest width
     overflow-wrap: break-word;
   }
+
+  > .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 
 .list--scroll {
