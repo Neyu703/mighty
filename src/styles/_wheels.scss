@@ -1,0 +1,33 @@
+// The wheels of react-lib's time picker, for durations
+@use "../../node_modules/@neyu703/react-lib/scss/time-field";
+
+.wheels {
+  --fill-hover: var(--field);
+
+  &__set {
+    position: relative;
+    display: flex;
+    gap: 4px;
+  }
+
+  .time-wheel {
+    width: 88px;
+    overscroll-behavior: contain;
+  }
+
+  .time-wheel-item {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+}
+
+// The wheels glide unless motion is off; the library reads this token
+:root[data-motion="off"] {
+  --motion: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

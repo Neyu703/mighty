@@ -6,7 +6,7 @@ import { BODY_METRICS, type BodyKind } from "../../data/body";
 import { useLanguage, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { bodySlice } from "../../store/slices";
-import { NumberField } from "./NumberDialog";
+import { NumberField } from "./NumberField";
 import { Prompt } from "./Prompt";
 
 interface BodyEntryDialogProps {

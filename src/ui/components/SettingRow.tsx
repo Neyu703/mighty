@@ -3,7 +3,7 @@ import type { Input, Label, Row } from "../../settings/define";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";
 import { ChoiceField } from "./ChoiceField";
-import { NumberField } from "./NumberDialog";
+import { NumberField } from "./NumberField";
 
 export function useText(): (label: Label) => string {
   const language = useLanguage();

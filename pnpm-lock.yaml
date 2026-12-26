@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@neyu703/react-lib':
-        specifier: github:Neyu703/react-lib#6281d01e21c047aebcc27af659ac8e0529f9fabf
-        version: https://codeload.github.com/Neyu703/react-lib/tar.gz/6281d01e21c047aebcc27af659ac8e0529f9fabf(@reduxjs/toolkit@2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0))(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)
+        specifier: github:Neyu703/react-lib#119577ae501ebe0babe2e690be0d4f882d8e59b4
+        version: https://codeload.github.com/Neyu703/react-lib/tar.gz/119577ae501ebe0babe2e690be0d4f882d8e59b4(@reduxjs/toolkit@2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0))(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)
       '@reduxjs/toolkit':
         specifier: 2.14.0
         version: 2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)
@@ -122,9 +122,9 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@neyu703/react-lib@https://codeload.github.com/Neyu703/react-lib/tar.gz/6281d01e21c047aebcc27af659ac8e0529f9fabf':
-    resolution: {tarball: https://codeload.github.com/Neyu703/react-lib/tar.gz/6281d01e21c047aebcc27af659ac8e0529f9fabf}
-    version: 0.13.0
+  '@neyu703/react-lib@https://codeload.github.com/Neyu703/react-lib/tar.gz/119577ae501ebe0babe2e690be0d4f882d8e59b4':
+    resolution: {tarball: https://codeload.github.com/Neyu703/react-lib/tar.gz/119577ae501ebe0babe2e690be0d4f882d8e59b4}
+    version: 0.13.1
     peerDependencies:
       '@reduxjs/toolkit': ^2.0.0
       '@testing-library/react': ^16.0.0
@@ -844,7 +844,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@neyu703/react-lib@https://codeload.github.com/Neyu703/react-lib/tar.gz/6281d01e21c047aebcc27af659ac8e0529f9fabf(@reduxjs/toolkit@2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0))(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)':
+  '@neyu703/react-lib@https://codeload.github.com/Neyu703/react-lib/tar.gz/119577ae501ebe0babe2e690be0d4f882d8e59b4(@reduxjs/toolkit@2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0))(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)':
     dependencies:
       '@reduxjs/toolkit': 2.14.0(@types/react@19.3.0)(react-redux@9.3.1(@types/react@19.3.0)(react@19.3.0)(redux@5.0.1))(react@19.3.0)
       react: 19.3.0

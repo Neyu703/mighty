@@ -9,7 +9,7 @@ import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
 import { TrendChart } from "../charts/TrendChart";
-import { NumberField } from "../components/NumberDialog";
+import { NumberField } from "../components/NumberField";
 import { Sheet } from "../components/Sheet";
 
 export function MuscleWeeks({ muscle, onClose }: { muscle: Muscle; onClose: () => void }) {

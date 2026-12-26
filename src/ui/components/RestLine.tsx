@@ -5,7 +5,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { changeRest } from "../actions";
-import { NumberDialog } from "./NumberDialog";
+import { DurationDialog } from "./NumberField";
 import { useNow } from "./RestBar";
 
 const STEP = 15;
@@ -150,7 +150,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
         </div>
       </div>
       {typing && (
-        <NumberDialog
+        <DurationDialog
           title={m.rest.after(number)}
           value={seconds}
           clearLabel={`${m.editor.restDefault} (${formatClock(fallback)})`}

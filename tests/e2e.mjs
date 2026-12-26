@@ -271,10 +271,32 @@ await shot("15-resume");
 await button("Settings").click();
 await page.getByRole("button", { name: /^Rest timer/ }).click();
 await button("Default rest: 2:00").click();
-for (const key of ["1", "3", "0"]) await button(key).click();
-await shot("17-time-input");
+const wheel = (name) => page.getByRole("spinbutton", { name, exact: true });
+const wheelsAt = async () => [
+  await wheel("Minutes").getAttribute("aria-valuetext"),
+  await wheel("Seconds").getAttribute("aria-valuetext"),
+];
+await step();
+check((await wheelsAt()).join() === "2 min,0 s", "the wheels open at the current value");
+await button("3:00").click();
+await step();
+check((await wheelsAt()).join() === "3 min,0 s", "a quick choice moves the wheels");
+await wheel("Minutes").press("ArrowUp");
+await step();
+await wheel("Seconds").press("End");
+await page.locator('[aria-label="Seconds"][aria-valuetext="59 s"]').waitFor({ timeout: 5000 });
+await step();
+check((await wheelsAt()).join() === "2 min,59 s", "the arrow and End keys turn the wheels");
+await page.keyboard.press("Escape");
+await step();
+check(await button("Default rest: 2:00").isVisible(), "a cancelled duration changes nothing");
+await button("Default rest: 2:00").click();
+await step();
+await button("1:30").click();
+await step();
 await button("Done").click();
-check(await button("Default rest: 1:30").isVisible(), "digits fill a duration from the right");
+await step();
+check(await button("Default rest: 1:30").isVisible(), "the picked duration is saved");
 await button("Back").click();
 await step();
 await page.getByRole("button", { name: /^Appearance/ }).click();

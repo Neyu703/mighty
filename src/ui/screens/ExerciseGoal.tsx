@@ -9,7 +9,7 @@ import { withGoal, type Goal } from "../../settings/insights";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";
 import { RankedBars } from "../charts/RankedBars";
-import { NumberField } from "../components/NumberDialog";
+import { NumberField } from "../components/NumberField";
 import { useValueText } from "../useValueText";
 import { selectUnitOf } from "../../store/selectors";
 
@@ -62,6 +62,8 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
         stacked
         label={label}
         kind={kind === "clock" ? "duration" : kind === "count" ? "integer" : "decimal"}
+        // A time goal can be a long run
+        hours
         value={goal ? shown(goal.value) : null}
         unset={m.goals.none}
         clearLabel={m.goals.remove}

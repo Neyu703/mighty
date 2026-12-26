@@ -1,19 +1,16 @@
 import type { ComponentProps } from "react";
 import { useMessages } from "../../i18n";
-import {
-  NumberDialog as SharedNumberDialog,
-  NumberField as SharedNumberField,
-  type NumberLabels,
-} from "../../shared/ui/NumberDialog";
+import { DurationDialog as SharedDurationDialog } from "../../shared/ui/DurationDialog";
+import { NumberField as SharedNumberField, type NumberLabels } from "../../shared/ui/NumberField";
 
 function useNumberLabels(): NumberLabels {
   const m = useMessages();
-  const { less, more, erase, decimalSign, range } = m.keypad;
-  return { less, more, erase, done: m.common.done, decimalSign, range };
+  const { decimalSign, range, hours, minutes, seconds } = m.keypad;
+  return { done: m.common.done, decimalSign, range, hours, minutes, seconds };
 }
 
-export function NumberDialog(props: Omit<ComponentProps<typeof SharedNumberDialog>, "labels">) {
-  return <SharedNumberDialog {...props} labels={useNumberLabels()} />;
+export function DurationDialog(props: Omit<ComponentProps<typeof SharedDurationDialog>, "labels">) {
+  return <SharedDurationDialog {...props} labels={useNumberLabels()} />;
 }
 
 type FieldProps = ComponentProps<typeof SharedNumberField>;

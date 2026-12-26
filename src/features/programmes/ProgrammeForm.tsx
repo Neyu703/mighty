@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectTemplates } from "../../store/selectors";
 import { programmesSlice } from "../../store/slices";
 import { Icon } from "../../ui/components/Icon";
-import { NumberField } from "../../ui/components/NumberDialog";
+import { NumberField } from "../../ui/components/NumberField";
 import { Sheet } from "../../ui/components/Sheet";
 import { BlockEditor } from "./BlockEditor";
 

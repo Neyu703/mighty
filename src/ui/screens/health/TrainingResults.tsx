@@ -7,7 +7,7 @@ import { useFormat, useMessages } from "../../../i18n";
 import { useAppSelector } from "../../../store";
 import { selectExercises, selectWorkouts } from "../../../store/selectors";
 import { ChoiceField } from "../../components/ChoiceField";
-import { NumberField } from "../../components/NumberDialog";
+import { NumberField } from "../../components/NumberField";
 import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { Facts } from "./Facts";
 import { MissingValues } from "./MissingValues";

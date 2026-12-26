@@ -6,6 +6,9 @@ const en = {
   decimalSign: ".",
   range: (min: number, max: number) => `Allowed: ${min} to ${max}`,
   decimalName: "decimal point",
+  hours: "Hours",
+  minutes: "Minutes",
+  seconds: "Seconds",
   less: (step: number) => `${step} less`,
   more: (step: number) => `${step} more`,
 };
@@ -18,6 +21,9 @@ const de: typeof en = {
   decimalSign: ",",
   range: (min, max) => `Erlaubt: ${min} bis ${max}`,
   decimalName: "Dezimalkomma",
+  hours: "Stunden",
+  minutes: "Minuten",
+  seconds: "Sekunden",
   less: (step) => `${step} weniger`,
   more: (step) => `${step} mehr`,
 };

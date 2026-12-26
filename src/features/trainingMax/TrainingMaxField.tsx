@@ -5,7 +5,7 @@ import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectUnitOf, selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";
-import { NumberField } from "../../ui/components/NumberDialog";
+import { NumberField } from "../../ui/components/NumberField";
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 

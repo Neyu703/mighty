@@ -6,7 +6,7 @@ import { useFormat, useMessages } from "../../../i18n";
 import { useAppDispatch, useAppSelector } from "../../../store";
 import { settingsSlice } from "../../../store/slices";
 import { TrendChart } from "../../charts/TrendChart";
-import { NumberField } from "../../components/NumberDialog";
+import { NumberField } from "../../components/NumberField";
 import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { useEnergy } from "./EnergyResults";
 import { Facts } from "./Facts";

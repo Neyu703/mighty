@@ -4,7 +4,7 @@ import { RPE_VALUES } from "../../data/measurements";
 import { useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { ChoiceField } from "../../ui/components/ChoiceField";
-import { NumberField } from "../../ui/components/NumberDialog";
+import { NumberField } from "../../ui/components/NumberField";
 
 interface TargetFieldsProps {
   targets: EntryTargets;

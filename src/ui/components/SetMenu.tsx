@@ -9,7 +9,7 @@ import { useAppSelector } from "../../store";
 import { selectUnitOf } from "../../store/selectors";
 import type { Target } from "../../store/slices";
 import { ChoiceField } from "./ChoiceField";
-import { NumberField } from "./NumberDialog";
+import { NumberField } from "./NumberField";
 import { Prompt } from "./Prompt";
 
 const MAX_PERCENT = 150;

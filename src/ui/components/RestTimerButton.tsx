@@ -5,7 +5,7 @@ import { unlockSound } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
 import { Icon } from "./Icon";
-import { NumberDialog } from "./NumberDialog";
+import { DurationDialog } from "./NumberField";
 import { Prompt } from "./Prompt";
 import { useNow } from "./RestBar";
 
@@ -101,7 +101,7 @@ export function RestTimerButton() {
         </Prompt>
       )}
       {typing && (
-        <NumberDialog
+        <DurationDialog
           title={m.rest.label}
           value={null}
           onClose={() => setTyping(false)}

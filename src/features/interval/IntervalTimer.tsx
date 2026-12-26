@@ -8,7 +8,7 @@ import { unlockSound } from "../../platform/sound";
 import { useWakeLock } from "../../platform/wakeLock";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
-import { NumberField } from "../../ui/components/NumberDialog";
+import { NumberField } from "../../ui/components/NumberField";
 import { useNow } from "../../ui/components/RestBar";
 import { Sheet } from "../../ui/components/Sheet";
 import { intervalSets, phaseAt } from "./logic";

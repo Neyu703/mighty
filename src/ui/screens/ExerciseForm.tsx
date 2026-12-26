@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { selectExercises } from "../../store/selectors";
 import { exercisesSlice, uiSlice } from "../../store/slices";
 import { ChoiceField } from "../components/ChoiceField";
-import { NumberField } from "../components/NumberDialog";
+import { NumberField } from "../components/NumberField";
 import { Sheet } from "../components/Sheet";
 
 /** Creates an own exercise or changes any exercise, including how it is tracked. */

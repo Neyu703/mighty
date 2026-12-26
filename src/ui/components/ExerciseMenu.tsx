@@ -10,7 +10,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { Group } from "../../shared/ui/Group";
-import { NumberField } from "./NumberDialog";
+import { NumberField } from "./NumberField";
 import { Prompt } from "./Prompt";
 
 interface ExerciseMenuProps {
