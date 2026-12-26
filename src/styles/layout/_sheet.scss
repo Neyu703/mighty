@@ -95,10 +95,11 @@
   }
 
   &__title {
-    flex: 1 1 4em;
-    min-width: 0;
+    // As narrow as its longest word, so the action only takes its own line once that no longer fits
+    flex: 1 1 0;
+    max-width: 100%;
     // Large text breaks a long name onto further lines instead of cutting it off
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
     font-size: 1.0625rem;
     font-variant-numeric: tabular-nums;
