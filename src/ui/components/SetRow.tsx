@@ -104,6 +104,12 @@ export function SetRow({
     />
   );
 
+  const marks = [
+    record && m.editor.recordMark,
+    set.side && m.editor.sideMarks[set.side],
+    set.rpe !== null && effortMark(set.rpe, settings.effortScale),
+  ].filter((small): small is string => Boolean(small));
+
   return (
     <SetBlock done={set.done} appear={appear} leaving={leaving}>
       <SwipeRow label={m.editor.removeSet} leaving={leaving} onRemove={onRemove}>
@@ -111,13 +117,15 @@ export function SetRow({
           <button
             type="button"
             className={`sets__mark sets__mark--${set.type}${record ? " sets__mark--record" : ""}`}
-            aria-label={`${m.editor.set} ${position + 1}, ${m.editor.types[set.type]}${record ? `, ${m.editor.recordMark}` : ""}`}
+            // Says what is written on the button too, for those who name it to the voice control. A working
+            // set shows its own count, which warm-ups do not move on
+            aria-label={`${m.editor.set} ${position + 1}, ${[m.editor.types[set.type], ...(set.type === "normal" ? [mark] : []), ...marks].join(" ")}`}
             onClick={(event) => onOpenMenu(event.currentTarget)}
           >
             {mark}
-            {record && <small>{m.editor.recordMark}</small>}
-            {set.side && <small>{m.editor.sideMarks[set.side]}</small>}
-            {set.rpe !== null && <small>{effortMark(set.rpe, settings.effortScale)}</small>}
+            {marks.map((small) => (
+              <small key={small}>{small}</small>
+            ))}
           </button>
           {settings.showPrevious && (
             <button

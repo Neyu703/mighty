@@ -32,14 +32,22 @@ export function SetCell({ target, entryId, set, position, last, field, label, un
   const value = fieldText(set, field, unit);
   const share = target === "template" && field === "weight" && set.percent ? `${set.percent} %` : "";
   // A target stands in for an empty rep cell, before what was done last time
-  const shown =
-    share || value || (field === "reps" && reps ? rangeText(reps) : last ? fieldText(last, field, unit) : "");
+  const aim = share || (field === "reps" && reps ? rangeText(reps) : "");
+  const before = !value && !aim && last ? fieldText(last, field, unit) : "";
+  const shown = share || value || aim || before;
+  // The name says what is written on the button: a logged value, a target or what was done last time
+  const said = value
+    ? `: ${format.decimals(shown)}`
+    : before
+      ? `, ${m.editor.previous} ${format.decimals(before)}`
+      : shown && `, ${format.decimals(shown)}`;
+
   return (
     <button
       type="button"
       className={`cell${editing ? " cell--active" : ""}${value ? "" : " cell--empty"}`}
       // The value belongs to the name, or a screen reader never says what was logged
-      aria-label={`${label}, ${m.editor.set} ${position + 1}${value ? `: ${value}` : ""}`}
+      aria-label={`${label}, ${m.editor.set} ${position + 1}${said}`}
       aria-pressed={editing}
       onClick={(event) => {
         dispatch(uiSlice.actions.uiChanged({ field: { target, entryId, setId: set.id, field } }));
