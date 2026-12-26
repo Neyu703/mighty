@@ -83,6 +83,9 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
           {confirming ? m.body.confirmDelete : m.common.delete}
         </button>
       )}
+      <button type="button" className="button" onClick={onClose}>
+        {m.common.cancel}
+      </button>
     </Prompt>
   );
 }

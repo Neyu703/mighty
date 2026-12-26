@@ -9,7 +9,8 @@ const en = {
   caveat: (source: string) =>
     `The others are raw competition lifters (${source}), so this reads stricter than a gym average.`,
   needsSet: "Log a working set of 10 reps or fewer to see where you stand.",
-  needsWeight: "Log your body weight under Body to see where you stand.",
+  needsWeight: "Your body weight is needed to see where you stand.",
+  enterWeight: "Enter body weight",
 };
 
 const de: typeof en = {
@@ -23,7 +24,8 @@ const de: typeof en = {
   caveat: (source: string) =>
     `Verglichen wird mit Wettkampfhebern ohne Ausrüstung (${source}), also strenger als der Schnitt im Gym.`,
   needsSet: "Trag einen Arbeitssatz mit höchstens 10 Wdh ein, dann siehst du dein Niveau.",
-  needsWeight: "Trag unter Körper dein Gewicht ein, dann siehst du dein Niveau.",
+  needsWeight: "Für dein Niveau fehlt noch dein Körpergewicht.",
+  enterWeight: "Körpergewicht eintragen",
 };
 
 export const strength = { en, de };

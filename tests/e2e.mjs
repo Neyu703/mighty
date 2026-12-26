@@ -16,10 +16,13 @@ const context = await browser.newContext({
   defaultBrowserType: undefined,
   acceptDownloads: true,
 });
-const page = await context.newPage();
 const errors = [];
-page.on("pageerror", (error) => errors.push(String(error)));
-page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+const watch = (opened) => {
+  opened.on("pageerror", (error) => errors.push(String(error)));
+  opened.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  return opened;
+};
+let page = watch(await context.newPage());
 const shot = (name) => page.screenshot({ path: `shots/${name}.png` });
 const button = (name) => page.getByRole("button", { name, exact: true }).last();
 const check = (condition, what) => {
@@ -304,6 +307,85 @@ check(await button("Train Full body A").isVisible(), "programme shows the next s
 await button("Train Full body A").click();
 await step();
 check(await button("Finish").isVisible(), "programme session starts");
+
+// A value a result lacks is entered on the spot: a lift without any body weight
+const fresh = await browser.newContext({ locale: "en-US", ...devices["iPhone 13"], defaultBrowserType: undefined });
+page = watch(await fresh.newPage());
+await page.goto(url);
+await page.locator('input[type="file"]').setInputFiles(csv);
+await button("Import").click();
+await button("Workout").click();
+const openRecords = async () => {
+  await button("Start empty workout").click();
+  await button("Add exercises").click();
+  await page
+    .getByRole("button", { name: /^Bench Press \(Barbell\)/ })
+    .first()
+    .click();
+  await button("Add 1").click();
+  await page.getByRole("button", { name: "Bench Press (Barbell)" }).last().click();
+  await page.getByRole("radio", { name: "Records" }).click();
+  await step();
+};
+const closeRecords = async () => {
+  await button("Back").click();
+  await step();
+  await button("Discard workout").click();
+  await button("Discard workout").click();
+  await step();
+};
+const openBody = async () => {
+  await button("History").click();
+  await page.getByRole("radio", { name: "Body" }).click();
+  await step();
+};
+const enterBodyWeight = async (unit, typed) => {
+  await button("Enter body weight").click();
+  await page.getByRole("button", { name: new RegExp(`^Body weight \\(${unit}\\)`) }).click();
+  for (const key of typed) await button(key).click();
+  await button("Done").click();
+};
+const level = page.locator(".strength__headline");
+
+await openRecords();
+await shot("24-strength-missing");
+await enterBodyWeight("kg", "0");
+check(await button("Save").isDisabled(), "a body weight of 0 cannot be saved");
+await button("Cancel").click();
+await step();
+check((await level.count()) === 0, "cancelling enters nothing");
+await enterBodyWeight("kg", ["8", "0"]);
+await shot("25-strength-dialog");
+await button("Save").click();
+await step();
+check(/^(Stronger than|Below)/.test(await level.textContent()), "the strength level appears");
+check(await level.evaluate((node) => node === document.activeElement), "focus moves to the strength level");
+check(await page.getByText("at 80 kg body weight").isVisible(), "compared with the entered weight");
+await shot("26-strength-level");
+await closeRecords();
+await openBody();
+check((await page.locator(".row__value", { hasText: "80 kg" }).count()) === 1, "the entry is under Body");
+
+// The same in pounds
+await page.locator("ul.list button.row").first().click();
+await button("Delete").click();
+await button("Tap again to delete").click();
+await step();
+await button("Settings").click();
+await page.getByRole("button", { name: /^Workout.*kg/ }).click();
+await page.getByRole("radio", { name: "lb", exact: true }).click();
+await step();
+await button("Back").click();
+await step();
+await button("Workout").click();
+await openRecords();
+await enterBodyWeight("lb", ["1", "7", "6"]);
+await button("Save").click();
+await step();
+check(await page.getByText("at 176 lb body weight").isVisible(), "the body weight can be entered in pounds");
+await closeRecords();
+await openBody();
+check((await page.locator(".row__value", { hasText: "176 lb" }).count()) === 1, "the entry in pounds is under Body");
 
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();
