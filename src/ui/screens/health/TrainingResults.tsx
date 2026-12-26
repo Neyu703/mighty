@@ -8,7 +8,9 @@ import { useAppSelector } from "../../../store";
 import { selectExercises, selectWorkouts } from "../../../store/selectors";
 import { ChoiceField } from "../../components/ChoiceField";
 import { NumberField } from "../../components/NumberDialog";
+import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { Facts } from "./Facts";
+import { MissingValues } from "./MissingValues";
 import { ProfileRows } from "./ProfileRows";
 import { useBody } from "./useBody";
 
@@ -35,6 +37,7 @@ export function TrainingResults() {
   };
   const max = oneRepMax(toKg(lifted ?? 0, unit), reps ?? 0);
   const maximum = maxHeartRate(body.age);
+  const result = useFocusWhenFilled<HTMLHeadingElement>(maximum === null ? 1 : 0);
   const seconds = (minutes ?? 0) * 60;
 
   return (
@@ -65,9 +68,10 @@ export function TrainingResults() {
       <h3 className="listTitle">{m.health.heart}</h3>
       <ProfileRows names={["restingHeartRate"]} />
       {maximum === null ? (
-        <p className="hint">{m.health.needsAge}</p>
+        <MissingValues needs={["birthYear"]} />
       ) : (
         <Facts
+          titleRef={result}
           title={m.health.maximum(maximum)}
           facts={heartRateZones(maximum, resting).map(([from, to], index) => ({
             label: m.health.zone(index + 1),

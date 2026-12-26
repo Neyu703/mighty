@@ -1,8 +1,11 @@
 import { dailyEnergy, energyForChange, macrosOf, restingEnergy, waterNeed } from "../../../core/health/energy";
+import { energyNeeds } from "../../../core/health/missing";
 import { KJ_PER_KCAL, WEEKLY_CHANGES } from "../../../data/health";
 import { useFormat, useMessages } from "../../../i18n";
 import { useAppSelector } from "../../../store";
+import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { Facts } from "./Facts";
+import { MissingValues } from "./MissingValues";
 import { ProfileRows } from "./ProfileRows";
 import { useBody } from "./useBody";
 
@@ -22,6 +25,8 @@ export function EnergyResults() {
   const formula = useAppSelector((state) => state.settings.bmrFormula);
   const protein = Number(useAppSelector((state) => state.settings.proteinPerKg));
   const fatShare = Number(useAppSelector((state) => state.settings.fatShare)) / 100;
+  const needs = energyNeeds(body);
+  const result = useFocusWhenFilled<HTMLHeadingElement>(needs.length);
   const resting = restingEnergy(body);
   const need = dailyEnergy(body, activity, formula);
   const macros = need === null ? null : macrosOf(need, body.weightKg, protein, fatShare);
@@ -30,7 +35,9 @@ export function EnergyResults() {
   return (
     <>
       <ProfileRows names={["activity", "bmrFormula", "proteinPerKg", "fatShare", "energyUnit"]} />
+      <MissingValues needs={needs} />
       <Facts
+        titleRef={result}
         title={m.health.daily}
         facts={[
           { label: m.health.need, value: need === null ? null : write(need) },

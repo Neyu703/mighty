@@ -9,7 +9,8 @@ export function useFocusWhenFilled<Element extends HTMLElement>(missing: number)
   const target = useRef<Element>(null);
   const before = useRef(missing);
   useEffect(() => {
-    if (missing < before.current) {
+    // Only where the used control is gone; one that stays gets the focus back by itself
+    if (missing < before.current && document.activeElement === document.body) {
       target.current?.focus();
     }
     before.current = missing;

@@ -1,6 +1,9 @@
 import { bodyReport } from "../../../core/health/composition";
+import { bodyNeeds } from "../../../core/health/missing";
 import { useFormat, useMessages } from "../../../i18n";
+import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { Facts } from "./Facts";
+import { MissingValues } from "./MissingValues";
 import { ProfileRows } from "./ProfileRows";
 import { useBody } from "./useBody";
 
@@ -9,6 +12,8 @@ export function BodyResults() {
   const format = useFormat();
   const { body, weight } = useBody();
   const report = bodyReport(body);
+  const needs = bodyNeeds(body);
+  const result = useFocusWhenFilled<HTMLHeadingElement>(needs.length);
   const number = (value: number | null | undefined, digits = 1) =>
     value === null || value === undefined ? null : format.number(value, digits);
   const { bmi, bodyFat, healthyKg, idealKg, ffmi } = report;
@@ -17,7 +22,9 @@ export function BodyResults() {
     <>
       <ProfileRows names={["sex", "birthYear", "heightCm"]} />
       <p className="hint">{m.health.source}</p>
+      <MissingValues needs={needs} />
       <Facts
+        titleRef={result}
         title={m.health.weight}
         facts={[
           { label: "BMI", value: number(bmi?.value), hint: bmi ? m.health.bmi[bmi.category] : undefined },

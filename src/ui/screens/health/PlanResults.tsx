@@ -1,4 +1,5 @@
 import { dailyEnergy } from "../../../core/health/energy";
+import { planNeeds } from "../../../core/health/missing";
 import { planWeight } from "../../../core/health/planner";
 import { fromKg, toKg } from "../../../core/units";
 import { useFormat, useMessages } from "../../../i18n";
@@ -6,8 +7,10 @@ import { useAppDispatch, useAppSelector } from "../../../store";
 import { settingsSlice } from "../../../store/slices";
 import { TrendChart } from "../../charts/TrendChart";
 import { NumberField } from "../../components/NumberDialog";
+import { useFocusWhenFilled } from "../../components/useFocusWhenFilled";
 import { useEnergy } from "./EnergyResults";
 import { Facts } from "./Facts";
+import { MissingValues } from "./MissingValues";
 import { ProfileRows } from "./ProfileRows";
 import { useBody } from "./useBody";
 
@@ -22,6 +25,8 @@ export function PlanResults() {
   const activity = useAppSelector((state) => state.settings.activity);
   const formula = useAppSelector((state) => state.settings.bmrFormula);
   const needAt = (weightKg: number) => dailyEnergy({ ...body, weightKg }, activity, formula);
+  const needs = planNeeds(body, activity, formula);
+  const result = useFocusWhenFilled<HTMLHeadingElement>(needs.length);
   const plan =
     needAt(body.weightKg) === null
       ? null
@@ -49,12 +54,16 @@ export function PlanResults() {
       </div>
       <ProfileRows names={["kgPerWeek"]} />
       {plan === null ? (
-        <p className="empty">{m.health.planMissing}</p>
+        <>
+          {goalKg <= 0 && <p className="hint">{m.health.goalMissing}</p>}
+          <MissingValues needs={needs} titleRef={result} />
+        </>
       ) : (
         <>
           {plan.underweight && <p className="hint">{m.health.underweight}</p>}
           {plan.belowMinimum && <p className="hint">{m.health.belowMinimum}</p>}
           <Facts
+            titleRef={result}
             title={m.health.plan}
             facts={[
               { label: m.health.duration, value: m.insights.weeks(plan.weeks) },

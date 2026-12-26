@@ -336,7 +336,7 @@ const closeRecords = async () => {
 };
 const openBody = async () => {
   await button("History").click();
-  await page.getByRole("radio", { name: "Body" }).click();
+  await page.getByRole("radio", { name: "Body", exact: true }).click();
   await step();
 };
 const enterBodyWeight = async (unit, typed) => {
@@ -386,6 +386,70 @@ check(await page.getByText("at 176 lb body weight").isVisible(), "the body weigh
 await closeRecords();
 await openBody();
 check((await page.locator(".row__value", { hasText: "176 lb" }).count()) === 1, "the entry in pounds is under Body");
+
+// The calculators ask for exactly what their results lack; a body weight is logged, nothing about the person is set
+await openBody();
+await button("Calculators").click();
+const tab = (name) => page.locator("dialog[open]").last().getByRole("radio", { name, exact: true }).click();
+const field = (label) =>
+  page
+    .locator("dialog[open]")
+    .last()
+    .getByRole("button", { name: new RegExp(`^${label}`) });
+const rowsNamed = (label) => page.getByRole("button", { name: new RegExp(`^${label}`) });
+const fill = async (label, keys) => {
+  await field(label).click();
+  for (const key of keys) await button(key).click();
+  await button("Done").click();
+  await step();
+};
+const focusedText = () => page.evaluate(() => document.activeElement.textContent);
+
+await tab("Plan");
+await step();
+check((await rowsNamed("Height \\(cm\\)").count()) === 1, "the plan asks for the height");
+check((await rowsNamed("Year of birth").count()) === 1, "the plan asks for the year of birth");
+check((await rowsNamed("Body weight").count()) === 0, "the plan does not ask for the weight it has");
+await shot("27-plan-missing");
+await field("Height \\(cm\\)").click();
+await button("1").click();
+check((await rowsNamed("Height \\(cm\\)").count()) === 1, "the row stays while its value is typed");
+await page.keyboard.press("Escape");
+await step();
+check((await rowsNamed("Height \\(cm\\): Not set").count()) === 1, "cancelling keeps the value missing");
+
+await tab("Training");
+await fill("Year of birth", ["1", "9", "9", "0"]);
+check(/^Maximum \d+ bpm$/.test(await focusedText()), "the heart rate zones appear and take the focus");
+
+await tab("Energy");
+await step();
+check((await rowsNamed("Year of birth").count()) === 0, "energy does not ask for the year it has");
+await fill("Height \\(cm\\)", ["1", "8", "0"]);
+check((await focusedText()) === "Per day", "the energy need appears and takes the focus");
+
+await tab("Plan");
+await step();
+check(await page.getByText("Set a goal weight to see your plan.").isVisible(), "only the goal is missing");
+await fill("Goal weight", ["1", "6", "5"]);
+check(await page.getByText("Your plan").first().isVisible(), "the plan appears with the goal");
+
+await tab("Body");
+await step();
+await field("Waist \\(cm\\)").click();
+await field("Waist \\(cm\\)").click();
+await button("0").click();
+await button("Done").click();
+check(await button("Save").isDisabled(), "a waist of 0 cannot be saved");
+await button("Cancel").click();
+await step();
+await field("Waist \\(cm\\)").click();
+await fill("Waist \\(cm\\)", ["8", "5"]);
+await button("Save").click();
+await step();
+check((await rowsNamed("Waist \\(cm\\)").count()) === 0, "the entered waist is no longer asked for");
+check((await focusedText()) === "Weight", "focus stays at the results");
+await shot("28-calculators-filled");
 
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();

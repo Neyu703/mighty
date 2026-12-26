@@ -1,3 +1,5 @@
+import type { Ref } from "react";
+
 export interface Fact {
   label: string;
   /** Null shows a dash. */
@@ -5,11 +7,20 @@ export interface Fact {
   hint?: string;
 }
 
+interface FactsProps {
+  title: string;
+  facts: Fact[];
+  /** For moving the focus to these results. */
+  titleRef?: Ref<HTMLHeadingElement>;
+}
+
 /** Labelled results of a calculator. */
-export function Facts({ title, facts }: { title: string; facts: Fact[] }) {
+export function Facts({ title, facts, titleRef }: FactsProps) {
   return (
     <>
-      <h3 className="listTitle">{title}</h3>
+      <h3 ref={titleRef} tabIndex={-1} className="listTitle">
+        {title}
+      </h3>
       <dl className="list">
         {facts.map(({ label, value, hint }) => (
           <div key={label} className="row row--static">
