@@ -97,3 +97,35 @@
     font-size: 0.9375rem;
   }
 }
+
+// A card that is one row until it is opened
+.foldCard {
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .icon {
+      flex: none;
+      color: var(--label-secondary);
+      transition: rotate var(--dur) var(--ease);
+    }
+  }
+
+  &[open] summary .icon {
+    rotate: 90deg;
+  }
+
+  &:not([open]) {
+    padding-block: 2px;
+  }
+}

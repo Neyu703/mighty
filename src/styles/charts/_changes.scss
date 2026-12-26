@@ -43,20 +43,6 @@
 
 .compare {
   container-type: inline-size;
-  gap: 0;
-
-  summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  &:not([open]) {
-    padding-block: 2px;
-  }
-
   &__table {
     display: grid;
     grid-template-columns: minmax(0, 1fr) repeat(3, auto);

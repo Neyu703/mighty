@@ -1,12 +1,4 @@
 .rating {
-  summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
   &[open] {
     display: flex;
     flex-direction: column;

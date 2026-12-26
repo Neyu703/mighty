@@ -2,6 +2,7 @@ import { useState } from "react";
 import { knownTags, rated, ratingOf, SCORES, TAG_LENGTH, toggledTag } from "../../core/rating";
 import type { SessionRating, Workout } from "../../core/types";
 import { useMessages } from "../../i18n";
+import { Icon } from "../../shared/ui/Icon";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
 import { historySlice } from "../../store/slices";
@@ -36,8 +37,11 @@ export function Rating({ workout }: { workout: Workout }) {
   );
 
   return (
-    <details className="card rating" open={workout.rating !== undefined}>
-      <summary>{m.rating.title}</summary>
+    <details className="card foldCard rating" open={workout.rating !== undefined}>
+      <summary>
+        {m.rating.title}
+        <Icon name="chevron" />
+      </summary>
       {score("effort")}
       {score("energy")}
       <div className="chips">

@@ -1,66 +1,20 @@
-import { Rating } from "../../features/rating/Rating";
-import { ShareImage } from "../../features/shareImage/ShareImage";
-import { minutesOf, withTime } from "../../core/workoutTime";
-import { TimeDialog } from "../components/TimeDialog";
 import { useState, Fragment } from "react";
 import { monthStart, workoutsByDay } from "../../core/calendar";
 
 import { searchWorkouts } from "../../core/search";
-import { workoutVolume } from "../../core/stats";
 import type { SessionRating, Workout } from "../../core/types";
-import { toTemplate } from "../../core/workout";
-import { formatClock, fromKg } from "../../core/units";
 import { Calendar } from "../../features/calendar/Calendar";
 import { useFormat, useMessages } from "../../i18n";
-import { effortMark } from "../../core/effort";
 import { useAppDispatch, useAppSelector } from "../../store";
-import {
-  selectBodyKgAt,
-  selectVolumeFactor,
-  selectExerciseMap,
-  selectWorkouts,
-  selectUnitOf,
-} from "../../store/selectors";
-import { editorSlice, historySlice, templatesSlice, uiSlice } from "../../store/slices";
+import { selectWorkouts } from "../../store/selectors";
+import { uiSlice } from "../../store/slices";
 import { Choice } from "../charts/Choice";
-import { Prompt } from "../components/Prompt";
-import { Sheet } from "../components/Sheet";
-import { setSummary } from "../setValues";
-import { startWorkout } from "../startWorkout";
 import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
 import { TrainingStats } from "./TrainingStats";
-import { ChangeNote, Comparison, useComparison } from "./WorkoutChanges";
+import { useWorkoutStats } from "./useWorkoutStats";
 
 const PAGE = 30;
-
-function useStats() {
-  const format = useFormat();
-  const unit = useAppSelector((state) => state.settings.unit);
-  const exercises = useAppSelector(selectExerciseMap);
-  const bodyKgAt = useAppSelector(selectBodyKgAt);
-  const factorOf = useAppSelector(selectVolumeFactor);
-  return {
-    exercises,
-    unit,
-    line(workout: Workout) {
-      const volume = workoutVolume(
-        workout,
-        (id) => exercises.get(id)?.measurement ?? "reps",
-        bodyKgAt(workout.startedAt),
-        factorOf,
-      );
-      const seconds = ((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000;
-      return [
-        format.day(workout.startedAt),
-        seconds > 0 ? formatClock(seconds) : "",
-        volume > 0 ? `${format.number(fromKg(volume, unit), 0)} ${unit}` : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-    },
-  };
-}
 
 const ratingLine = (rating: SessionRating, labels: { effort: string; energy: string }) =>
   [
@@ -73,7 +27,7 @@ const ratingLine = (rating: SessionRating, labels: { effort: string; energy: str
 
 function WorkoutCard({ workout, notes = [] }: { workout: Workout; notes?: string[] }) {
   const dispatch = useAppDispatch();
-  const { exercises, line } = useStats();
+  const { exercises, line } = useWorkoutStats();
   const m = useMessages();
   return (
     <button
@@ -134,7 +88,7 @@ export function History() {
   const m = useMessages();
   const format = useFormat();
   const workouts = useAppSelector(selectWorkouts);
-  const { exercises } = useStats();
+  const { exercises } = useWorkoutStats();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
@@ -206,121 +160,5 @@ export function History() {
         </>
       )}
     </>
-  );
-}
-
-export function WorkoutDetail({ workoutId }: { workoutId: string }) {
-  const m = useMessages();
-  const format = useFormat();
-  const dispatch = useAppDispatch();
-  const effortScale = useAppSelector((state) => state.settings.effortScale);
-  const workout = useAppSelector((state) => state.history[workoutId]);
-  const { exercises, line } = useStats();
-  const unitOf = useAppSelector(selectUnitOf);
-  const [removing, setRemoving] = useState(false);
-  const [retiming, setRetiming] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const comparison = useComparison(workout);
-  if (!workout) {
-    return null;
-  }
-  const close = () => dispatch(uiSlice.actions.uiChanged({ historyId: null }));
-  return (
-    <Sheet title={workout.name} onClose={close}>
-      <p className="hint">{line(workout)}</p>
-      {workout.notes && <p className="notes">{workout.notes}</p>}
-      <Rating workout={workout} />
-      {workout.exercises.map((entry) => (
-        <section key={entry.id} className={`card${entry.supersetId ? " exercise--superset" : ""}`}>
-          <div className="changeHead">
-            <button
-              type="button"
-              className="exercise__name"
-              onClick={() => dispatch(uiSlice.actions.uiChanged({ exerciseId: entry.exerciseId }))}
-            >
-              {exercises.get(entry.exerciseId)?.name ?? "?"}
-            </button>
-            <ChangeNote comparison={comparison} exerciseId={entry.exerciseId} />
-          </div>
-          {entry.notes && <p className="notes">{entry.notes}</p>}
-          <ol className="setLines">
-            {entry.sets.map((set) => (
-              <li key={set.id}>
-                {set.type !== "normal" && <span className="tag">{m.editor.typeMarks[set.type]}</span>}{" "}
-                {format.decimals(setSummary(set, unitOf(entry.exerciseId)))}
-                {set.rpe !== null && ` ${effortMark(set.rpe, effortScale)}`}
-                {set.notes && <small> · {set.notes}</small>}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-      <Comparison comparison={comparison} />
-      <button
-        type="button"
-        className="button button--primary"
-        onClick={() => dispatch(startWorkout(m, toTemplate(workout)))}
-      >
-        {m.history.repeat}
-      </button>
-      <ShareImage workout={workout} />
-      <button
-        type="button"
-        className="button"
-        onClick={() => {
-          dispatch(editorSlice.actions.pastOpened(workout));
-          dispatch(uiSlice.actions.uiChanged({ editor: "past" }));
-        }}
-      >
-        {m.common.edit}
-      </button>
-      <button type="button" className="button" onClick={() => setRetiming(true)}>
-        {m.workoutTime.change}
-      </button>
-      {retiming && (
-        <TimeDialog
-          title={m.workoutTime.change}
-          confirm={m.common.save}
-          startedAt={workout.startedAt}
-          minutes={minutesOf(workout)}
-          onConfirm={(startedAt, minutes) => {
-            dispatch(historySlice.actions.saved([withTime(workout, startedAt, minutes)]));
-            setRetiming(false);
-          }}
-          onClose={() => setRetiming(false)}
-        />
-      )}
-      <button
-        type="button"
-        className="button"
-        disabled={saved}
-        onClick={() => {
-          dispatch(templatesSlice.actions.saved([toTemplate(workout)]));
-          setSaved(true);
-        }}
-      >
-        {saved ? m.history.savedAsTemplate : m.history.saveAsTemplate}
-      </button>
-      <button type="button" className="button button--danger" onClick={() => setRemoving(true)}>
-        {m.common.delete}
-      </button>
-      {removing && (
-        <Prompt title={m.history.deleteTitle} body={m.history.deleteBody} onClose={() => setRemoving(false)}>
-          <button
-            type="button"
-            className="button button--danger"
-            onClick={() => {
-              dispatch(historySlice.actions.removed(workout.id));
-              close();
-            }}
-          >
-            {m.common.delete}
-          </button>
-          <button type="button" className="button" onClick={() => setRemoving(false)}>
-            {m.common.cancel}
-          </button>
-        </Prompt>
-      )}
-    </Sheet>
   );
 }

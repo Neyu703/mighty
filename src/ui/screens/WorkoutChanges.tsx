@@ -2,6 +2,7 @@ import { compareWorkouts, headlineOf, previousWorkout, type MetricChange } from 
 import type { Workout } from "../../core/types";
 import { METRICS } from "../../data/insights";
 import { useFormat, useMessages } from "../../i18n";
+import { Icon } from "../../shared/ui/Icon";
 import { useAppSelector } from "../../store";
 import { selectExerciseMap, selectWorkouts } from "../../store/selectors";
 import { useValueText } from "../useValueText";
@@ -83,8 +84,11 @@ export function Comparison({ comparison }: { comparison: Compared }) {
   });
 
   return (
-    <details className="card compare">
-      <summary>{m.history.comparedWith(format.day(comparison.since))}</summary>
+    <details className="card foldCard compare">
+      <summary>
+        {m.history.comparedWith(format.day(comparison.since))}
+        <Icon name="chevron" />
+      </summary>
       {moved.length === 0 ? (
         <p className="hint">{m.history.sameAsLast}</p>
       ) : (
