@@ -82,6 +82,25 @@ async function hitAreas(where) {
 
 // Lets a pause and a countdown end without waiting for them
 await page.clock.install();
+/** Waits until this many workouts are stored and none is running, so that a reload finds the same. */
+const saved = (count) =>
+  page.waitForFunction(
+    async (expected) => {
+      const result = (request) => new Promise((resolve) => (request.onsuccess = () => resolve(request.result)));
+      const [{ name }] = await indexedDB.databases();
+      const database = await result(indexedDB.open(name));
+      const transaction = database.transaction(["workouts", "keyValue"]);
+      const [workouts, editor] = await Promise.all([
+        result(transaction.objectStore("workouts").count()),
+        result(transaction.objectStore("keyValue").get("editor")),
+      ]);
+      database.close();
+      return workouts === expected && !editor?.workout;
+    },
+    count,
+    { polling: 100 },
+  );
+
 await page.goto(server.resolvedUrls.local[0]);
 await scan("start screen");
 const addExercise = async (name) => {
@@ -151,6 +170,7 @@ await page.getByRole("dialog", { name: "Finish workout?" }).getByRole("button", 
 await scan("summary");
 
 // Heavier than the first time
+await saved(1);
 await page.reload();
 await button("Start empty workout").click();
 await addExercise(/^Bench Press \(Barbell\)/);
@@ -160,6 +180,7 @@ await announced("Rest 2:00 started");
 await button("Finish").click();
 
 // A fresh start leaves the summary and whatever it offers behind
+await saved(2);
 await page.reload();
 await page.getByRole("button", { name: "History", exact: true }).click();
 await scan("history");
