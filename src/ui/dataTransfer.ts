@@ -6,12 +6,10 @@ import type { ExchangeLog } from "../core/formats/types";
 import type { ImportPlan } from "../core/importing";
 import type { Messages } from "../i18n/en";
 import { saveFile } from "../platform/files";
-import type { AppDispatch, RootState } from "../store";
+import type { RootState, Thunk } from "../store";
 import { selectExerciseMap } from "../store/selectors";
-import { dataOf, takeRestorePoint } from "./restorePoints";
+import { dataOf, restorePointTaken } from "./restorePoints";
 import { dataLoaded, exercisesSlice, historySlice, picturesSlice, settingsSlice } from "../store/slices";
-
-type Thunk<Result> = (dispatch: AppDispatch, getState: () => RootState) => Result;
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -67,22 +65,33 @@ export function openFile(text: string, messages: Messages): OpenedFile {
 
 /** @returns the message to show */
 export const restoreBackup =
-  (backup: Backup, messages: Messages): Thunk<string> =>
-  (dispatch, getState) => {
-    dispatch(takeRestorePoint("restore"));
-    for (const action of dataLoaded(mergeData(dataOf(getState()), backup))) {
-      dispatch(action);
+  (backup: Backup, messages: Messages): Thunk<Promise<string>> =>
+  async (_dispatch, getState, storage) => {
+    const state = getState();
+    try {
+      await storage.commit([
+        restorePointTaken(state, "restore"),
+        ...dataLoaded(mergeData(dataOf(state), backup)),
+        picturesSlice.actions.saved(backup.pictures ?? []),
+      ]);
+    } catch {
+      return messages.app.saveError;
     }
-    dispatch(picturesSlice.actions.saved(backup.pictures ?? []));
     return messages.settings.restoreDone(backup.workouts.length);
   };
 
 /** @returns the message to show */
 export const applyImport =
-  (plan: ImportPlan, messages: Messages): Thunk<string> =>
-  (dispatch) => {
-    dispatch(takeRestorePoint("import"));
-    dispatch(exercisesSlice.actions.saved(plan.exercises));
-    dispatch(historySlice.actions.saved([...plan.added, ...plan.completed]));
+  (plan: ImportPlan, messages: Messages): Thunk<Promise<string>> =>
+  async (_dispatch, getState, storage) => {
+    try {
+      await storage.commit([
+        restorePointTaken(getState(), "import"),
+        exercisesSlice.actions.saved(plan.exercises),
+        historySlice.actions.saved([...plan.added, ...plan.completed]),
+      ]);
+    } catch {
+      return messages.app.saveError;
+    }
     return messages.settings.importDone(plan.added.length, plan.exercises.length, plan.completed.length);
   };

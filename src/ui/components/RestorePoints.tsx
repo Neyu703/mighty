@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { RestorePoint } from "../../core/restorePoints";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { uiSlice } from "../../store/slices";
 import { rollBack } from "../restorePoints";
 import { Prompt } from "./Prompt";
 
@@ -12,6 +13,7 @@ export function RestorePoints() {
   const dispatch = useAppDispatch();
   const points = useAppSelector((state) => state.restorePoints);
   const [chosen, setChosen] = useState<RestorePoint | null>(null);
+  const [busy, setBusy] = useState(false);
   if (points.length === 0) {
     return null;
   }
@@ -35,19 +37,26 @@ export function RestorePoints() {
         <Prompt
           title={m.restorePoints.confirmTitle}
           body={m.restorePoints.confirmBody(moment(chosen.time))}
-          onClose={() => setChosen(null)}
+          onClose={() => !busy && setChosen(null)}
         >
           <button
             type="button"
             className="button button--danger"
-            onClick={() => {
-              dispatch(rollBack(chosen));
+            disabled={busy}
+            aria-busy={busy}
+            onClick={async () => {
+              setBusy(true);
+              const failed = await dispatch(rollBack(chosen, m));
+              setBusy(false);
               setChosen(null);
+              if (failed) {
+                dispatch(uiSlice.actions.uiChanged({ toast: { kind: "message", text: failed } }));
+              }
             }}
           >
-            {m.restorePoints.confirm}
+            {busy ? m.restorePoints.restoring : m.restorePoints.confirm}
           </button>
-          <button type="button" className="button" onClick={() => setChosen(null)}>
+          <button type="button" className="button" disabled={busy} onClick={() => setChosen(null)}>
             {m.common.cancel}
           </button>
         </Prompt>

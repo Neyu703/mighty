@@ -39,7 +39,9 @@ await page.locator('input[type="file"]').setInputFiles(csv);
 await shot("00-import-preview");
 check(await page.getByText("10 new workouts").isVisible(), "preview before importing");
 await button("Import").click();
-check((await page.getByRole("status").first().textContent()).includes("Imported 10 workouts"), "Strong import");
+// Said once the import is stored
+await page.getByRole("status").filter({ hasText: "Imported 10 workouts" }).first().waitFor();
+check(true, "Strong import");
 
 await button("Workout").click();
 const backups = () => page.getByRole("button", { name: "Save backup" }).count();

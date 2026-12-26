@@ -1,6 +1,6 @@
 import { dataLoaded, editorSlice, photosSlice, picturesSlice, restorePointsSlice } from "../store/slices";
 import { upgradeSettings } from "../core/settings";
-import type { AppStore, RootState } from "../store";
+import { batched, reduce, type AppStore, type RootState } from "../store";
 import type { Change, Collection, Database } from "./database";
 
 const SLICE_STORES = {
@@ -69,13 +69,25 @@ export async function connectDatabase(
   }
   let previous = store.getState();
   let queue = Promise.resolve();
+  // Writes run one after another so they arrive in the order of the changes
+  const write = (changes: Change[]): Promise<void> => {
+    const written = queue.then(() => database.write(changes));
+    queue = written.catch(() => undefined);
+    return written;
+  };
+  store.storage.commit = async (actions) => {
+    const state = store.getState();
+    const action = batched(actions);
+    await write(diffState(state, reduce(state, action)));
+    // Written a second time by the subscription below, together with whatever changed meanwhile
+    store.dispatch(action);
+  };
   store.subscribe(() => {
     const next = store.getState();
     const changes = diffState(previous, next);
     previous = next;
     if (changes.length > 0) {
-      // Writes run one after another so they arrive in the order of the changes
-      queue = queue.then(() => database.write(changes)).catch(onError);
+      write(changes).catch(onError);
     }
   });
 }

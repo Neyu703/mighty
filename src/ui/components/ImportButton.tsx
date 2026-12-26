@@ -69,6 +69,7 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
   const workouts = useAppSelector(selectWorkouts);
   const [unit, setUnit] = useState<WeightUnit>(defaultUnit);
   const [mapping, setMapping] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
   const plan =
     opened.kind === "tracker" ? planImport(opened.log, opened.log.unit ?? unit, known, workouts, mapping) : null;
   const found =
@@ -82,16 +83,19 @@ function Preview({ opened, onClose, onDone }: PreviewProps) {
       onClose={onClose}
       closeIcon="close"
       closeLabel={m.common.cancel}
+      canClose={() => !busy}
       footer={
         <button
           type="button"
           className="button button--primary"
-          disabled={nothing}
-          onClick={() =>
-            onDone(dispatch(opened.kind === "backup" ? restoreBackup(opened.backup, m) : applyImport(plan!, m)))
-          }
+          disabled={nothing || busy}
+          aria-busy={busy}
+          onClick={async () => {
+            setBusy(true);
+            onDone(await dispatch(opened.kind === "backup" ? restoreBackup(opened.backup, m) : applyImport(plan!, m)));
+          }}
         >
-          {m.settings.apply}
+          {busy ? m.settings.applying : m.settings.apply}
         </button>
       }
     >

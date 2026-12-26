@@ -11,6 +11,7 @@ const en = {
   confirmBody: (moment: string) =>
     `Everything goes back to how it was on ${moment}. What you have now stays as a restore point.`,
   confirm: "Go back",
+  restoring: "Going back…",
 };
 
 const de: typeof en = {
@@ -25,6 +26,7 @@ const de: typeof en = {
   confirmTitle: "Auf diesen Stand zurück?",
   confirmBody: (moment) => `Alles wird wie am ${moment}. Der jetzige Stand bleibt als Punkt erhalten.`,
   confirm: "Zurücksetzen",
+  restoring: "Wird zurückgesetzt…",
 };
 
 export const restorePoints = { en, de };
