@@ -259,7 +259,18 @@ async function walk(browser, url, { name, locale, data }, section, report) {
   const session = await context.newCDPSession(page);
   await session.send("Page.enable");
   /** The text size of the browser, as someone who reads large would set it. */
-  const textSize = (standard) => session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
+  const textSize = async (standard) => {
+    await session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
+    // Changed while the page is up, Chromium may leave some elements at the old inherited size; a root size
+    // that differs for a moment makes it resolve all of them again
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      root.style.fontSize = "1px";
+      void document.body.offsetHeight;
+      root.style.fontSize = "";
+      void document.body.offsetHeight;
+    });
+  };
 
   let count = 0;
   const dialogs = () => page.locator("dialog[open]");
