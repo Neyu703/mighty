@@ -33,7 +33,7 @@ function Preview() {
               <span className="sets__previous">60 kg × 8</span>
               <span className="cell">60</span>
               <span className="cell">8</span>
-              <span className="sets__tick" aria-pressed={done}>
+              <span className="sets__tick" data-pressed={done}>
                 <Icon name="check" />
               </span>
             </div>
