@@ -53,6 +53,11 @@ describe("units", () => {
       "1,2",
     ]);
     expect(["12.5", "1a2", "70"].map((text) => cleanNumber(text, false))).toEqual(["12", "1", "70"]);
+    expect(["102.25", "42,195", "1234.567"].map((text) => cleanNumber(text, true))).toEqual([
+      "102.25",
+      "42,195",
+      "1234.5",
+    ]);
   });
   it("converts and parses", () => {
     expect(fromKg(toKg(225, "lb"), "lb")).toBe(225);

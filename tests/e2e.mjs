@@ -462,7 +462,7 @@ await step();
 await rowsNamed("Waist \\(cm\\)").click();
 check((await field("Waist \\(cm\\)").getAttribute("inputmode")) === "decimal", "measurements get a decimal sign");
 await field("Waist \\(cm\\)").fill("85,55,1x");
-check((await field("Waist \\(cm\\)").inputValue()) === "85,55", "one sign, digits, five characters");
+check((await field("Waist \\(cm\\)").inputValue()) === "85,55", "one sign, digits only");
 await field("Waist \\(cm\\)").fill("85");
 await button("Save").click();
 await step();

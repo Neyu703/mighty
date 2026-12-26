@@ -34,7 +34,11 @@ export function MissingValues({ needs, titleRef }: MissingValuesProps) {
           return (
             <div key={need} className="row row--static">
               <span className="row__text">{label}</span>
-              <BodyValueButton kind={need} className="pickerButton" label={`${label}: ${m.health.unset}`}>
+              <BodyValueButton
+                kind={need}
+                className="pickerButton pickerButton--empty"
+                label={`${label}: ${m.health.unset}`}
+              >
                 {m.health.unset}
               </BodyValueButton>
             </div>

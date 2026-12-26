@@ -2,9 +2,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cleanNumber, inRange, parseDecimal, type Range } from "../number";
 import { Icon } from "./Icon";
 
-/** Characters a single value may have, the decimal sign included. */
-const MAX_LENGTH = 5;
-
 export interface NumberInputProps {
   label: string;
   kind: "decimal" | "integer";
@@ -92,7 +89,7 @@ export function NumberInput(props: NumberInputProps) {
           aria-describedby={rejected ? `${id}-range` : undefined}
           onFocus={(event) => event.target.select()}
           onChange={(event) => {
-            const text = cleanNumber(event.target.value, kind === "decimal").slice(0, MAX_LENGTH);
+            const text = cleanNumber(event.target.value, kind === "decimal");
             setDraft(text);
             setRejected(false);
             if (live) {

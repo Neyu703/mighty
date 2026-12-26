@@ -124,6 +124,13 @@
   }
 }
 
+// A value still missing looks like the empty fields around it
+.pickerButton--empty {
+  width: 8.5rem;
+  font-size: max(16px, 1em);
+  color: var(--label-secondary);
+}
+
 // A single value, typed on the phone's number pad
 .numberInput {
   &__field[aria-invalid="true"] {
@@ -145,7 +152,7 @@
   min-width: 0;
 
   &__field {
-    width: 7.5rem;
+    width: 8.5rem;
     min-width: 0;
     min-height: 44px;
     padding: 0 8px;
@@ -155,6 +162,11 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
+
+    &::placeholder {
+      color: var(--label-secondary);
+      opacity: 1;
+    }
   }
 
   // In a row the button stands before its field, so the fields stay in one column
