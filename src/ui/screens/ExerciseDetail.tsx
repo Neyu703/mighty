@@ -3,6 +3,7 @@ import { sessionsOf } from "../../core/stats";
 import { webLink } from "../../core/links";
 import { ExercisePhoto } from "../../features/exercisePhoto/ExercisePhoto";
 import { Instructions } from "../../features/instructions/Instructions";
+import { MotionFigure } from "../../features/motion/MotionFigure";
 import { StrengthLevel } from "../../features/strength/StrengthLevel";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -76,6 +77,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
               {m.exercises.watchVideo}
             </a>
           )}
+          <MotionFigure exerciseId={exercise.id} name={exercise.name} />
           <Instructions exerciseId={exercise.id} />
           {exercise.primary.length + exercise.secondary.length > 0 ? (
             <section className="card">

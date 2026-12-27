@@ -1,0 +1,56 @@
+.motion {
+  display: grid;
+  gap: 12px;
+
+  &__stage {
+    position: relative;
+    height: min(360px, 46dvh);
+    overflow: hidden;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--label-secondary);
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__play {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--fill);
+    transition: transform var(--dur-fast) var(--ease);
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  &__position {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--tint);
+  }
+
+  :disabled {
+    opacity: 0.4;
+  }
+}

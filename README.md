@@ -69,3 +69,4 @@ No watch app, widgets or Apple Health, and the rest timer cannot ring while the 
 ## Licence
 
 Code: [PolyForm Noncommercial 1.0.0](LICENSE). The anatomy models are CC BY-SA 4.0, see [NOTICE](src/assets/NOTICE.md).
+The exercise animations and their player are MIT, see [their licence](public/motion-1/LICENSE.txt).

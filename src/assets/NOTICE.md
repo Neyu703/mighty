@@ -17,3 +17,17 @@ The female model is, according to its author, an illustrative, anatomically unre
 weights of [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) (CC0), with the muscle shapes of the two
 anatomy models above transferred onto it. Because of those shapes they are licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The `full-body-*` files are only their source.
+
+## Exercise animations
+
+`public/motion-1/` holds the animations of 187 exercises with their body models and equipment, copied by
+`tools/motion/build.py`. The app and its build never ask the other project for anything.
+
+|         |                                                                                                       |
+| ------- | ----------------------------------------------------------------------------------------------------- |
+| Source  | https://github.com/cihataykas/talktofit-3d-exercises                                                  |
+| Commit  | `bb23e63eb1ffb52d192842584e12abadb783ffe4`                                                            |
+| Licence | MIT; the gym machines come from [gym3d](https://github.com/devteamdrew/gym3d), also MIT               |
+| Texts   | [LICENSE.txt](../../public/motion-1/LICENSE.txt), next to the files so that it is published with them |
+| Changes | Packed with gzip, rigs and equipment joined into one file each                                        |
+| Code    | `src/shared/three/motion/` is adapted from its web player                                             |

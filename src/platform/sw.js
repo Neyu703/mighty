@@ -13,6 +13,26 @@ async function incomplete(name) {
   return !page || found.some((response) => !response);
 }
 
+// The exercise animations are too large to fetch in advance. What was watched once stays for offline use,
+// in a cache of its own that outlives app updates; a new version of the files comes in a new folder.
+const MOTION = /\/(motion-\d+)\//;
+
+async function keptMotion(request, name) {
+  const cache = await caches.open(name);
+  const cached = await cache.match(request, { ignoreVary: true });
+  if (cached) {
+    return cached;
+  }
+  const response = await fetch(request);
+  if (response.ok) {
+    // Full storage must not stop the animation from playing
+    await cache.put(request, response.clone()).catch(() => undefined);
+    const outdated = (await caches.keys()).filter((key) => key.startsWith("motion-") && key !== name);
+    await Promise.all(outdated.map((key) => caches.delete(key)));
+  }
+  return response;
+}
+
 const oldCaches = async () => (await caches.keys()).filter((key) => key.startsWith("app-") && key !== CACHE);
 
 /** An earlier version left a page that cannot start, so it must not wait to be asked. */
@@ -62,6 +82,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) {
+    return;
+  }
+  const motion = MOTION.exec(new URL(request.url).pathname);
+  if (motion) {
+    event.respondWith(keptMotion(request, motion[1]));
     return;
   }
   event.respondWith(

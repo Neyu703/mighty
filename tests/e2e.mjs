@@ -17,9 +17,12 @@ const context = await browser.newContext({
   acceptDownloads: true,
 });
 const errors = [];
+let offline = false;
+// Chromium reports every failed request; offline that is expected for an animation nobody has watched yet
+const expected = (message) => offline && message.location().url.includes("/motion-1/");
 const watch = (opened) => {
   opened.on("pageerror", (error) => errors.push(String(error)));
-  opened.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  opened.on("console", (message) => message.type() === "error" && !expected(message) && errors.push(message.text()));
   return opened;
 };
 let page = watch(await context.newPage());
@@ -88,6 +91,7 @@ await step();
 check((await page.getByLabel("kg, Set 2").first().textContent()) === "72.5", "running workout survives a restart");
 check((await page.getByRole("button", { name: "Untick set" }).count()) === 2, "ticks survive a restart");
 
+offline = true;
 await context.setOffline(true);
 await page.reload();
 await step();
@@ -106,6 +110,7 @@ await shot("06-exercise-history");
 await page.getByRole("radio", { name: "Guide" }).click();
 await page.waitForTimeout(2500);
 check((await page.locator(".model__stage canvas").count()) === 1, "muscle model renders offline");
+check(await page.getByText("Animation not available").isVisible(), "an animation never watched says so offline");
 await shot("06-exercise");
 await button("Back").click();
 await button("Back").click();
@@ -180,6 +185,34 @@ if (download) {
 } else {
   check(false, "backup download");
 }
+await button("Back").click();
+offline = false;
+await context.setOffline(false);
+
+const openGuide = async () => {
+  await button("Exercises").click();
+  await page.locator("main input[type=search]").fill("Bench Press (Barbell)");
+  await page
+    .getByRole("button", { name: /^Bench Press \(Barbell\)/ })
+    .first()
+    .click();
+  await page.getByRole("radio", { name: "Guide" }).click();
+};
+const plays = () =>
+  button("Pause")
+    .and(page.locator(":enabled"))
+    .waitFor({ timeout: 10_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+await openGuide();
+check(await plays(), "the animation of an exercise plays");
+await button("Back").click();
+await context.setOffline(true);
+await page.reload();
+await openGuide();
+check(await plays(), "a watched animation plays offline");
 await button("Back").click();
 await context.setOffline(false);
 

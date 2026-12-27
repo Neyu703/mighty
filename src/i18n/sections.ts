@@ -26,6 +26,7 @@ import { measurements } from "./sections/measurements";
 import { merge } from "./sections/merge";
 import { model } from "./sections/model";
 import { month } from "./sections/month";
+import { motion } from "./sections/motion";
 import { muscleCoverage } from "./sections/muscleCoverage";
 import { muscles } from "./sections/muscles";
 import { photos } from "./sections/photos";
@@ -81,6 +82,7 @@ export const SECTIONS = {
   merge,
   model,
   month,
+  motion,
   muscleCoverage,
   muscles,
   photos,
