@@ -344,6 +344,30 @@ check(
   "weight step carries to later sets",
 );
 await button("Hide number pad").click();
+await button("Exercise options").click();
+await button("Targets and timers").click();
+await button("Weights there are: Any").click();
+const list = page.getByRole("textbox", { name: /^Weights: / });
+await list.fill("5, 11.3, nonsense");
+check(await page.getByText("Not understood: nonsense").isVisible(), "a list says what it does not understand");
+await list.fill("5, 11.3, 18.1, 300, 301.7");
+await shot("14-weights");
+await button("Save").click();
+await step();
+check(await button("Weights there are: 5 weights").isVisible(), "the weights of a machine are saved");
+await button("Done").click();
+await page.getByLabel("kg, Set 2").first().click();
+await button("5").click();
+await button("6.3 more").click();
+check(
+  (await page.getByLabel("kg, Set 2").first().textContent()) === "11.3",
+  "the step goes to the next weight there is",
+);
+await button("6.8 more").click();
+await button("281.9 more").click();
+await button("1.7 more").click();
+check(await button("0 more").isDisabled(), "the step ends with the list");
+await button("Hide number pad").click();
 await button("Tick off set").count();
 await page.getByRole("button", { name: "Tick off set" }).first().click();
 await page.waitForTimeout(600);

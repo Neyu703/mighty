@@ -1,5 +1,5 @@
 /** Sets given as a share of a training max, turned into weights that can be loaded. */
-import { atMost, type Loading } from "./plates";
+import { atMost, type Supply } from "./plates";
 import { countsForRecords, estimate1RM, type Session } from "./stats";
 import type { WeightUnit, Workout } from "./types";
 import { fromKg, toKg } from "./units";
@@ -36,9 +36,9 @@ export interface PercentInput {
   max: number;
   percent: number;
   unit: WeightUnit;
-  /** Smallest step of the equipment in the chosen unit, used without plates. */
+  /** Smallest step of the equipment in the chosen unit, used where any multiple exists. */
   step: number;
-  loading: Loading | null;
+  loading: Supply | null;
 }
 
 /** @returns kilograms, rounded down to what can be loaded */

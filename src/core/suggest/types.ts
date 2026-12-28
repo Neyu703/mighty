@@ -1,6 +1,6 @@
 import type { Equipment } from "../../data/muscles";
 import type { Scheme } from "../../data/progression";
-import type { Loading } from "../plates";
+import type { Supply } from "../plates";
 import type { Session } from "../stats";
 import type { Exercise, SetEntry, WeightUnit } from "../types";
 
@@ -39,8 +39,8 @@ export interface SuggestInput {
   steps?: Partial<Record<Equipment, number>>;
   /** Own rep range for all exercises that set none. */
   range?: [number, number];
-  /** Bar and plates; suggestions then only ask for weights that can be loaded. */
-  loading?: Loading | null;
+  /** Bar and plates, or the weights there are; suggestions then only ask for what can be loaded. */
+  loading?: Supply | null;
   /** In a planned deload week: after how many weeks of training it comes. */
   deload?: number;
   /** The targets of the routine for this exercise; it goes before every other range. */

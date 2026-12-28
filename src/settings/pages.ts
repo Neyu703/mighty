@@ -7,7 +7,7 @@ import type { Settings } from "../core/settings";
 import type { Label } from "./define";
 
 /** Parts of a page that are more than rows of settings. */
-export type Widget = "theme" | "gym" | "testAlarm" | "backup" | "healthGuide";
+export type Widget = "theme" | "gym" | "racks" | "testAlarm" | "backup" | "healthGuide";
 
 export interface Group {
   title?: Label;
@@ -70,19 +70,27 @@ export const PAGE_GROUPS: readonly (readonly Page[])[] = [
     {
       id: "gym",
       title: { en: "Gym and plates", de: "Studio und Scheiben" },
-      keywords: { en: "bars equipment", de: "Stangen Geräte" },
+      keywords: { en: "bars equipment dumbbells stack", de: "Stangen Geräte Kurzhanteln Gewichtsblock" },
       value: "gym",
       groups: [
         {
           title: { en: "Where you train", de: "Wo du trainierst" },
           hint: {
-            en: "Each gym keeps its own bars, plates and weight steps.",
-            de: "Jedes Studio merkt sich eigene Stangen, Scheiben und Gewichtsschritte.",
+            en: "Each gym keeps its own bars, plates and weights.",
+            de: "Jedes Studio merkt sich eigene Stangen, Scheiben und Gewichte.",
           },
           widget: "gym",
         },
         { title: { en: "Empty bar", de: "Leere Stange" }, fields: ["bars"] },
         { title: { en: "Plates there are", de: "Vorhandene Scheiben" }, folded: true, fields: ["platesOff"] },
+        {
+          title: { en: "Weights there are", de: "Vorhandene Gewichte" },
+          hint: {
+            en: "One machine gets its own list under “Targets and timers” in its options during a workout.",
+            de: "Eine einzelne Maschine bekommt ihre Liste im Training: Optionen zur Übung, „Ziele und Timer“.",
+          },
+          widget: "racks",
+        },
         { title: { en: "Weight steps", de: "Gewichtsschritte" }, folded: true, fields: ["steps"] },
       ],
     },

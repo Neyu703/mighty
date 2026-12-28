@@ -1,7 +1,7 @@
 import { deloadWeeks } from "../../core/deload";
 import { limitOf } from "../../core/limits";
 import { mondayOf } from "../../core/insights";
-import { loadingFor } from "../../core/plates";
+import { supplyFor } from "../../core/racks";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
 import { repTarget } from "../../core/targets";
@@ -54,23 +54,21 @@ function reasonText({ reason }: Suggestion, m: ReturnType<typeof useMessages>): 
 export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBoxProps) {
   const m = useMessages();
   const format = useFormat();
+  const settings = useAppSelector((state) => state.settings);
   const {
     unit: appUnit,
     suggestions,
     steps: ownSteps,
     repMin,
     repMax,
-    bars: ownBars,
-    platesOff,
     deloadEvery,
     scheme,
     schemes,
     excludedExercises,
     excludedMuscles,
-  } = useAppSelector((state) => state.settings);
+  } = settings;
   const unit = useAppSelector(selectUnitOf)(exercise.id);
   const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
-  const bars: Settings["bars"] = inUnit(ownBars, unit, appUnit);
   const workouts = useAppSelector(selectWorkouts);
   // The weights of a block deload come with the template
   const blockDeload = useAppSelector((state) => state.editor.workout?.programme?.target?.deload);
@@ -89,7 +87,7 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
   );
   const deload = light.has(mondayOf(now, 0)) ? deloadEvery : 0;
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
-  const loading = loadingFor(exercise.equipment, unit, bars, platesOff);
+  const loading = supplyFor(exercise, unit, settings);
   const suggestion =
     suggestions && !blockDeload && openSets.length > 0 && !limitOf(exercise, { excludedExercises, excludedMuscles })
       ? suggest({

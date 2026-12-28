@@ -33,6 +33,7 @@ import { photos } from "./sections/photos";
 import { plates } from "./sections/plates";
 import { prefs } from "./sections/prefs";
 import { programmes } from "./sections/programmes";
+import { racks } from "./sections/racks";
 import { rating } from "./sections/rating";
 import { records } from "./sections/records";
 import { recovery } from "./sections/recovery";
@@ -90,6 +91,7 @@ export const SECTIONS = {
   plates,
   prefs,
   programmes,
+  racks,
   rating,
   records,
   recovery,

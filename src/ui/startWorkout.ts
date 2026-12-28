@@ -1,6 +1,6 @@
 import type { ProgrammeSlot, Template } from "../core/types";
 import type { Settings } from "../core/settings";
-import { loadingFor } from "../core/plates";
+import { supplyFor } from "../core/racks";
 import { percentWeight, withPercentages } from "../core/trainingMax";
 import { inUnit } from "../core/units";
 import { createWorkout } from "../core/workout";
@@ -44,13 +44,12 @@ export const startWorkout =
         const unit = selectUnitOf(state)(exerciseId);
         const steps: Settings["steps"] = inUnit(settings.steps, unit, settings.unit);
         const step = steps[exercise.equipment];
-        const bars: Settings["bars"] = inUnit(settings.bars, unit, settings.unit);
         return percentWeight({
           max,
           percent,
           unit,
           step: step ?? WEIGHT_STEPS[exercise.equipment][unit],
-          loading: loadingFor(exercise.equipment, unit, bars, settings.platesOff),
+          loading: supplyFor(exercise, unit, settings),
         });
       },
     );

@@ -1,16 +1,17 @@
 import { MAX_RPE_TO_PROGRESS } from "../../../data/progression";
-import { repeated, stepped } from "../load";
+import { harder, repeated } from "../load";
 import type { Rule } from "../types";
 
 /** Linear progression: every top set reached the range, so the next step goes on with the same reps. */
 export const linearWeight: Rule = (context) => {
-  const { sets, lowestReps, range, weighted, exercise, targetRpe = MAX_RPE_TO_PROGRESS } = context;
+  const { sets, lowestReps, range, weighted, targetRpe = MAX_RPE_TO_PROGRESS } = context;
   const maximal = Math.max(...sets.map((set) => set.rpe ?? 0)) > targetRpe;
-  if (!weighted || lowestReps < range[0] || maximal) {
+  const weight = harder(context);
+  if (!weighted || lowestReps < range[0] || maximal || weight === null) {
     return null;
   }
   return {
-    weight: stepped(context, exercise.measurement === "assisted" ? -1 : 1),
+    weight,
     reps: lowestReps,
     seconds: null,
     reason: { kind: "linear", reps: lowestReps },

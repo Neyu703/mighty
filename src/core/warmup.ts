@@ -1,6 +1,6 @@
 /** Warm-up sets leading up to a working weight. */
 import { WARMUP_STEPS } from "../data/warmup";
-import { atMost, type Loading } from "./plates";
+import { atMost, type Supply } from "./plates";
 import type { WeightUnit } from "./types";
 import { fromKg, toKg } from "./units";
 
@@ -14,9 +14,9 @@ export interface WarmupInput {
   /** The working weight in kilograms. */
   working: number;
   unit: WeightUnit;
-  /** Smallest step of the equipment in the chosen unit, used without plates. */
+  /** Smallest step of the equipment in the chosen unit, used where any multiple exists. */
   step: number;
-  loading: Loading | null;
+  loading: Supply | null;
   /** Own values per step id; missing ones use the defaults. */
   percents?: Partial<Record<string, number>>;
   reps?: Partial<Record<string, number>>;

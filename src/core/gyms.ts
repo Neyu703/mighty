@@ -1,14 +1,17 @@
 /**
- * Gym profiles. The equipment settings (bars, plates, steps) always describe the active gym; switching
+ * Gym profiles. The equipment settings (bars, plates, steps, lists of weights) always describe the active gym; switching
  * writes them back into its profile and loads the other one, so everything that reads them stays as is.
  */
 import type { Equipment } from "../data/muscles";
 import type { BarEquipment } from "../data/plates";
+import type { Racks } from "./racks";
 
 export interface Equipped {
   bars: Partial<Record<BarEquipment, number>>;
   platesOff: string[];
   steps: Partial<Record<Equipment, number>>;
+  /** The weights there are, where any multiple of a step would be wrong. */
+  racks: Racks;
 }
 
 export interface Gym extends Equipped {
@@ -24,7 +27,12 @@ export interface GymSettings extends Equipped {
 
 export const GYM_NAME_LENGTH = 30;
 
-const equipmentOf = ({ bars, platesOff, steps }: Equipped): Equipped => ({ bars, platesOff, steps });
+const equipmentOf = ({ bars, platesOff, steps, racks }: Equipped): Equipped => ({
+  bars,
+  platesOff,
+  steps,
+  racks,
+});
 
 /** All profiles with the live equipment written into the active one. */
 export function gymsOf(settings: GymSettings): Gym[] {

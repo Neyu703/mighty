@@ -1,6 +1,6 @@
 import { RPE_VALUES, SET_TYPES } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
-import { loadingFor } from "../../core/plates";
+import { supplyFor } from "../../core/racks";
 import { dropWeight } from "../../core/suggest/load";
 import type { Exercise, SetEntry } from "../../core/types";
 import { inUnit } from "../../core/units";
@@ -39,7 +39,7 @@ export function SetMenu({ target, exercise, sets, set, anchor, onChange, onRemov
       exercise,
       unit,
       steps: inUnit(settings.steps, unit, settings.unit),
-      loading: loadingFor(exercise.equipment, unit, inUnit(settings.bars, unit, settings.unit), settings.platesOff),
+      loading: supplyFor(exercise, unit, settings),
     });
 
   return (

@@ -1,5 +1,5 @@
 import { MAX_RPE_TO_PROGRESS } from "../../../data/progression";
-import { repeated, stepped } from "../load";
+import { harder, repeated } from "../load";
 import type { Rule, RuleContext } from "../types";
 
 /** Every top set reached the top of the range and none of them was a maximal effort. */
@@ -9,12 +9,13 @@ export function earnedMore({ sets, lowestReps, range, targetRpe = MAX_RPE_TO_PRO
 
 /** Double progression, second half: take the next loadable step and start at the bottom again. */
 export const moreWeight: Rule = (context) => {
-  if (!context.weighted || !earnedMore(context)) {
+  const weight = harder(context);
+  if (!context.weighted || !earnedMore(context) || weight === null) {
     return null;
   }
   const assisted = context.exercise.measurement === "assisted";
   return {
-    weight: stepped(context, assisted ? -1 : 1),
+    weight,
     reps: context.range[0],
     seconds: null,
     reason: {
@@ -25,9 +26,10 @@ export const moreWeight: Rule = (context) => {
   };
 };
 
-/** Double progression, first half: keep the weight and add a rep. */
+/** Double progression, first half: keep the weight and add a rep, without end when nothing is heavier. */
 export const moreReps: Rule = (context) => {
-  const ceiling = context.weighted ? context.range[1] : Number.POSITIVE_INFINITY;
+  const heaviest = !context.weighted || harder(context) === null;
+  const ceiling = heaviest ? Number.POSITIVE_INFINITY : context.range[1];
   const reps = Math.min(context.lowestReps + 1, ceiling);
-  return { ...repeated(context), reps, reason: { kind: "moreReps", reps, top: context.weighted ? ceiling : reps } };
+  return { ...repeated(context), reps, reason: { kind: "moreReps", reps, top: heaviest ? reps : ceiling } };
 };

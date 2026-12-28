@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { MEASUREMENTS, type SetField } from "../../data/measurements";
 import type { Exercise, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
+import { RackField } from "../../features/racks/RackField";
 import { SubstitutesButton } from "../../features/substitutes/Substitutes";
 import { SchemeField } from "../../features/suggest/SchemeField";
 import { TargetFields } from "../../features/targets/TargetFields";
@@ -121,6 +122,7 @@ export function ExerciseMenu({
       </div>
       <Group title={m.editor.targetsAndTimers} folded>
         {exercise.measurement === "weightReps" && <TrainingMaxField exerciseId={exercise.id} />}
+        <RackField exercise={exercise} />
         {settings.suggestions && <SchemeField exerciseId={exercise.id} />}
         <NumberField
           stacked

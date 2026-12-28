@@ -1,5 +1,5 @@
 import { EASY_RPE, MAX_RPE_TO_PROGRESS } from "../../../data/progression";
-import { repeated, stepped } from "../load";
+import { harder, repeated } from "../load";
 import type { Rule } from "../types";
 
 /**
@@ -15,11 +15,12 @@ export const byEffort: Rule = (context) => {
   if (hardest > (context.targetRpe ?? MAX_RPE_TO_PROGRESS)) {
     return { ...repeated(context), reason: { kind: "hard" } };
   }
-  if (hardest > EASY_RPE) {
+  const weight = harder(context);
+  if (hardest > EASY_RPE || weight === null) {
     return null;
   }
   return {
-    weight: stepped(context, context.exercise.measurement === "assisted" ? -1 : 1),
+    weight,
     reps: context.lowestReps,
     seconds: null,
     reason: { kind: "easy", repsLeft: Math.floor(10 - hardest) },

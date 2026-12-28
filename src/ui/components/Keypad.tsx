@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { RPE_VALUES, type SetField } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
+import { neighbour } from "../../core/plates";
+import { supplyFor } from "../../core/racks";
 import { WEIGHT_STEPS } from "../../data/progression";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types";
@@ -32,10 +34,9 @@ export function Keypad() {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const active = useAppSelector((state) => state.ui.field);
-  const appUnit = useAppSelector((state) => state.settings.unit);
+  const settings = useAppSelector((state) => state.settings);
+  const { unit: appUnit, steps: ownSteps, nextAtEnd } = settings;
   const unitOf = useAppSelector(selectUnitOf);
-  const ownSteps = useAppSelector((state) => state.settings.steps);
-  const nextAtEnd = useAppSelector((state) => state.settings.nextAtEnd);
   const entry = useAppSelector((state) =>
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
   );
@@ -104,12 +105,26 @@ export function Keypad() {
 
   const last = () => previousSets(sessionsOf(workouts, exercise!.id)[0], entry!.sets)[position];
 
+  /** The value in the field, or last time's, in the unit it is shown in. */
+  const current = (field: SetField): number => {
+    const shown = set![field] !== null ? set! : { ...set!, [field]: last()?.[field] ?? 0 };
+    return field === "seconds" ? (shown[field] ?? 0) : Number(fieldText(shown, field, unit) || 0);
+  };
+
+  /** How far one tap goes: to the next weight there is, otherwise a fixed step. 0 at the end of a list. */
+  const reach = (direction: -1 | 1): number => {
+    const { field } = active!;
+    const supply = field === "weight" ? supplyFor(exercise!, unit, settings) : null;
+    if (!supply || !("weights" in supply)) {
+      return stepOf(field, exercise!, unit, steps);
+    }
+    const value = current(field);
+    return Math.round(Math.abs((neighbour(value, supply, direction) ?? value) - value) * 100) / 100;
+  };
+
   const nudge = (direction: -1 | 1) => {
     const { field } = active!;
-    const shown = set![field] !== null ? set! : { ...set!, [field]: last()?.[field] ?? 0 };
-    const text = fieldText(shown, field, unit);
-    const value = field === "seconds" ? (shown[field] ?? 0) : Number(text || 0);
-    const next = Math.max(0, Math.round((value + direction * stepOf(field, exercise!, unit, steps)) * 100) / 100);
+    const next = Math.max(0, Math.round((current(field) + direction * reach(direction)) * 100) / 100);
     setDraft(null);
     apply({ [field]: field === "seconds" ? next : parseField(String(next), field, unit) });
   };
@@ -211,16 +226,13 @@ export function Keypad() {
         <div className="keypad__steps">
           <button
             type="button"
-            aria-label={m.keypad.less(stepOf(active.field, exercise, unit, steps))}
+            disabled={reach(-1) === 0}
+            aria-label={m.keypad.less(reach(-1))}
             onClick={() => nudge(-1)}
           >
             −
           </button>
-          <button
-            type="button"
-            aria-label={m.keypad.more(stepOf(active.field, exercise, unit, steps))}
-            onClick={() => nudge(1)}
-          >
+          <button type="button" disabled={reach(1) === 0} aria-label={m.keypad.more(reach(1))} onClick={() => nudge(1)}>
             +
           </button>
         </div>

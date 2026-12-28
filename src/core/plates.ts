@@ -9,6 +9,13 @@ export interface Loading {
   plates: number[];
 }
 
+/** The only weights there are, lightest first and never empty, e.g. the stack of a machine. */
+export interface Stock {
+  weights: number[];
+}
+
+export type Supply = Loading | Stock;
+
 export interface Loaded {
   /** The plates of one side, heaviest first. */
   perSide: number[];
@@ -78,12 +85,30 @@ export function load(total: number, { bar, plates }: Loading): Loaded {
   return { perSide: perSide.sort((first, second) => second - first), total: (cents(bar) + 2 * amount) / 100 };
 }
 
-/** The closest loadable weight that is not above the target; the empty bar at the least. */
-export const atMost = (target: number, loading: Loading): number => load(target, loading).total;
+/** The empty bar, or the lightest weight there is. */
+export const lightest = (supply: Supply): number => ("weights" in supply ? supply.weights[0]! : supply.bar);
 
-/** The closest loadable weight that is not below the target; the target itself without any plates. */
-export function atLeast(target: number, loading: Loading): number {
-  const { bar, plates } = loading;
+/** The closest weight that is not above the target; the lightest one at the least. */
+export const atMost = (target: number, supply: Supply): number =>
+  "weights" in supply
+    ? (supply.weights.findLast((weight) => cents(weight) <= cents(target)) ?? lightest(supply))
+    : load(target, supply).total;
+
+/** The next weight of a list in one direction; null at its end. */
+export const neighbour = (weight: number, { weights }: Stock, direction: 1 | -1): number | null =>
+  (direction > 0
+    ? weights.find((other) => cents(other) > cents(weight))
+    : weights.findLast((other) => cents(other) < cents(weight))) ?? null;
+
+/**
+ * The closest weight that is not below the target; the target itself without any plates, the heaviest
+ * one at the most where only a list exists.
+ */
+export function atLeast(target: number, supply: Supply): number {
+  if ("weights" in supply) {
+    return supply.weights.find((weight) => cents(weight) >= cents(target)) ?? supply.weights.at(-1)!;
+  }
+  const { bar, plates } = supply;
   if (target <= bar) {
     return bar;
   }

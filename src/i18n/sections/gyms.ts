@@ -1,6 +1,6 @@
 const en = {
   title: "Gym profile",
-  hint: "Bars, plates and weight steps belong to the chosen gym. A new one starts as a copy.",
+  hint: "Bars, plates and the weights there are belong to the chosen gym. A new one starts as a copy.",
   name: "Gym name",
   first: "My gym",
   at: (name: string) => `Gym: ${name}`,
@@ -11,7 +11,7 @@ const en = {
 
 const de: typeof en = {
   title: "Studio-Profil",
-  hint: "Stangen, Scheiben und Gewichtsschritte gehören zum gewählten Studio. Ein neues startet als Kopie.",
+  hint: "Stangen, Scheiben und vorhandene Gewichte gehören zum gewählten Studio. Ein neues startet als Kopie.",
   name: "Name des Studios",
   first: "Mein Studio",
   at: (name) => `Studio: ${name}`,

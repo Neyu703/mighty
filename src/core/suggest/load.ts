@@ -1,6 +1,6 @@
 import { DELOAD_FACTOR, WEIGHT_STEPS } from "../../data/progression";
 import type { Equipment } from "../../data/muscles";
-import { atLeast, atMost, type Loading } from "../plates";
+import { atLeast, atMost, lightest, neighbour, type Supply } from "../plates";
 import type { Exercise, SetEntry, WeightUnit } from "../types";
 import { fromKg, toKg } from "../units";
 import type { RuleContext, Suggestion } from "./types";
@@ -8,12 +8,20 @@ import type { RuleContext, Suggestion } from "./types";
 const stepOf = ({ exercise, unit, steps }: RuleContext) =>
   steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
 
-/** One loadable step of the exercise's equipment above or below the last load, in kilograms. */
-export function stepped(context: RuleContext, direction: 1 | -1): number {
-  const { unit, load } = context;
+/**
+ * One loadable step harder than the last load, in kilograms: more weight, or less counterweight on
+ * assisted machines. Null when there is nothing harder.
+ */
+export function harder(context: RuleContext): number | null {
+  const { exercise, unit, load } = context;
+  const direction = exercise.measurement === "assisted" ? -1 : 1;
   const step = stepOf(context);
-  const target = Math.max(0, fromKg(load, unit) + direction * step);
   const { loading } = context;
+  if (loading && "weights" in loading) {
+    const next = neighbour(fromKg(load, unit), loading, direction);
+    return next === null ? null : toKg(next, unit);
+  }
+  const target = Math.max(0, fromKg(load, unit) + direction * step);
   return toKg(loading && direction > 0 ? atLeast(target, loading) : target, unit);
 }
 
@@ -25,25 +33,31 @@ export function eased(context: RuleContext): number {
   const { exercise, unit, load } = context;
   const step = stepOf(context);
   const current = fromKg(load, unit);
-  if (exercise.measurement === "assisted") {
+  const { loading } = context;
+  const assisted = exercise.measurement === "assisted";
+  if (loading && "weights" in loading) {
+    return toKg(assisted ? atLeast(current / DELOAD_FACTOR, loading) : atMost(current * DELOAD_FACTOR, loading), unit);
+  }
+  if (assisted) {
     const more = Math.ceil(current / DELOAD_FACTOR / step - 1e-6) * step;
     return toKg(Math.max(more, current + step), unit);
   }
   const less = Math.floor((current * DELOAD_FACTOR) / step + 1e-6) * step;
   const target = Math.max(0, Math.min(less, current - step));
-  return toKg(context.loading ? atMost(target, context.loading) : target, unit);
+  return toKg(loading ? atMost(target, loading) : target, unit);
 }
 
 /**
- * Last time's load, lowered to what the bar and plates here can make. A load below the empty bar is
- * left alone: rounding would only ever raise it.
+ * Last time's load, eased to what the weights here can make. A load below the empty bar is left alone:
+ * rounding would only ever raise it. From a list the lightest one is the best there is.
  */
-function loadable({ load, loading, unit }: RuleContext): number {
+function loadable({ exercise, load, loading, unit }: RuleContext): number {
   const current = fromKg(load, unit);
-  if (!loading || current < loading.bar) {
+  if (!loading || ("bar" in loading && current < loading.bar)) {
     return load;
   }
-  const possible = atMost(current, loading);
+  const assisted = exercise.measurement === "assisted";
+  const possible = assisted ? atLeast(current, loading) : atMost(current, loading);
   return possible === current ? load : toKg(possible, unit);
 }
 
@@ -65,7 +79,7 @@ interface DropInput {
   exercise: Exercise;
   unit: WeightUnit;
   steps?: Partial<Record<Equipment, number>>;
-  loading?: Loading | null;
+  loading?: Supply | null;
 }
 
 /**
@@ -83,12 +97,17 @@ export function dropWeight({ sets, setId, percent, exercise, unit, steps, loadin
   }
   const step = steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
   const current = fromKg(above, unit);
+  if (loading && "weights" in loading) {
+    const assisted = exercise.measurement === "assisted";
+    const next = assisted ? atLeast((current * 100) / percent, loading) : atMost((current * percent) / 100, loading);
+    return (assisted ? next > current : next < current) ? toKg(next, unit) : null;
+  }
   if (exercise.measurement === "assisted") {
     return toKg(Math.max(current + step, Math.ceil((current * 100) / percent / step - 1e-6) * step), unit);
   }
   const share = Math.floor((current * percent) / 100 / step + 1e-6) * step;
   const target = loading && share >= loading.bar ? atMost(share, loading) : share;
   // Nothing lighter can be made: below the smallest step, or the empty bar already
-  const lightest = loading ? Math.max(target, loading.bar) : target;
-  return lightest > 0 && lightest < current ? toKg(lightest, unit) : null;
+  const possible = loading ? Math.max(target, lightest(loading)) : target;
+  return possible > 0 && possible < current ? toKg(possible, unit) : null;
 }

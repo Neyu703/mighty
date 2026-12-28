@@ -43,7 +43,7 @@ describe("gym profiles", () => {
   it("drops unusable stored profiles and values", () => {
     const stored = { gyms: [null, { id: "a" }, { id: "b", name: "x".repeat(40), bars: 3, platesOff: "no" }], gymId: 4 };
     const settings = upgradeSettings(stored as unknown as Partial<Settings>);
-    expect(settings.gyms).toEqual([{ id: "b", name: "x".repeat(30), bars: {}, platesOff: [], steps: {} }]);
+    expect(settings.gyms).toEqual([{ id: "b", name: "x".repeat(30), bars: {}, platesOff: [], steps: {}, racks: {} }]);
     expect(settings.gymId).toBe("");
     expect(upgradeSettings({ gyms: "none" } as unknown as Partial<Settings>).gyms).toEqual([]);
   });

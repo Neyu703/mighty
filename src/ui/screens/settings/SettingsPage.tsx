@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS } from "../../../core/settings";
 import { entriesOf, fieldsOf } from "../../../core/settingsPages";
 import { scheduleAlarm } from "../../../features/alarm/alarm";
 import { GymPrompt } from "../../../features/gyms/GymPrompt";
+import { RackRows } from "../../../features/racks/RackRows";
 import { useMessages } from "../../../i18n";
 import { unlockSound } from "../../../platform/sound";
 import type { Group as PageGroupData, Page, Widget } from "../../../settings/pages";
@@ -70,6 +71,7 @@ function TestAlarmRow() {
 const ROW_WIDGETS: Partial<Record<Widget, () => React.ReactNode>> = {
   theme: ThemeRow,
   gym: GymRow,
+  racks: RackRows,
   testAlarm: TestAlarmRow,
 };
 const PANELS: Partial<Record<Widget, () => React.ReactNode>> = { backup: BackupPanel, healthGuide: HealthGuide };
