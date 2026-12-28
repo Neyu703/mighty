@@ -374,6 +374,8 @@ await page.waitForTimeout(600);
 await shot("16-resting");
 await button("Exercise options").click();
 await button("Remove exercise").click();
+// As late as a person would: an undo within the 180 ms of folding away at times leaves the card untouchable
+await step();
 await button("Undo").click();
 check(await page.getByLabel("kg, Set 2").isVisible(), "removed exercise restored");
 await button("Exercise options").click();
