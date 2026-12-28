@@ -29,5 +29,5 @@ anatomy models above transferred onto it. Because of those shapes they are licen
 | Commit  | `bb23e63eb1ffb52d192842584e12abadb783ffe4`                                                            |
 | Licence | MIT; the gym machines come from [gym3d](https://github.com/devteamdrew/gym3d), also MIT               |
 | Texts   | [LICENSE.txt](../../public/motion-1/LICENSE.txt), next to the files so that it is published with them |
-| Changes | Packed with gzip, rigs and equipment joined into one file each                                        |
+| Changes | Packed with gzip, rigs and equipment joined; `wrist.ts` straightens wrists                            |
 | Code    | `src/shared/three/motion/` is adapted from its web player                                             |

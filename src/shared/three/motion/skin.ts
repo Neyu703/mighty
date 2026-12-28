@@ -4,6 +4,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { Asset, ClipHeader, RigHeader } from "./asset";
+import { easeWrist, type Arm } from "./wrist";
 
 /** Share of each form ("good" or a mistake) in the pose. They add up to 1. */
 export type Weights = Record<string, number>;
@@ -114,6 +115,19 @@ function makeJoint(name: string, rig: string, torso: boolean): Joint {
   return joint;
 }
 
+/** Arms whose hand holds something. Flat hands lean on the floor, their wrist is bent on purpose. */
+function armsOf(joints: Joint[], rig: string): Arm[] {
+  if (rig.includes("-palm-")) return [];
+  return ["L", "R"].flatMap((side) => {
+    const upper = joints.findIndex(({ name }) => name === `upper${side}`);
+    const grip = joints.findIndex(({ name }) => name === `grip${side}`);
+    const forearms = joints.flatMap(({ name }, i) => (name.startsWith("fore") && name.endsWith(side) ? [i] : []));
+    const shoulder = joints[upper]?.pivot;
+    const elbow = joints[forearms[0] ?? -1]?.pivot;
+    return shoulder && elbow && grip >= 0 ? [{ upper, forearms, grip, shoulder, elbow }] : [];
+  });
+}
+
 /**
  * The body of one clip. `pose` moves the skin and the equipment to a frame.
  * It knows nothing about the scene, so it also runs in tests and workers.
@@ -136,13 +150,15 @@ export class Skin {
   /** Position and turn of every moving machine part, seven numbers each. */
   readonly places: Float32Array;
   readonly propJoints: number[];
+  readonly arms: Arm[];
 
   private readonly depth: Float32Array;
   private readonly timings = new Map<string, Float32Array>();
   private readonly paths = new Map<string, Path>();
   private readonly ramps = new Map<string, Float32Array>();
   private readonly joints: Joint[];
-  private readonly now: Float64Array;
+  /** Where every joint is in the posed frame, twelve numbers each. */
+  readonly now: Float64Array;
   private readonly spans: Uint8Array;
   private readonly bones: Uint8Array;
   private readonly bind: Float32Array;
@@ -159,6 +175,7 @@ export class Skin {
     const names = rig.header.joints;
     const n = names.length;
     this.joints = names.map((name) => makeJoint(name, h.rig, names.includes("spine")));
+    this.arms = armsOf(this.joints, h.rig);
     this.propJoints = (h.propJoints ?? []).map((name) => {
       const index = names.indexOf(name);
       if (index < 0) throw new Error(`Unknown joint "${name}"`);
@@ -300,6 +317,7 @@ export class Skin {
         }
       }
     }
+    this.arms.forEach((arm) => easeWrist(now, arm));
     this.bend();
     this.shade();
   }

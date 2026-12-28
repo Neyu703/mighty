@@ -6,6 +6,7 @@ import { CATALOGUE } from "../../src/data/catalogue";
 import motions from "../../src/data/motion.json";
 import { readAsset, type Asset, type ClipHeader, type RigHeader } from "../../src/shared/three/motion/asset";
 import { Skin } from "../../src/shared/three/motion/skin";
+import { easeWrist, sidewaysBend } from "../../src/shared/three/motion/wrist";
 
 const FOLDER = "public/motion-1";
 
@@ -58,7 +59,7 @@ describe("exercise animations", () => {
     expect(Math.min(...heights)).toBeLessThan(Math.max(...heights) - 0.3);
   });
 
-  it("can be posed in every clip", () => {
+  it("can be posed in every clip, with wrists that bend no further than real ones", () => {
     const rigs = new Map<string, Asset<RigHeader>>();
     for (const clip of new Set(Object.values(motions).map((motion) => motion.clip))) {
       for (const sex of ["male", "female"]) {
@@ -67,11 +68,48 @@ describe("exercise animations", () => {
         const bones = rigs.get(rig) ?? readAsset<RigHeader>(read(`rigs/${rig}`));
         rigs.set(rig, bones);
         const skin = new Skin(asset, bones);
-        skin.pose(Math.floor(skin.frames / 2));
-        expect(skin.points.every(Number.isFinite), `${clip} ${sex}`).toBe(true);
+        for (const share of [0, 0.5]) {
+          skin.pose(Math.floor(share * skin.frames));
+          expect(skin.points.every(Number.isFinite), `${clip} ${sex}`).toBe(true);
+          const bends = skin.arms.map((arm) => Math.abs(sidewaysBend(skin.now, arm)) * (180 / Math.PI));
+          expect(Math.max(0, ...bends), `${clip} ${sex} at ${share}`).toBeLessThan(30);
+        }
       }
     }
   }, 60_000);
+
+  it("keep the hand on the bar and the length of the arm when a wrist is straightened", () => {
+    const clip = readAsset<ClipHeader>(read("clips/lat-pulldown-male"));
+    const skin = new Skin(clip, readAsset(read(`rigs/${clip.header.rig}`)));
+    const arm = skin.arms[0]!;
+    const at = (joint: number, { x, y, z }: { x: number; y: number; z: number }) =>
+      [0, 4, 8].map((row) => {
+        const [a, b, c, d] = skin.now.subarray(12 * joint + row, 12 * joint + row + 4);
+        return a! * x + b! * y + c! * z + d!;
+      });
+    const measure = () => {
+      const [shoulder, elbow] = [at(arm.upper, arm.shoulder), at(arm.forearms[0]!, arm.elbow)];
+      const [upperEnd, grip] = [at(arm.upper, arm.elbow), at(arm.grip, { x: 0, y: 0, z: 0 })];
+      return { shoulder, grip, gap: Math.hypot(...elbow.map((v, i) => v - upperEnd[i]!)) };
+    };
+    skin.pose(60);
+    const before = measure();
+    // Bend it far again by turning the hand on its bar
+    const [cos, sin] = [Math.cos(0.6), Math.sin(0.6)];
+    for (const row of [0, 4, 8]) {
+      const k = 12 * arm.grip + row;
+      const [x, y] = [skin.now[k]!, skin.now[k + 1]!];
+      skin.now[k] = cos * x + sin * y;
+      skin.now[k + 1] = cos * y - sin * x;
+    }
+    const bent = Math.abs(sidewaysBend(skin.now, arm));
+    easeWrist(skin.now, arm);
+    const after = measure();
+    expect(Math.abs(sidewaysBend(skin.now, arm))).toBeLessThan(bent);
+    before.grip.forEach((value, i) => expect(after.grip[i]).toBeCloseTo(value, 6));
+    before.shoulder.forEach((value, i) => expect(after.shoulder[i]).toBeCloseTo(value, 6));
+    expect(after.gap).toBeCloseTo(before.gap, 3);
+  });
 
   it("refuse a file that is something else", () => {
     expect(() => readAsset(new ArrayBuffer(64))).toThrow("Not an animation file");
