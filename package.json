@@ -18,26 +18,26 @@
   },
   "dependencies": {
     "@neyu703/react-lib": "github:Neyu703/react-lib#107c59bd13d9dc3c6c814773c8028d9f59281d20",
-    "@reduxjs/toolkit": "2.14.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-redux": "9.3.1",
-    "three": "0.186.1"
+    "@reduxjs/toolkit": "2.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-redux": "9.3.3",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@types/three": "0.186.0",
-    "@vitejs/plugin-react": "6.1.1",
-    "@vitest/coverage-v8": "5.0.3",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "fake-indexeddb": "6.2.9",
-    "playwright": "1.63.0",
+    "playwright": "1.66.1",
     "prettier": "3.10.3",
     "sass": "1.105.0",
     "typescript": "6.0.3",
-    "vite": "8.3.7",
-    "vitest": "5.0.3"
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }
