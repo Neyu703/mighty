@@ -551,6 +551,17 @@ await page.getByRole("button", { name: /^Injured/ }).click();
 await button("Delete").click();
 await step();
 check((await page.getByRole("button", { name: /, Injured$/ }).count()) === 0, "time off is marked and can be deleted");
+await page.getByRole("radio", { name: "Year" }).click();
+await shot("21-year");
+const months = page.locator(".yearGrid__month:enabled");
+const opened = (await months.first().getAttribute("aria-label")).split(",")[0];
+await months.first().focus();
+await page.keyboard.press("Enter");
+await step();
+check(
+  (await page.evaluate(() => document.activeElement.textContent)).startsWith(opened),
+  "a month of the year opens by keyboard and takes the focus",
+);
 await button("Workout").click();
 check((await due.count()) === 1, "back on its day it is due again");
 

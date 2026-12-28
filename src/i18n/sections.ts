@@ -40,6 +40,7 @@ import { rating } from "./sections/rating";
 import { records } from "./sections/records";
 import { recovery } from "./sections/recovery";
 import { pause } from "./sections/pause";
+import { perBody } from "./sections/perBody";
 import { rest } from "./sections/rest";
 import { restorePoints } from "./sections/restorePoints";
 import { settings } from "./sections/settings";
@@ -102,6 +103,7 @@ export const SECTIONS = {
   records,
   recovery,
   pause,
+  perBody,
   rest,
   restorePoints,
   settings,

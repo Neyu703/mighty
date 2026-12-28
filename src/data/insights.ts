@@ -42,6 +42,9 @@ export const RECORD_UNITS: Record<RecordKey, (typeof METRICS)[MetricKey]["unit"]
   longestTime: "clock",
 };
 
+/** What makes sense as a multiple of the body weight, for lifts logged as weight and reps. */
+export const PER_BODY: ReadonlySet<MetricKey | RecordKey> = new Set(["best1RM", "topWeight", "effort1RM", "maxWeight"]);
+
 /** Charts offered per way of tracking, the first one selected. */
 export const CHARTS: Record<Measurement, MetricKey[]> = {
   weightReps: ["best1RM", "topWeight", "volume", "totalReps"],

@@ -24,6 +24,19 @@ export function monthCells(month: number): (number | null)[] {
 
 export const dayStart = (time: number): number => new Date(time).setHours(0, 0, 0, 0);
 
+/** How much was done on a day, from little to the most of the time looked at. */
+export type DayLevel = 1 | 2 | 3;
+
+/** Training days with their share of the most working sets on one day. */
+export function dayLevels(workouts: Workout[]): Map<number, DayLevel> {
+  const sets = [...workoutsByDay(workouts)].map(([day, list]) => {
+    const all = list.flatMap((workout) => workout.exercises.flatMap((entry) => entry.sets));
+    return [day, all.filter((set) => set.type !== "warmup").length] as const;
+  });
+  const most = Math.max(1, ...sets.map(([, count]) => count));
+  return new Map(sets.map(([day, count]) => [day, Math.max(1, Math.ceil((count / most) * 3)) as DayLevel]));
+}
+
 /** Workouts by the local day they started on, in the order given. */
 export function workoutsByDay(workouts: Workout[]): Map<number, Workout[]> {
   const days = new Map<number, Workout[]>();

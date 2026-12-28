@@ -2,6 +2,7 @@ import { BODY_METRICS, type BodyKind } from "../data/body";
 import type { Sex } from "../data/health";
 import type { BodyNumbers } from "./health/composition";
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
+import { dayStart } from "./calendar";
 import type { BodyEntry, LengthUnit, WeightUnit } from "./types";
 import { fromCm, fromKg, toCm, toKg } from "./units";
 
@@ -45,6 +46,12 @@ export function isPlausible(kind: BodyKind, value: number | null): value is numb
  */
 export function valueAt(sorted: BodyEntry[], time: number): number {
   return (sorted.findLast((entry) => entry.time <= time) ?? sorted[0])?.value ?? 0;
+}
+
+/** The last weigh-in up to the end of a day, or null: unlike `valueAt`, a later one is never used. */
+export function weighedBy(sorted: BodyEntry[], time: number): number | null {
+  const day = dayStart(time);
+  return sorted.findLast((entry) => dayStart(entry.time) <= day)?.value ?? null;
 }
 
 /**

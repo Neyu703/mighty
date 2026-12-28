@@ -7,6 +7,7 @@ import { timeOf } from "../../core/weekPlan";
 import { AwayDialog } from "../../features/away/AwayDialog";
 import { AwayRow } from "../../features/away/AwayRow";
 import { Calendar } from "../../features/calendar/Calendar";
+import { YearGrid } from "../../features/calendar/YearGrid";
 import { PlannedRow } from "../../features/weekPlan/PlannedRow";
 import { useWeekPlan } from "../../features/weekPlan/useWeekPlan";
 import { useFormat, useMessages } from "../../i18n";
@@ -29,6 +30,9 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
   const [now] = useState(Date.now);
   const [month, setMonth] = useState(() => monthStart(now));
   const [selected, setSelected] = useState<number | null>(null);
+  /** First day of the year on show, or null for the month. */
+  const [year, setYear] = useState<number | null>(null);
+  const [opened, setOpened] = useState(false);
   const days = workoutsByDay(workouts);
   const trained = new Map([...days].map(([day, list]) => [day, list.length]));
   const picked = selected === null ? [] : (days.get(selected) ?? []);
@@ -53,16 +57,59 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
     !away.some(({ from, to }) => monthStart(timeOf(from)) <= month && month <= monthStart(timeOf(to))) &&
     ![...days.keys()].some((day) => monthStart(day) === month);
 
+  const first = monthStart(Math.min(workouts.at(-1)?.startedAt ?? now, ...away.map(({ from }) => timeOf(from))));
+  const last = Math.max(monthStart(now, isPlanned ? MONTHS_AHEAD : 0), ...ends);
+  const yearOf = (time: number) => new Date(new Date(time).getFullYear(), 0, 1).getTime();
+  const spans = (
+    <Choice
+      look="segments"
+      label={m.calendar.span}
+      options={[
+        ["month", m.calendar.spans.month],
+        ["year", m.calendar.spans.year],
+      ]}
+      value={year === null ? "month" : "year"}
+      onPick={(span) => {
+        setOpened(false);
+        setYear(span === "year" ? yearOf(month) : null);
+      }}
+    />
+  );
+
+  if (year !== null) {
+    return (
+      <>
+        {spans}
+        <YearGrid
+          year={year}
+          workouts={workouts}
+          away={away}
+          first={first}
+          last={last}
+          now={now}
+          onYear={setYear}
+          onMonth={(picked) => {
+            setMonth(picked);
+            setSelected(null);
+            setOpened(true);
+            setYear(null);
+          }}
+        />
+      </>
+    );
+  }
   return (
     <>
+      {spans}
       <Calendar
+        focused={opened}
         month={month}
         trained={trained}
         planned={planned}
         away={away}
         selected={selected}
-        first={monthStart(Math.min(workouts.at(-1)?.startedAt ?? now, ...away.map(({ from }) => timeOf(from))))}
-        last={Math.max(monthStart(now, isPlanned ? MONTHS_AHEAD : 0), ...ends)}
+        first={first}
+        last={last}
         now={now}
         onMonth={(next) => {
           setMonth(next);

@@ -580,6 +580,16 @@ async function walk(browser, url, { name, locale, data }, section, report) {
         await marked.first().click();
         await page.locator("main .list button.row").first().click();
       });
+      const year = async () => {
+        await view(1);
+        await page.getByRole("radio", { name: /^(Year|Jahr)$/ }).click();
+      };
+      await step("year", year);
+      await open("year", year, "main", 1);
+      await step("records per body weight", async () => {
+        await view(3);
+        await page.locator("main .chips .chip").first().click();
+      });
       const finished = async () => {
         await view(0);
         await page.locator(".historyCard__open").first().click();

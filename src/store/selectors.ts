@@ -3,7 +3,7 @@ import type { WeightUnit } from "../core/types";
 import type { Target } from "./slices";
 import { createSelector } from "@reduxjs/toolkit";
 import { CATALOGUE } from "../data/catalogue";
-import { entriesOf, valueAt } from "../core/body";
+import { entriesOf, valueAt, weighedBy } from "../core/body";
 import { inGerman } from "../core/exerciseNames";
 import { resolveLanguage } from "../core/language";
 import { recordCounts } from "../core/records";
@@ -59,6 +59,15 @@ export const selectBodyKgAt = createSelector(
   (body, counted) => {
     const weights = counted ? entriesOf(Object.values(body), "weight") : [];
     return (time: number): number => valueAt(weights, time);
+  },
+);
+
+/** The body weight on a day by the last weigh-in, or null from before the first one. */
+export const selectWeighedBy = createSelector(
+  (state: RootState) => state.body,
+  (body) => {
+    const weights = entriesOf(Object.values(body), "weight");
+    return (time: number): number | null => weighedBy(weights, time);
   },
 );
 

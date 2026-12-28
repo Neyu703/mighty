@@ -32,6 +32,8 @@ export function useFormat() {
     clockTime: (time: number) => new Date(time).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
     weekday: (time: number) => new Date(time).toLocaleDateString(locale, { weekday: "short" }),
 
+    monthShort: (time: number) => new Date(time).toLocaleDateString(locale, { month: "short" }),
+
     /** 0 is January. */
     monthName: (month: number) => new Date(2001, month, 1).toLocaleDateString(locale, { month: "long" }),
     /** 0 is Monday; 1 January 2001 was one. */

@@ -7,7 +7,12 @@ import "./calendar.scss";
 /** 5 January 2026 is a Monday; the column headings are named after that week. */
 const WEEK = Array.from({ length: 7 }, (_, index) => new Date(2026, 0, 5 + index).getTime());
 
+/** Outside the component, so that it only runs when the heading appears. */
+const takeFocus = (heading: HTMLElement | null) => heading?.focus({ preventScroll: true });
+
 interface CalendarProps {
+  /** Opened from the year, whose focused month is gone. */
+  focused: boolean;
   /** First day of the shown month. */
   month: number;
   /** Number of workouts per day. */
@@ -28,6 +33,7 @@ interface CalendarProps {
 
 /** One month with the training days filled in, the planned ones outlined and time off marked; only those can be opened. */
 export function Calendar({
+  focused,
   month,
   trained,
   planned,
@@ -56,7 +62,9 @@ export function Calendar({
         >
           <Icon name="back" />
         </button>
-        <h2 aria-live="polite">{format.month(month)}</h2>
+        <h2 ref={focused ? takeFocus : undefined} tabIndex={-1} aria-live="polite">
+          {format.month(month)}
+        </h2>
         <button
           type="button"
           className="iconButton"

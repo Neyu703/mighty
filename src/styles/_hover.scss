@@ -104,6 +104,7 @@ button.ranked__item {
 .templateCard__more,
 .folder__head,
 .folder__new,
+.yearGrid__month,
 .calendar__day--open:not([aria-pressed="true"]) {
   @include pointed {
     background-color: var(--fill-strong);

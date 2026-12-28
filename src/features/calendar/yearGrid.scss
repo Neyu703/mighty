@@ -1,0 +1,100 @@
+.yearGrid {
+  h2 {
+    text-align: center;
+
+    small {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--label-secondary);
+    }
+  }
+
+  &__months {
+    display: grid;
+    // Twelve always fill their rows
+    grid-template-columns: repeat(var(--in-row, 3), minmax(0, 1fr));
+    gap: 4px;
+
+    // In em, so large text gets fewer
+    @media (max-width: 18em) {
+      --in-row: 2;
+    }
+
+    @media (min-width: 37.5em) {
+      --in-row: 4;
+    }
+
+    @media (min-width: 52.5em) {
+      --in-row: 6;
+    }
+  }
+
+  &__month {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+    transition: background-color var(--dur) var(--ease);
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  // The size says as much as the shade, so it reads without colours
+  &__day {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    &::before {
+      content: "";
+      width: 22%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--label-tertiary);
+    }
+
+    &--1::before {
+      width: 55%;
+      background: color-mix(in srgb, var(--tint) 65%, var(--surface));
+    }
+
+    &--2::before {
+      width: 78%;
+      background: color-mix(in srgb, var(--tint) 82%, var(--surface));
+    }
+
+    &--3::before {
+      width: 100%;
+      background: var(--tint);
+    }
+
+    // Square, as rings are time off
+    &--today {
+      border-radius: 25%;
+      outline: 1px solid var(--label);
+      outline-offset: 1px;
+    }
+
+    &--away {
+      box-shadow: inset 0 0 0 1.5px var(--orange);
+    }
+  }
+}
