@@ -28,7 +28,7 @@ describe("settings pages", () => {
     expect(ids("kurzbefehl", "de")).toEqual(["health"]);
     expect(searchSettings("corners", "en")[0]!.entries.map(({ name }) => name)).toEqual(["corners"]);
     // A group title finds all of its rows, a page without rows is still found by its words
-    expect(searchSettings("fine tuning", "en")[0]!.entries).toHaveLength(3);
+    expect(searchSettings("fine tuning", "en")[0]!.entries).toHaveLength(4);
     expect(ids("hevy")).toEqual(["data"]);
     expect(ids("zzz")).toEqual([]);
     expect(ids("aple")).toContain("health");

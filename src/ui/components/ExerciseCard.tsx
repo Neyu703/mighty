@@ -17,6 +17,7 @@ import { ExerciseMenu } from "./ExerciseMenu";
 import { Icon } from "./Icon";
 import { SetMenu } from "./SetMenu";
 import { SetTable } from "./SetTable";
+import { useBackOff } from "../../features/backOff/useBackOff";
 import { IntervalTimer } from "../../features/interval/IntervalTimer";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
@@ -55,6 +56,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
       card.current?.animate?.([{ background: "var(--tint-wash)" }, { background: "transparent" }], 1200);
     }
   }, [jumpedAt]);
+  useBackOff(target, entry, exercise);
   const card = useCollapse<HTMLElement>(appear, leaving.includes(entry.id));
 
   if (!exercise || !entries) {

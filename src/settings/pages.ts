@@ -44,7 +44,7 @@ export const PAGE_GROUPS: readonly (readonly Page[])[] = [
         {
           title: { en: "Fine tuning", de: "Feinheiten" },
           folded: true,
-          fields: ["nextAtEnd", "dropShare", "countBodyWeight"],
+          fields: ["nextAtEnd", "dropShare", "backOffShare", "countBodyWeight"],
         },
       ],
     },

@@ -1,4 +1,4 @@
-import { RPE_VALUES, SET_TYPES } from "../../data/measurements";
+import { MEASUREMENTS, RPE_VALUES, SET_TYPES } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
 import { supplyFor } from "../../core/racks";
 import { dropWeight } from "../../core/suggest/load";
@@ -25,7 +25,7 @@ interface SetMenuProps {
   onClose: () => void;
 }
 
-/** Type, side, share of the training max, effort and removal of one set. */
+/** Type, side, share of the training max or the top set, effort and removal of one set. */
 export function SetMenu({ target, exercise, sets, set, anchor, onChange, onRemove, onClose }: SetMenuProps) {
   const m = useMessages();
   const settings = useAppSelector((state) => state.settings);
@@ -56,7 +56,8 @@ export function SetMenu({ target, exercise, sets, set, anchor, onChange, onRemov
               // One tap applies and closes; tapping the active type takes it back
               const next = set.type === type ? "normal" : type;
               const weight = next === "drop" ? dropWeightOf() : null;
-              onChange(set, { type: next, ...(weight !== null && { weight }) });
+              const share = next === "backoff" ? Number(settings.backOffShare) : null;
+              onChange(set, { type: next, share, ...(weight !== null && { weight }) });
               onClose();
             }}
           >
@@ -80,7 +81,18 @@ export function SetMenu({ target, exercise, sets, set, anchor, onChange, onRemov
           ))}
         </div>
       )}
-      {target === "template" && exercise.measurement === "weightReps" && (
+      {set.type === "backoff" && MEASUREMENTS[exercise.measurement].fields.some((field) => field === "weight") && (
+        <NumberField
+          stacked
+          label={m.editor.share}
+          kind="integer"
+          value={set.share ?? null}
+          unset={m.editor.percentOff}
+          clearLabel={m.editor.percentOff}
+          onChange={(share) => onChange(set, { share: share ? Math.min(100, Math.round(share)) : null })}
+        />
+      )}
+      {target === "template" && set.type !== "backoff" && exercise.measurement === "weightReps" && (
         <NumberField
           stacked
           label={m.editor.percent}

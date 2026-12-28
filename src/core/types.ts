@@ -48,6 +48,8 @@ export interface SetEntry {
   calories?: number | null;
   /** Share of the training max in percent; the weight is worked out when a workout starts. */
   percent?: number | null;
+  /** Share of the top set in percent, which the weight of a back-off set follows; null once it was typed in. */
+  share?: number | null;
   rpe: number | null;
   side: "left" | "right" | null;
   notes: string;

@@ -30,7 +30,9 @@ export function SetCell({ target, entryId, set, position, last, field, label, un
   const dispatch = useAppDispatch();
   const editing = useAppSelector((state) => state.ui.field?.setId === set.id && state.ui.field.field === field);
   const value = fieldText(set, field, unit);
-  const share = target === "template" && field === "weight" && set.percent ? `${set.percent} %` : "";
+  // A back-off set has a weight as soon as the top set has one
+  const part = set.type === "backoff" ? !value && set.share : target === "template" && set.percent;
+  const share = field === "weight" && part ? `${part} %` : "";
   // A target stands in for an empty rep cell, before what was done last time
   const aim = share || (field === "reps" && reps ? rangeText(reps) : "");
   const before = !value && !aim && last ? fieldText(last, field, unit) : "";

@@ -86,6 +86,7 @@ const readSet = (set: Loose): SetEntry =>
     distance: amount(set.distance),
     seconds: amount(set.seconds),
     rpe: amount(set.rpe),
+    ...(set.type === "backoff" && { share: amount(set.share) }),
     side: set.side === "left" || set.side === "right" ? set.side : null,
   });
 

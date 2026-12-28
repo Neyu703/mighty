@@ -74,7 +74,7 @@ export function lossesOf(log: ExchangeLog, format: Format): Loss[] {
     times: workouts.length > 0,
     rpe: sets.some((set) => set.rpe !== null),
     restTimes: entries.some((entry) => Boolean(entry.restSeconds)) || sets.some((set) => Boolean(set.restSeconds)),
-    setTypes: sets.some((set) => set.type === "partial" || set.type === "myo"),
+    setTypes: sets.some((set) => ["partial", "myo", "backoff"].includes(set.type)),
     dropSets: sets.some((set) => set.type === "drop" || set.type === "failure"),
     warmups: sets.some((set) => set.type === "warmup"),
     calories: sets.some((set) => typeof set.calories === "number"),

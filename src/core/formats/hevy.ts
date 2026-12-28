@@ -14,6 +14,7 @@ const NAMES: Record<SetType, string> = {
   // Hevy has no name for these, so they travel as ordinary sets
   partial: "normal",
   myo: "normal",
+  backoff: "normal",
 };
 
 /** Parses Hevy's "22 Dec 2025, 08:00"; NaN when unreadable. */

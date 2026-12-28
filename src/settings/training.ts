@@ -67,6 +67,14 @@ export const training = defineSection(
       "80": { en: "80 % of the set above", de: "80 % vom Satz darüber" },
       "90": { en: "90 % of the set above", de: "90 % vom Satz darüber" },
     }),
+    backOffShare: choice({ en: "Back-off set weight", de: "Gewicht im Back-off-Satz" }, "85", {
+      "70": { en: "70 % of the top set", de: "70 % vom Top-Satz" },
+      "75": { en: "75 % of the top set", de: "75 % vom Top-Satz" },
+      "80": { en: "80 % of the top set", de: "80 % vom Top-Satz" },
+      "85": { en: "85 % of the top set", de: "85 % vom Top-Satz" },
+      "90": { en: "90 % of the top set", de: "90 % vom Top-Satz" },
+      "95": { en: "95 % of the top set", de: "95 % vom Top-Satz" },
+    }),
     /** Own rest per set type; a missing one uses the default rest. */
     restByType: numberPerKey(SET_TYPES.filter((type) => type !== "normal") as SetType[], {
       label: (type) => ({ en: `Rest after ${en.editor.types[type]}`, de: `Pause nach ${de.editor.types[type]}` }),

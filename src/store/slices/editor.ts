@@ -102,7 +102,9 @@ export const editorSlice = createSlice({
           restSeconds: null,
           // Start with as many sets as last time, values filled in by the previous column
           sets: previous[index]?.length
-            ? previous[index].map((set) => createSet({ type: set.type, side: set.side, restSeconds: set.restSeconds }))
+            ? previous[index].map((set) =>
+                createSet({ type: set.type, side: set.side, restSeconds: set.restSeconds, share: set.share }),
+              )
             : [createSet()],
         })),
       );
@@ -128,7 +130,9 @@ export const editorSlice = createSlice({
         entry.exerciseId = action.payload.exerciseId;
         entry.substitutes = entry.substitutes?.filter((id) => id !== entry.exerciseId);
         delete entry.standsInFor;
-        entry.sets = entry.sets.map((set) => createSet({ type: set.type, restSeconds: set.restSeconds }));
+        entry.sets = entry.sets.map((set) =>
+          createSet({ type: set.type, restSeconds: set.restSeconds, share: set.share }),
+        );
       }
     },
     entrySubstituted: (state, action: PayloadAction<EntryRef & { exercise: Exercise }>) => {
@@ -204,6 +208,10 @@ export const editorSlice = createSlice({
       }
       const before = set.weight;
       Object.assign(set, action.payload.changes);
+      if (set.weight !== before && !("share" in action.payload.changes) && set.share) {
+        // Typed in, so it no longer follows the top set
+        set.share = null;
+      }
       if (!action.payload.keep && "weight" in action.payload.changes && set.type === "normal") {
         // A new weight carries on to the following open sets that were still empty or had the old one
         const sets = entryOf(state, action.payload)!.sets;
@@ -212,6 +220,13 @@ export const editorSlice = createSlice({
             later.weight = set.weight;
           }
         }
+      }
+    },
+    /** The top set changed, and a back-off set follows it. */
+    backOffMoved: (state, action: PayloadAction<EntryRef & { setId: string; weight: number }>) => {
+      const set = entryOf(state, action.payload)?.sets.find((item) => item.id === action.payload.setId);
+      if (set) {
+        set.weight = action.payload.weight;
       }
     },
     /** One rest for every set of an exercise; null goes back to the default. */

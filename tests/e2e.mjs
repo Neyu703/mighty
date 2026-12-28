@@ -382,6 +382,21 @@ check(
   "weight step carries to later sets",
 );
 await button("Hide number pad").click();
+await page.locator(".button--add").last().click();
+await page.locator(".sets__mark").last().click();
+await page.getByRole("radio", { name: "Back-off" }).click();
+await step();
+const backOff = page.locator(".sets__row").last().locator("button.cell").first();
+const lighter = Number(await backOff.textContent());
+check(lighter > 0 && lighter < Number(second), "a back-off set takes a share of the top set");
+await page.getByLabel("kg, Set 2").first().click();
+for (let press = 0; press < 4; press++) await button("2.5 more").click();
+check(Number(await backOff.textContent()) > lighter, "a back-off set follows the top set");
+await button("Hide number pad").click();
+await shot("14-back-off");
+await page.locator(".sets__mark").last().click();
+await button("Delete set").click();
+await step();
 await button("Exercise options").click();
 await button("Targets and timers").click();
 await button("Weights there are: Any").click();

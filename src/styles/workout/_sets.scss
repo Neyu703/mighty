@@ -97,6 +97,7 @@
       color: var(--red);
     }
 
+    &--backoff,
     &--partial,
     &--myo {
       color: var(--label-secondary);
