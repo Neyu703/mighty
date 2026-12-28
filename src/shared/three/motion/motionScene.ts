@@ -28,6 +28,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Sex } from "../../../data/health";
 import { prefersStill } from "../../ui/leave";
 import { createStage } from "../stage";
+import { addZoom } from "../zoom";
 import { loadClip, loadEquipment, loadRig, loadSkin, type Asset, type ClipHeader } from "./asset";
 import { paintMuscles } from "./paint";
 import { Skin } from "./skin";
@@ -276,7 +277,7 @@ async function buildMotion({ clip: name, sex, shares, tint, signal }: MotionOpti
 }
 
 /**
- * Plays the movement of one exercise and turns slowly until it is touched. Draws only while it plays,
+ * Plays the movement of one exercise and turns slowly until it is touched; two fingers or a double tap zoom. Draws only while it plays,
  * is turned or was changed.
  * @throws Error when WebGL or the files are unavailable
  */
@@ -286,17 +287,19 @@ export async function createMotionScene(host: HTMLElement, options: MotionOption
 
   const centre = new Vector3(...framing.center);
   const from = new Vector3(...framing.from).normalize();
-  let turned = false;
+  let placed = false;
   const stage = createStage(host, {
     fieldOfView: FIELD_OF_VIEW,
     frame: (camera) => {
       const height = Math.max(framing.height, framing.width / camera.aspect);
       const distance = height / (2 * Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)));
-      // A later resize keeps the angle the figure is turned to
-      const direction = turned ? camera.position.clone().sub(centre).normalize() : from;
-      camera.position.copy(centre).addScaledVector(direction, distance);
-      camera.lookAt(centre);
-      turned = true;
+      // A later resize keeps the angle and the zoom
+      const closer = placed ? zoom.factor() : 1;
+      const direction = placed ? camera.position.clone().sub(controls.target).normalize() : from;
+      camera.position.copy(controls.target).addScaledVector(direction, distance / closer);
+      camera.lookAt(controls.target);
+      zoom.fit(centre, distance, height / 2);
+      placed = true;
     },
     onLost: options.onLost,
   });
@@ -310,11 +313,11 @@ export async function createMotionScene(host: HTMLElement, options: MotionOption
 
   const controls = new OrbitControls(stage.camera, stage.canvas);
   controls.enablePan = false;
-  controls.enableZoom = false;
   controls.autoRotateSpeed = 1;
   controls.autoRotate = !prefersStill();
   stage.canvas.style.touchAction = "pan-y";
   controls.target.copy(centre);
+  const zoom = addZoom(stage, controls);
 
   let clock = 0;
   let speed = 0;
@@ -379,6 +382,7 @@ export async function createMotionScene(host: HTMLElement, options: MotionOption
     dispose() {
       rest();
       sight.disconnect();
+      zoom.dispose();
       controls.dispose();
       stage.dispose();
       image.close();

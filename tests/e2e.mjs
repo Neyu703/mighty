@@ -208,6 +208,40 @@ const plays = () =>
     );
 await openGuide();
 check(await plays(), "the animation of an exercise plays");
+await button("Pause").click();
+const stage = page.locator(".motion__stage");
+await stage.scrollIntoViewIfNeeded();
+const picture = async () => (await stage.screenshot()).toString("base64");
+const area = await stage.boundingBox();
+const middle = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+const doubleTap = async () => {
+  await page.touchscreen.tap(middle.x, middle.y);
+  await page.touchscreen.tap(middle.x, middle.y);
+  await step();
+};
+const whole = await picture();
+await doubleTap();
+check((await picture()) !== whole, "a double tap zooms into the animation");
+await doubleTap();
+check((await picture()) === whole, "a second double tap shows the whole figure again");
+const touch = await context.newCDPSession(page);
+const scrolled = () => page.evaluate(() => document.scrollingElement.scrollTop + visualViewport.scale);
+const place = await scrolled();
+const pinch = async (start, end) => {
+  const fingers = (apart) => [-1, 1].map((side, id) => ({ x: middle.x, y: middle.y + side * apart, id }));
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers(start) });
+  for (let i = 1; i <= 8; i++) {
+    const touchPoints = fingers(start + ((end - start) * i) / 8);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints });
+  }
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await step();
+};
+await pinch(30, 100);
+check((await picture()) !== whole && (await scrolled()) === place, "two fingers zoom the figure, not the page");
+await shot("06-exercise-zoomed");
+await pinch(130, 20);
+check((await picture()) === whole, "zoomed out it is back in place");
 await button("Back").click();
 await context.setOffline(true);
 await page.reload();

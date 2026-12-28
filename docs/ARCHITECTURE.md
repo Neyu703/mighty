@@ -19,6 +19,6 @@ Every feature has its own place and a small interface. Numbers and content are d
 - State lives in one file per slice under `src/store/slices/`. Global styles are partials in `src/styles/workout/`, `src/styles/layout/` and `src/styles/charts/`; their order in `_index.scss` is the cascade order. Styles of a new feature live next to its component.
 - Components in `src/ui/components/` that share a name with one in `src/shared/ui/` only add translated texts.
 - Styles of shared widgets use the CSS variables of the theme, never fixed colours.
-- A 3D view builds on `src/shared/three/`: `useScene` loads it on first use and keeps a flat fallback (no WebGL, reduced motion, lost context), `createStage` draws on demand and frees everything.
+- A 3D view builds on `src/shared/three/`: `useScene` loads it on first use and keeps a flat fallback (no WebGL, reduced motion, lost context), `createStage` draws on demand and frees everything. `addZoom` adds pinch and double tap without taking the scrolling away.
 - A change to stored data needs a migration and a test (`src/settings/`, `src/db/database.ts`).
 - One branch and pull request per piece. Once CI is green, rebase it on `develop` and push `develop` by fast-forward; the pull request then shows as merged. The GitHub merge button writes another committer name, and `tools/check_commits.sh` fails on it. CI also updates from the previous build (`tests/update.mjs`).

@@ -108,6 +108,11 @@ export function Sheet({
     let pulling = false;
     const begin = (event: TouchEvent) => {
       const touch = event.touches[0]!;
+      if (from && pulling) {
+        // A second finger ends the pull, it wants to zoom
+        ref.current!.style.transition = "";
+        ref.current!.style.translate = "";
+      }
       pulling = false;
       const own = (event.target as Element).closest("dialog") === ref.current;
       from =
