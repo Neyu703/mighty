@@ -47,12 +47,6 @@
   &--large {
     min-height: 56px;
   }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-  }
 }
 
 .iconButton {

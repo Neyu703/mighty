@@ -33,12 +33,6 @@
       outline: var(--ring);
       outline-offset: 2px;
     }
-
-    @media (hover: hover) {
-      &:hover {
-        background: var(--fill);
-      }
-    }
   }
 
   strong {

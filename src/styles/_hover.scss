@@ -1,0 +1,273 @@
+// What a mouse or a pen in the air is pointing at. The mark on the root element comes from
+// shared/ui/hover.ts: media queries only know the main pointer, which on a tablet with a pen is the finger.
+//
+// Nothing moves away from under the pointer: surfaces grow or change colour, only icons inside them shift.
+:root {
+  --nudge: 1;
+
+  &[data-motion="off"] {
+    --nudge: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --nudge: 0;
+  }
+}
+
+// In at once, out gently, so a pointer crossing a list leaves a soft trail
+@mixin pointed {
+  :root[data-hover] &:hover:not(:active, :disabled) {
+    transition-duration: var(--dur-fast);
+    @content;
+  }
+}
+
+@mixin eases($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+}
+
+%icon-eases {
+  @include eases(translate, scale, rotate, color);
+}
+
+// Rows of a list, links included
+button.row,
+a.row,
+button.ranked__item {
+  @include eases(background-color, color);
+
+  > .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    background-color: var(--fill);
+
+    > .icon {
+      color: var(--tint);
+    }
+
+    > .icon--chevron {
+      translate: calc(5px * var(--nudge)) 0;
+    }
+
+    > .icon--plus {
+      scale: calc(1 + 0.25 * var(--nudge));
+    }
+  }
+
+  :root[data-hover] &:active {
+    background-color: var(--fill-strong);
+  }
+}
+
+.button {
+  > .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    filter: brightness(1.12);
+
+    > .icon {
+      scale: calc(1 + 0.18 * var(--nudge));
+    }
+  }
+
+  &--quiet {
+    @include pointed {
+      background-color: var(--fill);
+    }
+  }
+}
+
+.iconButton {
+  > .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    background-color: var(--fill);
+
+    > .icon {
+      scale: calc(1 + 0.15 * var(--nudge));
+    }
+  }
+}
+
+.chip:not([aria-checked="true"], [aria-pressed="true"]),
+.historyCard__repeat,
+.restButton,
+.templateCard__more,
+.folder__head,
+.folder__new,
+.calendar__day--open:not([aria-pressed="true"]) {
+  @include pointed {
+    background-color: var(--fill-strong);
+  }
+}
+
+.historyCard__repeat {
+  @include eases(background-color, color);
+
+  @include pointed {
+    color: var(--tint);
+  }
+}
+
+.segmented button:not([aria-checked="true"]) {
+  @include pointed {
+    background-color: var(--fill);
+  }
+}
+
+// Fields that open or take a value
+.pickerButton,
+.cell,
+.sets__mark,
+.sets__tick:not([aria-pressed="true"]),
+.keypad__side,
+.keypad__steps button {
+  @include pointed {
+    background-color: color-mix(in srgb, var(--field), var(--label) 14%);
+  }
+}
+
+.pickerButton {
+  @include eases(background-color);
+
+  > .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    > .icon--down {
+      translate: 0 calc(3px * var(--nudge));
+    }
+  }
+}
+
+.keypad__key {
+  @include pointed {
+    background-color: var(--fill);
+  }
+}
+
+.keypad__next {
+  @include pointed {
+    filter: brightness(1.12);
+  }
+}
+
+.sets__tick:not([aria-pressed="true"]) {
+  @include pointed {
+    color: var(--green);
+  }
+}
+
+.sets__previous {
+  @include eases(color, transform, opacity);
+
+  @include pointed {
+    color: var(--label);
+  }
+}
+
+.exercise__more {
+  @include eases(background-color, transform);
+
+  @include pointed {
+    background-color: color-mix(in srgb, var(--tint) 32%, transparent);
+  }
+}
+
+.exercise__name {
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  @include eases(text-decoration-color, opacity);
+
+  @include pointed {
+    text-decoration-color: currentColor;
+  }
+}
+
+.textInput:not(.textInput--quiet, .textInput--title, [aria-invalid="true"]) {
+  @include eases(border-color, background-color);
+
+  @include pointed {
+    border-color: var(--fill-strong);
+  }
+}
+
+.switch {
+  @include pointed {
+    filter: brightness(1.15);
+  }
+}
+
+.tabBar__tab {
+  @include eases(color);
+
+  > .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    > .icon {
+      scale: calc(1 + 0.15 * var(--nudge));
+    }
+
+    &:not([aria-current="page"]) {
+      color: var(--label);
+    }
+  }
+}
+
+.resumeBar {
+  @include eases(background-color);
+
+  @include pointed {
+    background-color: var(--fill);
+  }
+}
+
+.foldCard summary {
+  .icon {
+    @extend %icon-eases;
+  }
+
+  @include pointed {
+    .icon {
+      color: var(--tint);
+      scale: calc(1 + 0.2 * var(--nudge));
+    }
+  }
+}
+
+// Cards lift towards the pointer; the button inside them covers the whole card
+.templateCard,
+.historyCard,
+.card--button {
+  @include eases(background-color, border-color, box-shadow, scale, transform);
+}
+
+@mixin lifted {
+  transition-duration: var(--dur-fast);
+  scale: calc(1 + 0.012 * var(--nudge));
+  background-color: color-mix(in srgb, var(--surface), var(--label) 7%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-hover] {
+  .templateCard:has(.templateCard__open:hover:not(:active)) {
+    @include lifted;
+    border-color: var(--tint);
+  }
+
+  .historyCard:has(.historyCard__open:hover:not(:active)),
+  .card--button:hover:not(:active) {
+    @include lifted;
+  }
+}

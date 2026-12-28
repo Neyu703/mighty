@@ -83,12 +83,6 @@
         color: var(--on-tint);
         outline-color: var(--on-tint);
       }
-
-      @media (hover: hover) and (pointer: fine) {
-        &:hover:not([aria-pressed="true"]) {
-          background: var(--fill-strong);
-        }
-      }
     }
   }
 }

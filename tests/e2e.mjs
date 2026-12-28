@@ -784,6 +784,24 @@ await page.keyboard.press("Enter");
 await step();
 check((await ring()) === "2px", "focus returns to the opener, ringed for the keyboard");
 
+// Hover looks: for a mouse and a pen in the air, never left behind by a finger
+const pointer = await context.newCDPSession(page);
+const over = async (pointerType) => {
+  const box = await appearance.boundingBox();
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await pointer.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1, pointerType });
+  await pointer.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at, pointerType });
+  await step();
+  return appearance.evaluate((row) => getComputedStyle(row).backgroundColor !== "rgba(0, 0, 0, 0)");
+};
+const hovers = () => page.evaluate(() => document.documentElement.hasAttribute("data-hover"));
+check(await over("mouse"), "a mouse lights up the row under it");
+await appearance.tap();
+check(!(await hovers()), "a finger leaves nothing hovered");
+await button("Back").tap();
+await step();
+check(await over("pen"), "a pen in the air lights up the row under it");
+
 check(errors.length === 0, `no page errors ${errors.join(" | ")}`);
 await browser.close();
 await server.close();

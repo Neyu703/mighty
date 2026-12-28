@@ -197,12 +197,6 @@
       background: var(--fill);
       color: var(--tint);
     }
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        color: var(--tint);
-      }
-    }
   }
 
   &__exercise {
