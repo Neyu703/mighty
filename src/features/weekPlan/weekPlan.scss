@@ -1,0 +1,44 @@
+.weekPlan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    > p,
+    > h2 {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > .button--small {
+      flex: none;
+    }
+  }
+
+  &__title {
+    font-size: 1.0625rem;
+  }
+
+  &__start {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__done {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+
+    .icon {
+      flex: none;
+      color: var(--green);
+    }
+  }
+}

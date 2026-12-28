@@ -111,6 +111,12 @@ function madeUp(settings) {
       goalKg: 75,
       goals: { "bench-press-barbell": { value: 100 } },
       trendLines: true,
+      // Something every day, whichever day the walk runs on; two days have more than one
+      weekPlan: {
+        days: [["t1"], ["t2", "t1"], ["t2"], ["t1"], ["t2", "t1"], ["t2"], ["t1"]],
+        since: "2026-01-01",
+        moves: [],
+      },
     },
   });
 }

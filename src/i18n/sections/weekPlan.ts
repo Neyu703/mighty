@@ -1,0 +1,43 @@
+const en = {
+  title: "Week plan",
+  setUp: "Set up",
+  edit: "Edit week plan",
+  intro: "Put your templates on fixed days, and this page offers what is due today.",
+  rest: "Rest day",
+  restToday: "Nothing planned today.",
+  today: (name: string) => `Today: ${name}`,
+  done: (name: string) => `${name} done`,
+  next: (name: string, day: string) => `Next: ${name} on ${day}`,
+  missed: (name: string, day: string) => `Missed: ${name} on ${day}`,
+  missedNow: "Missed",
+  toToday: "Do today",
+  move: "Move",
+  moveNamed: (name: string) => `Move ${name}`,
+  moveTo: "To which day? The week plan stays as it is.",
+  from: (day: string) => `Moved from ${day}`,
+  back: "as planned",
+  pick: "Tap a template to add or remove it.",
+};
+
+const de: typeof en = {
+  title: "Wochenplan",
+  setUp: "Einrichten",
+  edit: "Wochenplan bearbeiten",
+  intro: "Leg deine Vorlagen auf feste Tage, dann steht hier, was heute dran ist.",
+  rest: "Ruhetag",
+  restToday: "Heute ist nichts geplant.",
+  today: (name) => `Heute: ${name}`,
+  done: (name) => `${name} erledigt`,
+  next: (name, day) => `Als Nächstes: ${name} am ${day}`,
+  missed: (name, day) => `Verpasst: ${name} am ${day}`,
+  missedNow: "Verpasst",
+  toToday: "Heute machen",
+  move: "Verschieben",
+  moveNamed: (name) => `${name} verschieben`,
+  moveTo: "Auf welchen Tag? Der Wochenplan bleibt, wie er ist.",
+  from: (day) => `Verschoben von ${day}`,
+  back: "wie geplant",
+  pick: "Tippe auf eine Vorlage, um sie hinzuzufügen oder zu entfernen.",
+};
+
+export const weekPlan = { en, de };

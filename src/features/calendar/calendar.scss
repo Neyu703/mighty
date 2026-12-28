@@ -48,8 +48,27 @@
       border-color: var(--label-secondary);
     }
 
+    // Drawn inside the ring of today, so a planned today shows both
+    &--planned {
+      outline: 2px dashed var(--tint);
+      outline-offset: -5px;
+    }
+
+    .icon {
+      width: 0.75rem;
+      height: 0.75rem;
+      color: var(--tint);
+    }
+
+    &[aria-pressed="true"] .icon {
+      color: inherit;
+    }
+
     &--trained {
       background: var(--tint-wash);
+    }
+
+    &--open {
       font-weight: 700;
       transition:
         transform var(--dur-fast) var(--ease),
@@ -62,6 +81,7 @@
       &[aria-pressed="true"] {
         background: var(--tint);
         color: var(--on-tint);
+        outline-color: var(--on-tint);
       }
 
       @media (hover: hover) and (pointer: fine) {

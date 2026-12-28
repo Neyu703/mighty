@@ -474,6 +474,37 @@ await page.reload();
 await step();
 await button("Minimise").click();
 await button("Workout").click();
+// A template on every day of the week, today's session moved to tomorrow and back
+await button("Workout").click();
+await button("Set up").click();
+for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
+  await page.getByRole("button", { name: new RegExp(`^${day}`) }).click();
+  await page.locator("dialog[open] .chip").first().click();
+  await button("Done").click();
+}
+await button("Save").click();
+await step();
+const week = page.getByRole("region", { name: "Week plan" });
+const due = week.getByRole("button", { name: /^Today: / });
+check((await due.count()) === 1, "the start page offers what is planned today");
+await week.getByRole("button", { name: /^Move / }).click();
+await page.locator("dialog[open]").last().getByRole("button").first().click();
+await step();
+check((await due.count()) === 0, "a moved session is no longer due today");
+await page.reload();
+await step();
+await button("Minimise").click();
+await button("History").click();
+await page.getByRole("radio", { name: "Calendar" }).click();
+// On the last day of a month, tomorrow is on the next page
+const movedDay = page.getByRole("button", { name: /planned: .*, moved$/ });
+if ((await movedDay.count()) === 0) await button("Next month").click();
+await movedDay.click();
+await button("Move").click();
+await button("Do today (as planned)").click();
+await button("Workout").click();
+check((await due.count()) === 1, "back on its day it is due again");
+
 await button("New programme").click();
 await button("Generate a plan").click();
 await step();

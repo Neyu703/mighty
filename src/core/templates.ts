@@ -2,6 +2,10 @@ import { asPlanned } from "./substitutes";
 import type { Template, Workout, WorkoutExercise } from "./types";
 import { toTemplate } from "./workout";
 
+/** Workouts from before templates were remembered are matched by name. */
+export const isFrom = (workout: Workout, template: Template): boolean =>
+  workout.templateId ? workout.templateId === template.id : workout.name === template.name;
+
 /** What makes a routine: which exercises in which order, how they are grouped and what kind of sets. */
 function shapeOf(exercises: WorkoutExercise[]): string {
   return JSON.stringify(

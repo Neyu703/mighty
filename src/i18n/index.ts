@@ -22,6 +22,9 @@ export function useFormat() {
     number: (value: number, digits = 2) => value.toLocaleString(locale, { maximumFractionDigits: digits }),
     day: (time: number) =>
       new Date(time).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+    /** Without the year, for days around today. */
+    dayMonth: (time: number) =>
+      new Date(time).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
     month: (time: number) => new Date(time).toLocaleDateString(locale, { month: "long", year: "numeric" }),
     /** A difference with its sign, e.g. "+0.5 kg". */
     change: (value: number, unit: string) =>

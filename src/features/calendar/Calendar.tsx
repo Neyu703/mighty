@@ -11,16 +11,20 @@ interface CalendarProps {
   month: number;
   /** Number of workouts per day. */
   trained: ReadonlyMap<number, number>;
+  /** What is still open per day; `moved` if a session came from another day. */
+  planned: ReadonlyMap<number, { names: string[]; moved: boolean }>;
   selected: number | null;
   /** Earliest month that can be browsed to. */
   first: number;
+  /** Latest month that can be browsed to. */
+  last: number;
   now: number;
   onMonth: (month: number) => void;
   onSelect: (day: number) => void;
 }
 
-/** One month with the training days filled in; only those can be opened. */
-export function Calendar({ month, trained, selected, first, now, onMonth, onSelect }: CalendarProps) {
+/** One month with the training days filled in and the planned ones outlined; only those can be opened. */
+export function Calendar({ month, trained, planned, selected, first, last, now, onMonth, onSelect }: CalendarProps) {
   const m = useMessages();
   const format = useFormat();
   const today = dayStart(now);
@@ -44,7 +48,7 @@ export function Calendar({ month, trained, selected, first, now, onMonth, onSele
           className="iconButton"
           aria-label={m.calendar.next}
           title={m.calendar.next}
-          disabled={month >= monthStart(now)}
+          disabled={month >= last}
           onClick={() => onMonth(monthStart(month, 1))}
         >
           <Icon name="chevron" />
@@ -61,9 +65,16 @@ export function Calendar({ month, trained, selected, first, now, onMonth, onSele
             return <span key={`blank${index}`} />;
           }
           const count = trained.get(day) ?? 0;
+          const plan = planned.get(day);
           const names = `calendar__day${day === today ? " calendar__day--today" : ""}`;
+          const about = [
+            format.day(day),
+            count > 0 && m.calendar.workouts(count),
+            plan && m.calendar.planned(plan.names.join(", ")),
+            plan?.moved && m.calendar.moved,
+          ];
           const number = new Date(day).getDate();
-          return count === 0 ? (
+          return count === 0 && !plan ? (
             <span key={day} className={names}>
               <span>{number}</span>
             </span>
@@ -71,13 +82,14 @@ export function Calendar({ month, trained, selected, first, now, onMonth, onSele
             <button
               key={day}
               type="button"
-              className={`${names} calendar__day--trained`}
+              className={`${names} calendar__day--open${count > 0 ? " calendar__day--trained" : ""}${plan ? " calendar__day--planned" : ""}`}
               aria-pressed={selected === day}
-              aria-label={`${format.day(day)}, ${m.calendar.workouts(count)}`}
+              aria-label={about.filter(Boolean).join(", ")}
               onClick={() => onSelect(day)}
             >
               <span>{number}</span>
               {count > 1 && <small aria-hidden="true">{count}×</small>}
+              {plan?.moved && <Icon name="swap" />}
             </button>
           );
         })}

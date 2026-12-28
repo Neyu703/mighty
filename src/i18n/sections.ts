@@ -52,6 +52,7 @@ import { theme } from "./sections/theme";
 import { timer } from "./sections/timer";
 import { trim } from "./sections/trim";
 import { weekGlance } from "./sections/weekGlance";
+import { weekPlan } from "./sections/weekPlan";
 import { welcome } from "./sections/welcome";
 import { workoutTime } from "./sections/workoutTime";
 import { year } from "./sections/year";
@@ -110,6 +111,7 @@ export const SECTIONS = {
   timer,
   trim,
   weekGlance,
+  weekPlan,
   welcome,
   workoutTime,
   year,

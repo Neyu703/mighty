@@ -4,6 +4,8 @@ import { monthStart, workoutsByDay } from "../../core/calendar";
 import { searchWorkouts } from "../../core/search";
 import type { Workout } from "../../core/types";
 import { Calendar } from "../../features/calendar/Calendar";
+import { PlannedRow } from "../../features/weekPlan/PlannedRow";
+import { useWeekPlan } from "../../features/weekPlan/useWeekPlan";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
@@ -15,6 +17,8 @@ import { WorkoutCard } from "./WorkoutCard";
 import { useWorkoutStats } from "./useWorkoutStats";
 
 const PAGE = 30;
+/** How many months ahead the planned days can be looked at. */
+const MONTHS_AHEAD = 2;
 
 function CalendarView({ workouts }: { workouts: Workout[] }) {
   const m = useMessages();
@@ -24,15 +28,29 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
   const days = workoutsByDay(workouts);
   const trained = new Map([...days].map(([day, list]) => [day, list.length]));
   const picked = selected === null ? [] : (days.get(selected) ?? []);
-  const empty = ![...days.keys()].some((day) => monthStart(day) === month);
+  const { planned: isPlanned, sessionsOf } = useWeekPlan();
+  const open = sessionsOf(month).filter((session) => !session.done);
+  const planned = new Map(
+    open.map(({ day }) => {
+      const onDay = open.filter((session) => session.day === day);
+      return [
+        day,
+        { names: onDay.map(({ template }) => template.name), moved: onDay.some((session) => session.from !== day) },
+      ];
+    }),
+  );
+  const due = open.filter((session) => session.day === selected);
+  const empty = planned.size === 0 && ![...days.keys()].some((day) => monthStart(day) === month);
 
   return (
     <>
       <Calendar
         month={month}
         trained={trained}
+        planned={planned}
         selected={selected}
-        first={monthStart(workouts.at(-1)!.startedAt)}
+        first={monthStart(workouts.at(-1)?.startedAt ?? now)}
+        last={monthStart(now, isPlanned ? MONTHS_AHEAD : 0)}
         now={now}
         onMonth={(next) => {
           setMonth(next);
@@ -43,7 +61,14 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
       {picked.map((workout) => (
         <WorkoutCard key={workout.id} workout={workout} />
       ))}
-      {picked.length === 0 && <p className="empty">{empty ? m.calendar.none : m.calendar.pick}</p>}
+      {due.length > 0 && (
+        <div className="list">
+          {due.map((session) => (
+            <PlannedRow key={`${session.template.id} ${session.from}`} session={session} />
+          ))}
+        </div>
+      )}
+      {picked.length + due.length === 0 && <p className="empty">{empty ? m.calendar.none : m.calendar.pick}</p>}
     </>
   );
 }
@@ -53,6 +78,7 @@ export function History() {
   const format = useFormat();
   const workouts = useAppSelector(selectWorkouts);
   const { exercises } = useWorkoutStats();
+  const { planned } = useWeekPlan();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
@@ -84,7 +110,7 @@ export function History() {
         <Body />
       ) : view === "stats" && workouts.length > 0 ? (
         <TrainingStats />
-      ) : view === "calendar" && workouts.length > 0 ? (
+      ) : view === "calendar" && (workouts.length > 0 || planned) ? (
         <CalendarView workouts={workouts} />
       ) : view === "records" && workouts.length > 0 ? (
         <BestLifts />

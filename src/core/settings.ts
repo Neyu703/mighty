@@ -14,6 +14,7 @@ import { warmup } from "../settings/warmup";
 import { startup } from "../settings/startup";
 import { suggestions } from "../settings/suggestions";
 import { training } from "../settings/training";
+import { weekPlan } from "../settings/weekPlan";
 import { PRESETS, SYSTEM_THEME } from "./theme";
 
 const REGISTERED = [
@@ -27,6 +28,7 @@ const REGISTERED = [
   profile,
   general,
   startup,
+  weekPlan,
 ] as const;
 
 type ValuesOf<Entry> =

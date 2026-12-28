@@ -1,5 +1,6 @@
 import { secondsOf } from "../../core/insights";
 import type { Settings } from "../../core/settings";
+import { isFrom } from "../../core/templates";
 import type { Template, Workout } from "../../core/types";
 import { restOf } from "../../core/workout";
 
@@ -16,10 +17,6 @@ export function folderSections(templates: Template[]): FolderSection[] {
     .sort((first, second) => first.localeCompare(second))
     .map((folder) => ({ folder, templates: templates.filter((template) => (template.folder ?? "") === folder) }));
 }
-
-/** Workouts from before templates were remembered are matched by name. */
-const isFrom = (workout: Workout, template: Template): boolean =>
-  workout.templateId ? workout.templateId === template.id : workout.name === template.name;
 
 /**
  * When a template was last trained.
