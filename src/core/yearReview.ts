@@ -1,9 +1,10 @@
 import type { Measurement } from "../data/measurements";
+import { addDays, weekdayOf } from "./calendar";
 import { mondayOf, secondsOf } from "./insights";
 import { workoutVolume } from "./stats";
 import { recordCounts } from "./records";
 import type { Workout } from "./types";
-import { addDays } from "./weekPlan";
+import { workingSetsOf } from "./workingSets";
 
 const TOP_EXERCISES = 5;
 
@@ -75,10 +76,10 @@ export function yearReviewOf(
     const day = new Date(workout.startedAt);
     const lifted = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
     months[day.getMonth()]! += lifted;
-    weekdays[(day.getDay() + 6) % 7]! += 1;
+    weekdays[weekdayOf(workout.startedAt)]! += 1;
     seconds += secondsOf(workout);
     volume += lifted;
-    sets += workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.type !== "warmup").length;
+    sets += workingSetsOf(workout).length;
     for (const id of new Set(workout.exercises.map((entry) => entry.exerciseId))) {
       exercises.set(id, (exercises.get(id) ?? 0) + 1);
     }

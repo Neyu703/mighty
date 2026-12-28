@@ -1,6 +1,7 @@
 import { RECORD_UNITS } from "../../data/insights";
 import { useState } from "react";
-import { fromDateInput, toDateInput } from "../../core/body";
+import { fromDateInput } from "../../core/body";
+import { dayKey } from "../../core/calendar";
 import { firstReached, goalRecordOf, recordsOf, type Session } from "../../core/stats";
 import { fromKg, toKg } from "../../core/units";
 import type { Measurement } from "../../data/measurements";
@@ -52,7 +53,7 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
     if (goal.due === null) {
       return m.goals.left(left);
     }
-    const overdue = toDateInput(goal.due) < toDateInput(now);
+    const overdue = dayKey(goal.due) < dayKey(now);
     return (overdue ? m.goals.overdue : m.goals.by)(left, format.day(goal.due));
   };
 
@@ -76,7 +77,7 @@ export function ExerciseGoal({ exerciseId, sessions, measurement }: ExerciseGoal
             <input
               type="date"
               className="textInput"
-              value={goal.due === null ? "" : toDateInput(goal.due)}
+              value={goal.due === null ? "" : dayKey(goal.due)}
               onChange={(event) => save({ ...goal, due: fromDateInput(event.target.value, now) })}
             />
           </label>

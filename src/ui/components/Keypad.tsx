@@ -2,10 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { RPE_VALUES, type SetField } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
 import { neighbour } from "../../core/plates";
-import { supplyFor } from "../../core/racks";
-import { WEIGHT_STEPS } from "../../data/progression";
+import { loadsOf } from "../../core/racks";
 import { previousSets, sessionsOf } from "../../core/stats";
-import type { Exercise, SetEntry, Settings, WeightUnit } from "../../core/types";
+import type { SetEntry } from "../../core/types";
 import { PlateHint } from "../../features/plates/PlateHint";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -16,18 +15,16 @@ import { fieldLabel, fieldText, parseField } from "../setValues";
 import { ERASE, KeyGrid } from "../../shared/ui/KeyGrid";
 import { leavesAsPad } from "../../shared/ui/leave";
 import { Icon } from "./Icon";
-import { inUnit } from "../../core/units";
 
-const stepOf = (field: SetField, exercise: Exercise, unit: WeightUnit, own: Settings["steps"]): number =>
-  ({
-    weight: own[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit],
-    reps: 1,
-    distance: 0.5,
-    seconds: 15,
-    level: 1,
-    incline: 0.5,
-    calories: 10,
-  })[field];
+/** How far one tap goes in the fields that are no weight. */
+const STEPS: Record<Exclude<SetField, "weight">, number> = {
+  reps: 1,
+  distance: 0.5,
+  seconds: 15,
+  level: 1,
+  incline: 0.5,
+  calories: 10,
+};
 
 /** Number pad for set values: loadable steps, one "next" key that ends by ticking the set off. */
 export function Keypad() {
@@ -35,7 +32,7 @@ export function Keypad() {
   const dispatch = useAppDispatch();
   const active = useAppSelector((state) => state.ui.field);
   const settings = useAppSelector((state) => state.settings);
-  const { unit: appUnit, steps: ownSteps, nextAtEnd } = settings;
+  const { nextAtEnd } = settings;
   const unitOf = useAppSelector(selectUnitOf);
   const entry = useAppSelector((state) =>
     active ? state.editor[active.target]?.exercises.find((item) => item.id === active.entryId) : undefined,
@@ -44,7 +41,6 @@ export function Keypad() {
   const workouts = useAppSelector((state) => selectWorkoutsFor(state, active?.target ?? "workout"));
   const unit = unitOf(exercise?.id);
   const fieldsOf = useAppSelector(selectFieldsOf);
-  const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   // What has been typed since the field was opened; null means the shown value gets replaced
   const [draft, setDraft] = useState<string | null>(null);
   const scale = useAppSelector((state) => state.settings.effortScale);
@@ -114,12 +110,15 @@ export function Keypad() {
   /** How far one tap goes: to the next weight there is, otherwise a fixed step. 0 at the end of a list. */
   const reach = (direction: -1 | 1): number => {
     const { field } = active!;
-    const supply = field === "weight" ? supplyFor(exercise!, unit, settings) : null;
-    if (!supply || !("weights" in supply)) {
-      return stepOf(field, exercise!, unit, steps);
+    if (field !== "weight") {
+      return STEPS[field];
+    }
+    const { step, loading } = loadsOf(exercise!, unit, settings);
+    if (!loading || !("weights" in loading)) {
+      return step;
     }
     const value = current(field);
-    return Math.round(Math.abs((neighbour(value, supply, direction) ?? value) - value) * 100) / 100;
+    return Math.round(Math.abs((neighbour(value, loading, direction) ?? value) - value) * 100) / 100;
   };
 
   const nudge = (direction: -1 | 1) => {

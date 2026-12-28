@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { pausedSince } from "../../core/pauses";
 import { msUntilEnd, shownSeconds } from "../../core/stopwatch";
 import type { SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { scheduleAlarm } from "../../features/alarm/alarm";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { selectPaused } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { startStopwatch, stopStopwatch } from "../actions";
 import { Icon } from "./Icon";
@@ -15,7 +15,7 @@ import { useWorkoutNow } from "./RestBar";
 export function StopwatchWatcher() {
   const dispatch = useAppDispatch();
   const watch = useAppSelector((state) => state.editor.stopwatch);
-  const paused = useAppSelector((state) => pausedSince(state.editor.workout) !== null);
+  const paused = useAppSelector(selectPaused);
   const settings = useAppSelector((state) => state.settings);
   const over = useMessages().timer.over;
   useEffect(() => {

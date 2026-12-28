@@ -1,4 +1,3 @@
-import type { Equipment } from "../../data/muscles";
 import type { Scheme } from "../../data/progression";
 import type { Supply } from "../plates";
 import type { Session } from "../stats";
@@ -35,8 +34,8 @@ export interface SuggestInput {
   unit: WeightUnit;
   /** Epoch milliseconds. */
   now: number;
-  /** Own weight steps in the chosen unit. */
-  steps?: Partial<Record<Equipment, number>>;
+  /** Own weight step of the equipment in the chosen unit. */
+  step?: number;
   /** Own rep range for all exercises that set none. */
   range?: [number, number];
   /** Bar and plates, or the weights there are; suggestions then only ask for what can be loaded. */

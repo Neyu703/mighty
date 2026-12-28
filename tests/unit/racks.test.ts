@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addGym, switchGym } from "../../src/core/gyms";
 import { atLeast, atMost, lightest, neighbour } from "../../src/core/plates";
-import { parseRacks, RACK_EQUIPMENT, rackKey, readWeights, supplyFor, withRack } from "../../src/core/racks";
+import { loadsOf, parseRacks, RACK_EQUIPMENT, rackKey, readWeights, supplyFor, withRack } from "../../src/core/racks";
 import { DEFAULT_SETTINGS, upgradeSettings, type Settings } from "../../src/core/settings";
 import { suggest, type SuggestInput } from "../../src/core/suggest";
 import { dropWeight } from "../../src/core/suggest/load";
@@ -170,5 +170,23 @@ describe("suggestions from a list", () => {
   it("ease off to a lighter one, or to more help", () => {
     expect(ask(25, 9, { deload: 4 })).toMatchObject({ weight: 18.1 });
     expect(ask(18.1, 9, { deload: 4, exercise: dips })).toMatchObject({ weight: 25 });
+  });
+});
+
+describe("the loads of an exercise", () => {
+  const own = { ...gym({ press: kg(odd) }), steps: { barbell: 1.25 } };
+
+  it("are the own step, or the usual one of the equipment", () => {
+    expect(loadsOf(bench, "kg", own).step).toBe(1.25);
+    expect(loadsOf(bench, "kg", gym({})).step).toBe(2.5);
+  });
+
+  it("leave out a step that was entered in the other unit", () => {
+    expect(loadsOf(bench, "lb", own).step).toBe(5);
+  });
+
+  it("come with what the gym has", () => {
+    expect(loadsOf(machine, "kg", own).loading).toEqual({ weights: odd });
+    expect(loadsOf(bench, "kg", own).loading).toEqual(supplyFor(bench, "kg", own));
   });
 });

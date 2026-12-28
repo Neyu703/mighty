@@ -7,6 +7,7 @@ import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
 import { scheduleAlarm } from "../../features/alarm/alarm";
 import { useAppDispatch, useAppSelector } from "../../store";
+import { selectPaused } from "../../store/selectors";
 import { editorSlice, uiSlice } from "../../store/slices";
 
 const TICK_MS = 250;
@@ -36,7 +37,7 @@ export function useWorkoutNow(active: boolean): number {
 export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
-  const paused = useAppSelector((state) => pausedSince(state.editor.workout) !== null);
+  const paused = useAppSelector(selectPaused);
   const settings = useAppSelector((state) => state.settings);
   const { over, started } = useMessages().rest;
   // A pause that was already running when the app started is not news

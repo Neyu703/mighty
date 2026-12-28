@@ -14,9 +14,7 @@ const SWIPE_SHARE = 0.3;
 
 interface SheetProps {
   title: string;
-  /** Name of the dialog for screen readers, where the title changes all the time. */
-  label?: string | undefined;
-  /** Shown in place of the title, e.g. one that can be tapped. */
+  /** Shown in place of the title, e.g. one that can be tapped; the title still names the dialog. */
   heading?: ReactNode;
   /** A second, small line under the title. */
   subtitle?: string;
@@ -38,7 +36,6 @@ interface SheetProps {
 /** Modal page that slides up; nested sheets stack in the browser's top layer. */
 export function Sheet({
   title,
-  label,
   heading,
   subtitle,
   onClose,
@@ -204,7 +201,7 @@ export function Sheet({
       ref={attach}
       tabIndex={-1}
       className={`sheet${draggable ? " sheet--handle" : ""}${push ? " sheet--push" : ""}${leaving ? " sheet--leaving" : ""}`}
-      aria-label={label ?? title}
+      aria-label={title}
       onCancel={(event) => {
         // React lets the Escape of a nested dialog bubble up to here
         if (event.target !== ref.current) {

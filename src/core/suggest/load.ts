@@ -1,12 +1,11 @@
 import { DELOAD_FACTOR, WEIGHT_STEPS } from "../../data/progression";
-import type { Equipment } from "../../data/muscles";
 import { atLeast, atMost, lightest, neighbour, type Supply } from "../plates";
 import type { Exercise, SetEntry, WeightUnit } from "../types";
 import { fromKg, toKg } from "../units";
 import type { RuleContext, Suggestion } from "./types";
 
-const stepOf = ({ exercise, unit, steps }: RuleContext) =>
-  steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
+const stepOf = ({ exercise, unit, step }: Pick<RuleContext, "exercise" | "unit" | "step">): number =>
+  step ?? WEIGHT_STEPS[exercise.equipment][unit];
 
 /**
  * One loadable step harder than the last load, in kilograms: more weight, or less counterweight on
@@ -78,7 +77,8 @@ interface DropInput {
   percent: number;
   exercise: Exercise;
   unit: WeightUnit;
-  steps?: Partial<Record<Equipment, number>>;
+  /** Own step in the chosen unit. */
+  step?: number;
   loading?: Supply | null;
 }
 
@@ -88,14 +88,15 @@ interface DropInput {
  * only repeats the set above counts as empty.
  * @returns kilograms, or null to leave the set as it is
  */
-export function dropWeight({ sets, setId, percent, exercise, unit, steps, loading }: DropInput): number | null {
+export function dropWeight(input: DropInput): number | null {
+  const { sets, setId, percent, exercise, unit, loading } = input;
   const index = sets.findIndex((set) => set.id === setId);
   const set = sets[index];
   const above = sets[index - 1]?.weight;
   if (!set || set.done || !above || percent <= 0 || (set.weight !== null && set.weight !== above)) {
     return null;
   }
-  const step = steps?.[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit];
+  const step = stepOf(input);
   const current = fromKg(above, unit);
   if (loading && "weights" in loading) {
     const assisted = exercise.measurement === "assisted";

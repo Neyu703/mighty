@@ -1,14 +1,12 @@
-import { supplyFor } from "../../core/racks";
+import { loadsOf } from "../../core/racks";
 import { previousSets, sessionsOf } from "../../core/stats";
 import type { Exercise, SetEntry } from "../../core/types";
-import { fromKg, inUnit } from "../../core/units";
+import { fromKg } from "../../core/units";
 import { warmupSets } from "../../core/warmup";
-import { WEIGHT_STEPS } from "../../data/progression";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { editorSlice, type Target } from "../../store/slices";
-import { type Settings } from "../../core/settings";
 
 interface WarmupButtonProps {
   target: Target;
@@ -24,9 +22,8 @@ export function WarmupButton({ target, entryId, exercise, sets, onAdded }: Warmu
   const format = useFormat();
   const dispatch = useAppDispatch();
   const settings = useAppSelector((state) => state.settings);
-  const { unit: appUnit, steps: ownSteps, warmupPercents, warmupReps, warmupOff } = settings;
+  const { warmupPercents, warmupReps, warmupOff } = settings;
   const unit = useAppSelector(selectUnitOf)(exercise.id);
-  const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   const workouts = useAppSelector(selectWorkouts);
   const position = sets.findIndex((set) => set.type === "normal" && !set.done);
   // Without an entered weight the one of last time counts
@@ -38,8 +35,7 @@ export function WarmupButton({ target, entryId, exercise, sets, onAdded }: Warmu
   const ramp = warmupSets({
     working,
     unit,
-    step: steps[exercise.equipment] ?? WEIGHT_STEPS[exercise.equipment][unit],
-    loading: supplyFor(exercise, unit, settings),
+    ...loadsOf(exercise, unit, settings),
     percents: warmupPercents,
     reps: warmupReps,
     off: warmupOff,

@@ -1,17 +1,16 @@
 import { deloadWeeks } from "../../core/deload";
 import { limitOf } from "../../core/limits";
 import { mondayOf } from "../../core/insights";
-import { supplyFor } from "../../core/racks";
+import { loadsOf } from "../../core/racks";
 import { suggest, valuesFor, type Suggestion } from "../../core/suggest";
 import { previousSets, sessionsOf } from "../../core/stats";
 import { repTarget } from "../../core/targets";
 import type { EntryTargets, Exercise, SetEntry, WeightUnit } from "../../core/types";
-import { formatClock, fromKg, inUnit } from "../../core/units";
+import { formatClock, fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { selectWorkouts, selectUnitOf } from "../../store/selectors";
 import { Icon } from "../../ui/components/Icon";
-import { type Settings } from "../../core/settings";
 
 interface SuggestionBoxProps {
   exercise: Exercise;
@@ -55,20 +54,8 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
   const m = useMessages();
   const format = useFormat();
   const settings = useAppSelector((state) => state.settings);
-  const {
-    unit: appUnit,
-    suggestions,
-    steps: ownSteps,
-    repMin,
-    repMax,
-    deloadEvery,
-    scheme,
-    schemes,
-    excludedExercises,
-    excludedMuscles,
-  } = settings;
+  const { suggestions, repMin, repMax, deloadEvery, scheme, schemes, excludedExercises, excludedMuscles } = settings;
   const unit = useAppSelector(selectUnitOf)(exercise.id);
-  const steps: Settings["steps"] = inUnit(ownSteps, unit, appUnit);
   const workouts = useAppSelector(selectWorkouts);
   // The weights of a block deload come with the template
   const blockDeload = useAppSelector((state) => state.editor.workout?.programme?.target?.deload);
@@ -89,7 +76,6 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
   );
   const deload = light.has(mondayOf(now, 0)) ? deloadEvery : 0;
   const range: [number, number] | undefined = repMin > 0 && repMax >= repMin ? [repMin, repMax] : undefined;
-  const loading = supplyFor(exercise, unit, settings);
   const suggestion =
     suggestions && !blockDeload && openSets.length > 0 && !limitOf(exercise, { excludedExercises, excludedMuscles })
       ? suggest({
@@ -98,9 +84,8 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
           history: normal,
           unit,
           now,
-          steps,
           range,
-          loading,
+          ...loadsOf(exercise, unit, settings),
           deload,
           targetRange: repTarget(targets) ?? undefined,
           targetRpe: targets.targetRpe ?? undefined,

@@ -1,5 +1,5 @@
 /** Days without training for a good reason: they neither break a streak nor leave a planned session missed. */
-import { addDays, dayKey, isKey, type DayKey } from "./weekPlan";
+import { addDays, dayKey, isKey, type DayKey } from "./calendar";
 
 export const AWAY_REASONS = ["sick", "injured", "travel"] as const;
 export type AwayReason = (typeof AWAY_REASONS)[number];

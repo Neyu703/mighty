@@ -1,3 +1,4 @@
+import { weekdayOf } from "./calendar";
 import { trainedMs } from "./pauses";
 import { MUSCLES } from "../data/muscles";
 import {
@@ -141,7 +142,7 @@ export function mondayOf(time: number, weeksBack: number): number {
   const day = new Date(time);
   day.setHours(0, 0, 0, 0);
   // Calendar arithmetic, so a clock change does not move a week's start
-  day.setDate(day.getDate() - ((day.getDay() + 6) % 7) - weeksBack * 7);
+  day.setDate(day.getDate() - weekdayOf(time) - weeksBack * 7);
   return day.getTime();
 }
 

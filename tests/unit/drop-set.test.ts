@@ -16,7 +16,7 @@ describe("dropWeight", () => {
   it("takes the share of the set above, rounded down to the step", () => {
     expect(dropWeight({ ...input, sets: sets(100) })).toBe(80);
     expect(dropWeight({ ...input, sets: sets(72.5) })).toBe(57.5);
-    expect(dropWeight({ ...input, sets: sets(100), steps: { barbell: 15 } })).toBe(75);
+    expect(dropWeight({ ...input, sets: sets(100), step: 15 })).toBe(75);
     expect(dropWeight({ ...input, sets: sets(toKg(100, "lb")), unit: "lb" })).toBe(toKg(80, "lb"));
   });
 

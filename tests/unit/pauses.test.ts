@@ -4,6 +4,7 @@ import { secondsOf } from "../../src/core/insights";
 import { finishWorkout, forgottenEnd } from "../../src/core/workout";
 import { minutesOf, withTime } from "../../src/core/workoutTime";
 import { createAppStore } from "../../src/store";
+import { selectPaused } from "../../src/store/selectors";
 import { editorSlice } from "../../src/store/slices";
 import { entry, set, workout } from "./data";
 
@@ -56,7 +57,9 @@ describe("a paused workout", () => {
     store.dispatch(editor.workoutPaused(1000));
     store.dispatch(editor.workoutPaused(2000));
     expect(state().workout!.pauses).toEqual([{ from: 1000, to: null }]);
+    expect(selectPaused(store.getState())).toBe(true);
     store.dispatch(editor.workoutResumed(4000));
+    expect(selectPaused(store.getState())).toBe(false);
     store.dispatch(editor.restStarted({ seconds: 60, now: 5000 }));
     store.dispatch(editor.stopwatchChanged({ entryId: "e", setId: "s", startedAt: 5000, goal: null }));
     store.dispatch(editor.workoutPaused(10_000));

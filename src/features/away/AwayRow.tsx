@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Away } from "../../core/away";
-import { timeOf } from "../../core/weekPlan";
+import { timeOf } from "../../core/calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { Icon } from "../../shared/ui/Icon";
 import { AwayDialog } from "./AwayDialog";

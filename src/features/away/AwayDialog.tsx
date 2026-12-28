@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AWAY_REASONS, isRange, withAway, type Away } from "../../core/away";
 import { newId } from "../../core/ids";
-import { dayKey } from "../../core/weekPlan";
+import { dayKey } from "../../core/calendar";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { settingsSlice } from "../../store/slices";

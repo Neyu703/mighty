@@ -113,7 +113,7 @@ describe("suggest", () => {
         unit: "kg",
         now: NOW,
         range: [4, 6],
-        steps: { barbell: 1.25 },
+        step: 1.25,
       });
     expect(own(bench)).toMatchObject({ weight: 81.25, reps: 4 });
     expect(own(as({ repRange: [8, 10] }))).toMatchObject({ weight: 80, reps: 7 });

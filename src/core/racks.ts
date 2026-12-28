@@ -1,6 +1,7 @@
 /** The weights that really exist in a gym: its dumbbells, and the stack of each machine. */
 import { MEASUREMENTS } from "../data/measurements";
 import type { Equipment } from "../data/muscles";
+import { WEIGHT_STEPS } from "../data/progression";
 import { loadingFor, type Supply } from "./plates";
 import type { Settings } from "./settings";
 import type { Exercise, WeightUnit } from "./types";
@@ -103,6 +104,13 @@ export function parseRacks(stored: unknown): Racks | undefined {
 
 type Equipped = Pick<Settings, "racks" | "bars" | "platesOff" | "unit">;
 
+/** The weights an exercise can have in the active gym, in the unit it is logged in. */
+export interface Loads {
+  /** Smallest step of the equipment, used where any multiple exists. */
+  step: number;
+  loading: Supply | null;
+}
+
 /**
  * What an exercise can be loaded with in the active gym.
  * @param unit the one the exercise is logged in; a list in the other one is converted
@@ -117,4 +125,14 @@ export function supplyFor(exercise: Exercise, unit: WeightUnit, settings: Equipp
   }
   // Own bar weights are entered in the unit of the app and mean nothing in the other one
   return loadingFor(exercise.equipment, unit, unit === settings.unit ? bars : {}, platesOff);
+}
+
+/** @param unit the one the exercise is logged in */
+export function loadsOf(exercise: Exercise, unit: WeightUnit, settings: Equipped & Pick<Settings, "steps">): Loads {
+  // Own steps are entered in the unit of the app as well
+  const own = unit === settings.unit ? settings.steps[exercise.equipment] : undefined;
+  return {
+    step: own ?? WEIGHT_STEPS[exercise.equipment][unit],
+    loading: supplyFor(exercise, unit, settings),
+  };
 }

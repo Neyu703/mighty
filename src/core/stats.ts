@@ -1,6 +1,7 @@
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
 import { movedWeight } from "./body";
 import type { SetEntry, Workout } from "./types";
+import { workingSetsOf } from "./workingSets";
 
 /** One workout's sets of a single exercise. */
 export interface Session {
@@ -59,16 +60,29 @@ const RECORD_VALUES: Record<RecordKey, (set: SetEntry) => number> = {
   longestTime: (set) => set.seconds ?? 0,
 };
 
-/** All finished sessions of an exercise, newest first. */
-export function sessionsOf(workouts: Workout[], exerciseId: string): Session[] {
-  return workouts
-    .flatMap((workout) => {
+/** The history is never changed in place, so it is sorted by exercise once for everything that asks. */
+const sessionsIn = new WeakMap<Workout[], Map<string, Session[]>>();
+
+function sessionsByExercise(workouts: Workout[]): Map<string, Session[]> {
+  const byExercise = new Map<string, Session[]>();
+  for (const workout of [...workouts].sort((first, second) => second.startedAt - first.startedAt)) {
+    for (const exerciseId of new Set(workout.exercises.map((entry) => entry.exerciseId))) {
       const sets = workout.exercises.filter((entry) => entry.exerciseId === exerciseId).flatMap((entry) => entry.sets);
-      return sets.length > 0
-        ? [{ workoutId: workout.id, workoutName: workout.name, startedAt: workout.startedAt, sets }]
-        : [];
-    })
-    .sort((first, second) => second.startedAt - first.startedAt);
+      if (sets.length > 0) {
+        const sessions = byExercise.get(exerciseId) ?? [];
+        sessions.push({ workoutId: workout.id, workoutName: workout.name, startedAt: workout.startedAt, sets });
+        byExercise.set(exerciseId, sessions);
+      }
+    }
+  }
+  return byExercise;
+}
+
+/** All finished sessions of an exercise, newest first. The list is shared: copy it before changing it. */
+export function sessionsOf(workouts: Workout[], exerciseId: string): Session[] {
+  const known = sessionsIn.get(workouts) ?? sessionsByExercise(workouts);
+  sessionsIn.set(workouts, known);
+  return known.get(exerciseId) ?? [];
 }
 
 /** Best values over all working sets; the date is the first time the value was reached. */
@@ -102,11 +116,13 @@ export function brokenRecords(
   if (!countsForRecords(set)) {
     return [];
   }
-  const running: Session = { workoutId: "", workoutName: "", startedAt: Number.MAX_SAFE_INTEGER, sets: earlier };
-  const reached = new Set(recordsOf(history, measurement).map((record) => record.key));
-  return recordsOf([...history, running], measurement)
-    .filter((record) => reached.has(record.key) && RECORD_VALUES[record.key](set) > record.value)
-    .map((record) => record.key);
+  const before = earlier.filter(countsForRecords);
+  return recordsOf(history, measurement)
+    .filter(({ key, value }) => {
+      const valueOf = RECORD_VALUES[key];
+      return valueOf(set) > Math.max(value, ...before.map(valueOf));
+    })
+    .map(({ key }) => key);
 }
 
 /**
@@ -137,8 +153,7 @@ export function workoutVolume(
 }
 
 /** Ticked sets that are not warm-ups. */
-export const doneSetCount = (workout: Workout): number =>
-  workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.done && set.type !== "warmup").length;
+export const doneSetCount = (workout: Workout): number => workingSetsOf(workout).filter((set) => set.done).length;
 
 /**
  * The sets of the latest earlier session, matched to the current sets by position and set type,

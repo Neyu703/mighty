@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { fromDateInput, toDateInput } from "../../core/body";
+import { fromDateInput } from "../../core/body";
+import { dayKey } from "../../core/calendar";
 import { newId } from "../../core/ids";
 import {
   megabytes,
@@ -112,7 +113,7 @@ export function Photos({ onClose }: { onClose: () => void }) {
           className="button"
           onClick={() =>
             void writePhotoFile(all)
-              .then((text) => saveFile(`mighty-photos-${toDateInput(Date.now())}.json`, text, "application/json"))
+              .then((text) => saveFile(`mighty-photos-${dayKey(Date.now())}.json`, text, "application/json"))
               .catch(() => say(m.photos.exportFailed))
           }
         >
@@ -147,8 +148,8 @@ export function Photos({ onClose }: { onClose: () => void }) {
             <input
               type="date"
               className="textInput"
-              value={toDateInput(open.time)}
-              max={toDateInput(Date.now())}
+              value={dayKey(open.time)}
+              max={dayKey(Date.now())}
               onChange={(event) => {
                 const time = fromDateInput(event.target.value, open.time);
                 if (time !== null) {

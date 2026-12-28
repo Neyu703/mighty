@@ -8,6 +8,7 @@ import { CHARTS } from "../../data/insights";
 import type { Measurement } from "../../data/measurements";
 import { workoutVolume } from "../../core/stats";
 import { formatClock, fromKg } from "../../core/units";
+import { workingSetsOf } from "../../core/workingSets";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectBodyKgAt, selectVolumeFactor, selectExerciseMap, selectWorkouts } from "../../store/selectors";
@@ -38,7 +39,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
   const measurementOf = (id: string) => exercises.get(id)?.measurement ?? "reps";
   const summary = summaryOf(workout, workouts, measurementOf, factorOf);
   const volume = workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf);
-  const sets = workout.exercises.flatMap((entry) => entry.sets).filter((set) => set.type !== "warmup").length;
+  const sets = workingSetsOf(workout).length;
   const records = exercisesWithRecords(summary);
   const close = () => dispatch(uiSlice.actions.uiChanged({ summaryId: null }));
 

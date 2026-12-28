@@ -8,9 +8,9 @@ import {
   movedWeight,
   shownValue,
   storedValue,
-  toDateInput,
   valueAt,
 } from "../../src/core/body";
+import { dayKey } from "../../src/core/calendar";
 import { fromFeet, inchesWithin, toFeet } from "../../src/shared/number";
 import { seriesOf, weeksOf } from "../../src/core/insights";
 import { DEFAULT_SETTINGS } from "../../src/core/settings";
@@ -114,7 +114,7 @@ describe("body values", () => {
 
   it("turns moments into date inputs and back", () => {
     const morning = new Date(2026, 0, 5, 7, 30).getTime();
-    expect(toDateInput(morning)).toBe("2026-01-05");
+    expect(dayKey(morning)).toBe("2026-01-05");
     expect(fromDateInput("2026-01-05", morning)).toBe(morning);
     expect(fromDateInput("2025-12-31", morning)).toBe(new Date(2025, 11, 31, 12).getTime());
     expect(fromDateInput("", morning)).toBeNull();

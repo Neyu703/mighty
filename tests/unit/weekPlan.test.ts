@@ -2,15 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mergeData } from "../../src/core/backup";
 import { DEFAULT_SETTINGS, upgradeSettings } from "../../src/core/settings";
 import type { AppData, Template, Workout } from "../../src/core/types";
+import { addDays, dayKey, weekdayOf } from "../../src/core/calendar";
 import {
-  addDays,
   agendaOf,
-  dayKey,
   hasPlan,
   moveSession,
   NO_PLAN,
   parseWeekPlan,
-  weekdayOf,
   weekSessions,
   withDays,
   type PlannedSession,

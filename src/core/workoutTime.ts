@@ -1,4 +1,5 @@
 /** When a workout that is entered or corrected afterwards took place. */
+import { dayKey, two } from "./calendar";
 import { secondsOf } from "./insights";
 import type { Workout } from "./types";
 
@@ -25,9 +26,7 @@ export const minutesOf = (workout: Workout): number => Math.max(1, Math.round(se
 /** The local time as a date and time field writes it, "2026-03-09T18:30". */
 export function toDateTimeInput(time: number): string {
   const date = new Date(time);
-  const two = (value: number) => String(value).padStart(2, "0");
-  const day = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
-  return `${day}T${two(date.getHours())}:${two(date.getMinutes())}`;
+  return `${dayKey(time)}T${two(date.getHours())}:${two(date.getMinutes())}`;
 }
 
 /** @returns NaN for an empty or unfinished field */

@@ -6,6 +6,7 @@ import { CATALOGUE } from "../data/catalogue";
 import { entriesOf, valueAt, weighedBy } from "../core/body";
 import { inGerman } from "../core/exerciseNames";
 import { resolveLanguage } from "../core/language";
+import { pausedSince } from "../core/pauses";
 import { recordCounts } from "../core/records";
 import type { Exercise, Workout } from "../core/types";
 import type { RootState } from ".";
@@ -51,6 +52,9 @@ export const selectTemplates = createSelector(
 export const selectRecent = createSelector(selectWorkouts, (workouts) => [
   ...new Set(workouts.flatMap((workout) => workout.exercises.map((entry) => entry.exerciseId))),
 ]);
+
+/** Whether the running workout stands still. */
+export const selectPaused = (state: RootState): boolean => pausedSince(state.editor.workout) !== null;
 
 /** The body weight that applied at a moment, or 0 while it is not counted into the volume. */
 export const selectBodyKgAt = createSelector(

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { awayOn } from "../../core/away";
-import { monthStart } from "../../core/calendar";
-import { addDays, agendaOf, hasPlan, moveSession, weekSessions, type PlannedSession } from "../../core/weekPlan";
+import { addDays, monthStart } from "../../core/calendar";
+import { agendaOf, hasPlan, moveSession, weekSessions, type PlannedSession } from "../../core/weekPlan";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectTemplates, selectWorkouts } from "../../store/selectors";
 import { settingsSlice } from "../../store/slices";

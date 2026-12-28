@@ -1,10 +1,7 @@
 import type { ProgrammeSlot, Template } from "../core/types";
-import type { Settings } from "../core/settings";
-import { supplyFor } from "../core/racks";
+import { loadsOf } from "../core/racks";
 import { percentWeight, withPercentages } from "../core/trainingMax";
-import { inUnit } from "../core/units";
 import { createWorkout } from "../core/workout";
-import { WEIGHT_STEPS } from "../data/progression";
 import type { Messages } from "../i18n/en";
 import type { AppDispatch, RootState } from "../store";
 import { selectExerciseMap, selectUnitOf } from "../store/selectors";
@@ -42,15 +39,7 @@ export const startWorkout =
           return null;
         }
         const unit = selectUnitOf(state)(exerciseId);
-        const steps: Settings["steps"] = inUnit(settings.steps, unit, settings.unit);
-        const step = steps[exercise.equipment];
-        return percentWeight({
-          max,
-          percent,
-          unit,
-          step: step ?? WEIGHT_STEPS[exercise.equipment][unit],
-          loading: supplyFor(exercise, unit, settings),
-        });
+        return percentWeight({ max, percent, unit, ...loadsOf(exercise, unit, settings) });
       },
     );
     dispatch(

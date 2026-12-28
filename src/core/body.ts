@@ -2,7 +2,7 @@ import { BODY_METRICS, type BodyKind } from "../data/body";
 import type { Sex } from "../data/health";
 import type { BodyNumbers } from "./health/composition";
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
-import { dayStart } from "./calendar";
+import { dayKey, dayStart } from "./calendar";
 import type { BodyEntry, LengthUnit, WeightUnit } from "./types";
 import { fromCm, fromKg, toCm, toKg } from "./units";
 
@@ -63,19 +63,12 @@ export function movedWeight(weight: number | null, measurement: Measurement, bod
   return bodyKg > 0 && share !== 0 ? Math.max(0, bodyKg + share * (weight ?? 0)) : (weight ?? 0);
 }
 
-/** The value of a date input for a moment, in local time. */
-export function toDateInput(time: number): string {
-  const day = new Date(time);
-  const two = (value: number) => String(value).padStart(2, "0");
-  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
-}
-
 /**
  * The moment meant by a date input: the previous one when the day is unchanged, otherwise noon.
  * @returns null for an empty or incomplete input
  */
 export function fromDateInput(text: string, previous: number): number | null {
-  if (text === toDateInput(previous)) {
+  if (text === dayKey(previous)) {
     return previous;
   }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);

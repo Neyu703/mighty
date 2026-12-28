@@ -1,11 +1,8 @@
 /** Templates on fixed days of the week, and single sessions that were moved without changing it. */
-import { dayStart } from "./calendar";
+import { addDays, dayKey, dayStart, isKey, timeOf, weekdayOf, type DayKey } from "./calendar";
 import { mondayOf } from "./insights";
 import { isFrom } from "./templates";
 import type { Template, Workout } from "./types";
-
-/** A calendar date such as "2026-12-28": the same day in every time zone. */
-export type DayKey = string;
 
 export interface MovedSession {
   templateId: string;
@@ -36,26 +33,6 @@ const WEEK = 7;
 export const NO_PLAN: WeekPlan = { days: Array.from({ length: WEEK }, () => []), since: "", moves: [] };
 
 export const hasPlan = (plan: WeekPlan): boolean => plan.days.some((day) => day.length > 0);
-
-export function dayKey(time: number): DayKey {
-  const day = new Date(time);
-  const two = (value: number) => String(value).padStart(2, "0");
-  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
-}
-
-/** Local midnight, `count` calendar days later. */
-export function addDays(time: number, count: number): number {
-  const day = new Date(time);
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate() + count).getTime();
-}
-
-/** 0 is Monday. */
-export const weekdayOf = (time: number): number => (new Date(time).getDay() + 6) % WEEK;
-
-export function timeOf(key: DayKey): number {
-  const [year, month, day] = key.split("-").map(Number) as [number, number, number];
-  return new Date(year, month - 1, day).getTime();
-}
 
 /** Whether the session a move is about is still part of the week, or belongs to one from before it changed. */
 const stands = ({ days, since }: WeekPlan, { templateId, from }: MovedSession): boolean =>
@@ -148,9 +125,6 @@ export function withDays(plan: WeekPlan, days: string[][], now: number): WeekPla
   const monday = dayKey(mondayOf(now, 0));
   return { days, since: dayKey(now), moves: plan.moves.filter((move) => move.to >= monday) };
 }
-
-export const isKey = (value: unknown): value is DayKey =>
-  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 /** @returns undefined for anything that is not a week, unusable parts of one are dropped */
 export function parseWeekPlan(stored: unknown): WeekPlan | undefined {

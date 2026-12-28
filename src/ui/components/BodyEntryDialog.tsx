@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { bodyUnit, entriesOf, fromDateInput, isPlausible, shownValue, storedValue, toDateInput } from "../../core/body";
+import { bodyUnit, entriesOf, fromDateInput, isPlausible, shownValue, storedValue } from "../../core/body";
+import { dayKey } from "../../core/calendar";
 import { newId } from "../../core/ids";
 import type { BodyEntry } from "../../core/types";
 import { BODY_METRICS, type BodyKind } from "../../data/body";
@@ -36,7 +37,7 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
   });
   /** In the display unit. */
   const [typed, setTyped] = useState(draft.value);
-  const [date, setDate] = useState(() => toDateInput(draft.time));
+  const [date, setDate] = useState(() => dayKey(draft.time));
   const [confirming, setConfirming] = useState(false);
   const time = fromDateInput(date, draft.time);
   const value = isPlausible(kind, typed) ? typed : null;
@@ -68,7 +69,7 @@ export function BodyEntryDialog({ kind, entry, onClose }: BodyEntryDialogProps) 
           type="date"
           className="textInput"
           value={date}
-          max={toDateInput(Date.now())}
+          max={dayKey(Date.now())}
           onChange={(event) => setDate(event.target.value)}
         />
       </label>

@@ -1,9 +1,8 @@
 import { MEASUREMENTS, RPE_VALUES, SET_TYPES } from "../../data/measurements";
 import { effortValue } from "../../core/effort";
-import { supplyFor } from "../../core/racks";
+import { loadsOf } from "../../core/racks";
 import { dropWeight } from "../../core/suggest/load";
 import type { Exercise, SetEntry } from "../../core/types";
-import { inUnit } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { selectUnitOf } from "../../store/selectors";
@@ -38,8 +37,7 @@ export function SetMenu({ target, exercise, sets, set, anchor, onChange, onRemov
       percent: Number(settings.dropShare),
       exercise,
       unit,
-      steps: inUnit(settings.steps, unit, settings.unit),
-      loading: supplyFor(exercise, unit, settings),
+      ...loadsOf(exercise, unit, settings),
     });
 
   return (

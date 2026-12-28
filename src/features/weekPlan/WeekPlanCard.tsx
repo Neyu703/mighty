@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { dayStart } from "../../core/calendar";
-import { weekdayOf, type PlannedSession } from "../../core/weekPlan";
+import { dayStart, weekdayOf } from "../../core/calendar";
+import type { PlannedSession } from "../../core/weekPlan";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectTemplates } from "../../store/selectors";

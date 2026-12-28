@@ -136,6 +136,15 @@ describe("stats", () => {
   ]);
   const second = workout("second", 2, [entry("bench", [set({ weight: 80, reps: 5 })])]);
 
+  it("looks through a history only once", () => {
+    const history = [workout("a", 1, [entry("bench", [set()])]), workout("b", 2, [entry("bench", [set()])])];
+    const sessions = sessionsOf(history, "bench");
+    expect(sessions.map((session) => session.workoutId)).toEqual(["b", "a"]);
+    expect(sessionsOf(history, "bench")).toBe(sessions);
+    // A saved workout makes a new list
+    expect(sessionsOf([...history, workout("c", 3, [entry("bench", [set()])])], "bench")).toHaveLength(3);
+  });
+
   it("builds sessions and records from working sets", () => {
     const sessions = sessionsOf([first, second, workout("other", 3, [])], "bench");
     expect(sessions.map((item) => item.workoutId)).toEqual(["second", "first"]);

@@ -4,6 +4,7 @@ import { muscleSetsOf, secondsOf, type MuscleSets } from "./insights";
 import { workoutVolume } from "./stats";
 import type { Workout } from "./types";
 import { recordCounts } from "./records";
+import { workingSetsOf } from "./workingSets";
 
 const TOP = 5;
 
@@ -47,9 +48,7 @@ export function monthReportOf(
   const totals = (list: Workout[]): MonthTotals => ({
     workouts: list.length,
     seconds: list.reduce((sum, workout) => sum + secondsOf(workout), 0),
-    sets: list
-      .flatMap((workout) => workout.exercises.flatMap((entry) => entry.sets))
-      .filter((set) => set.type !== "warmup").length,
+    sets: list.flatMap(workingSetsOf).length,
     volume: list.reduce(
       (sum, workout) => sum + workoutVolume(workout, measurementOf, bodyKgAt(workout.startedAt), factorOf),
       0,
