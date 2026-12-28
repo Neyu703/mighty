@@ -1,0 +1,15 @@
+name: Set up
+description: Packages and the browser the tests run in
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # The runner brings the libraries the browser needs; `--with-deps` asks apt, which took 5 s to 4 min
+    - run: pnpm exec playwright install chromium --only-shell
+      shell: bash
