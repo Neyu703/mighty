@@ -854,10 +854,14 @@ const over = async (pointerType) => {
   await step();
   return appearance.evaluate((row) => getComputedStyle(row).backgroundColor !== "rgba(0, 0, 0, 0)");
 };
-const hovers = () => page.evaluate(() => document.documentElement.hasAttribute("data-hover"));
 check(await over("mouse"), "a mouse lights up the row under it");
+// Asked at once: the browser keeps repeating where the mouse of this test rests, which no phone has
+const afterTouch = await page.evaluate(() => {
+  document.body.dispatchEvent(new PointerEvent("pointerover", { pointerType: "touch", bubbles: true }));
+  return document.documentElement.hasAttribute("data-hover");
+});
+check(!afterTouch, "a finger leaves nothing hovered");
 await appearance.tap();
-check(!(await hovers()), "a finger leaves nothing hovered");
 await button("Back").tap();
 await step();
 check(await over("pen"), "a pen in the air lights up the row under it");
