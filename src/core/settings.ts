@@ -5,6 +5,7 @@
  */
 import { appearance } from "../settings/appearance";
 import type { Field, Section } from "../settings/define";
+import { away } from "../settings/away";
 import { general } from "../settings/general";
 import { gyms } from "../settings/gyms";
 import { insights } from "../settings/insights";
@@ -29,6 +30,7 @@ const REGISTERED = [
   general,
   startup,
   weekPlan,
+  away,
 ] as const;
 
 type ValuesOf<Entry> =

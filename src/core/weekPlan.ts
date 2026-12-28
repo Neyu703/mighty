@@ -5,7 +5,7 @@ import { isFrom } from "./templates";
 import type { Template, Workout } from "./types";
 
 /** A calendar date such as "2026-12-28": the same day in every time zone. */
-type DayKey = string;
+export type DayKey = string;
 
 export interface MovedSession {
   templateId: string;
@@ -52,7 +52,7 @@ export function addDays(time: number, count: number): number {
 /** 0 is Monday. */
 export const weekdayOf = (time: number): number => (new Date(time).getDay() + 6) % WEEK;
 
-function timeOf(key: DayKey): number {
+export function timeOf(key: DayKey): number {
   const [year, month, day] = key.split("-").map(Number) as [number, number, number];
   return new Date(year, month - 1, day).getTime();
 }
@@ -119,14 +119,17 @@ export function agendaOf(
   templates: readonly Template[],
   workouts: readonly Workout[],
   now: number,
+  /** Days on which nothing is expected. */
+  isAway: (day: number) => boolean = () => false,
 ): Agenda {
   const today = dayStart(now);
   const week = weekSessions(plan, templates, workouts, now);
   const following = weekSessions(plan, templates, workouts, addDays(mondayOf(now, 0), WEEK));
   return {
     today: week.filter((session) => session.day === today),
-    missed: week.filter((session) => session.day < today && !session.done),
-    next: [...week, ...following].find((session) => session.day > today && !session.done) ?? null,
+    missed: week.filter((session) => session.day < today && !session.done && !isAway(session.day)),
+    next:
+      [...week, ...following].find((session) => session.day > today && !session.done && !isAway(session.day)) ?? null,
   };
 }
 
@@ -146,7 +149,8 @@ export function withDays(plan: WeekPlan, days: string[][], now: number): WeekPla
   return { days, since: dayKey(now), moves: plan.moves.filter((move) => move.to >= monday) };
 }
 
-const isKey = (value: unknown): value is DayKey => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+export const isKey = (value: unknown): value is DayKey =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 /** @returns undefined for anything that is not a week, unusable parts of one are dropped */
 export function parseWeekPlan(stored: unknown): WeekPlan | undefined {

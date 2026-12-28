@@ -181,6 +181,13 @@ textarea.textInput {
   cursor: pointer;
   transition: background 0.2s ease;
 
+  // The finger gets 44 px without the row growing
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+
   &::after {
     content: "";
     position: absolute;

@@ -1,6 +1,8 @@
 // One line per feature in each list, both in alphabetical order.
 import { app } from "./sections/app";
 import { appleHealth } from "./sections/appleHealth";
+import { aside } from "./sections/aside";
+import { away } from "./sections/away";
 import { backupReminder } from "./sections/backupReminder";
 import { balance } from "./sections/balance";
 import { block } from "./sections/block";
@@ -61,6 +63,8 @@ import { year } from "./sections/year";
 export const SECTIONS = {
   app,
   appleHealth,
+  aside,
+  away,
   backupReminder,
   balance,
   block,

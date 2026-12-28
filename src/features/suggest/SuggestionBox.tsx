@@ -80,8 +80,10 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
     deloadEvery,
     now,
   );
-  // Light weeks are no basis for what comes next
-  const eased = new Set(workouts.filter((workout) => workout.programme?.target?.deload).map((workout) => workout.id));
+  // Light weeks and what was set aside are no basis for what comes next
+  const eased = new Set(
+    workouts.filter((workout) => workout.programme?.target?.deload || workout.aside).map((workout) => workout.id),
+  );
   const normal = history.filter(
     (session) => !light.has(mondayOf(session.startedAt, 0)) && !eased.has(session.workoutId),
   );

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isAwayWeek } from "../../core/away";
 import { streakOf, weeksOf, type Streak } from "../../core/insights";
 import { fromKg } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
@@ -18,6 +19,7 @@ export function WeekGlance() {
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const goal = useAppSelector((state) => Number(state.settings.weeklyGoal));
   const factorOf = useAppSelector(selectVolumeFactor);
+  const away = useAppSelector((state) => state.settings.away);
   const [now] = useState(Date.now);
   if (!shown || workouts.length === 0) {
     return null;
@@ -36,7 +38,7 @@ export function WeekGlance() {
   return (
     <section className="weekSection" aria-label={m.weekGlance.title}>
       <h2 className="listTitle">{m.weekGlance.title}</h2>
-      {goal > 0 && <WeekGoal goal={goal} {...streakOf(workouts, goal, now)} />}
+      {goal > 0 && <WeekGoal goal={goal} {...streakOf(workouts, goal, now, (monday) => isAwayWeek(away, monday))} />}
       <dl className="card weekGlance">
         {METRICS.map((key) => (
           <div key={key}>

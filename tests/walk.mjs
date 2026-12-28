@@ -73,6 +73,15 @@ function madeUp(settings) {
       exercises: exercises(`w${index}`, Math.floor(index / 5) * 2.5),
     };
   });
+  Object.assign(workouts.at(-1), { aside: true });
+  // Local dates, next to a planned day and on one with a workout
+  const day = (offset) => new Date(now + offset * DAY).toLocaleDateString("sv-SE");
+  const away = ["sick", "injured", "travel"].map((reason, index) => ({
+    id: reason,
+    reason,
+    from: day(index * 2 - 5),
+    to: day(index * 2 - 5),
+  }));
   const template = (id, name) => ({ id, name, notes: "", exercises: exercises(id, 0) });
   const body = ["weight", "waist"].flatMap((kind) =>
     Array.from({ length: 8 }, (_, index) => ({
@@ -111,6 +120,7 @@ function madeUp(settings) {
       goalKg: 75,
       goals: { "bench-press-barbell": { value: 100 } },
       trendLines: true,
+      away,
       // Something every day, whichever day the walk runs on; two days have more than one
       weekPlan: {
         days: [["t1"], ["t2", "t1"], ["t2"], ["t1"], ["t2", "t1"], ["t2"], ["t1"]],
@@ -562,6 +572,14 @@ async function walk(browser, url, { name, locale, data }, section, report) {
         if (index !== 0) await open(`history view ${index}`, () => view(index), "main");
       }
       if (!data) return;
+      await step("time off", async () => {
+        await view(1);
+        const marked = page.locator(".calendar__day--away");
+        // Early in a month they are on the page before
+        if ((await marked.count()) === 0) await page.locator(".calendar__bar .iconButton").first().click();
+        await marked.first().click();
+        await page.locator("main .list button.row").first().click();
+      });
       const finished = async () => {
         await view(0);
         await page.locator(".historyCard__open").first().click();

@@ -3,16 +3,16 @@ import { mondayOf, secondsOf } from "./insights";
 import { workoutVolume } from "./stats";
 import { recordCounts } from "./records";
 import type { Workout } from "./types";
+import { addDays } from "./weekPlan";
 
 const TOP_EXERCISES = 5;
-const WEEK_MS = 7 * 86_400_000;
 
 export interface YearReview {
   workouts: number;
   seconds: number;
   sets: number;
   volume: number;
-  /** Most weeks in a row with a workout, counted inside the year. */
+  /** Most weeks in a row with a workout, counted inside the year; time off does not end it. */
   streak: number;
   top: { exerciseId: string; workouts: number }[];
   /** Exercises with a new record, added up over the workouts; the same count as on their cards. */
@@ -35,17 +35,22 @@ function largest(totals: number[]): number {
   return totals.indexOf(Math.max(...totals));
 }
 
-function longestStreak(workouts: Workout[]): number {
+function longestStreak(workouts: Workout[], isSkipped: (monday: number) => boolean): number {
   const weeks = [...new Set(workouts.map((workout) => mondayOf(workout.startedAt, 0)))].sort(
     (first, second) => first - second,
   );
   let best = 0;
   let run = 0;
-  weeks.forEach((week, index) => {
-    // Rounded, because a week with a clock change is an hour longer or shorter
-    run = index > 0 && Math.round((week - weeks[index - 1]!) / WEEK_MS) === 1 ? run + 1 : 1;
+  /** The week that would carry the streak on. */
+  let due = weeks[0]!;
+  for (const week of weeks) {
+    while (due < week && isSkipped(due)) {
+      due = addDays(due, 7);
+    }
+    run = due === week ? run + 1 : 1;
+    due = addDays(week, 7);
     best = Math.max(best, run);
-  });
+  }
   return best;
 }
 
@@ -56,6 +61,7 @@ export function yearReviewOf(
   year: number,
   bodyKgAt: (time: number) => number = () => 0,
   factorOf?: (exerciseId: string) => number,
+  isSkipped: (monday: number) => boolean = () => false,
 ): YearReview {
   const inYear = workouts.filter((workout) => yearOf(workout.startedAt) === year);
   const records = recordCounts(workouts, measurementOf, factorOf);
@@ -82,7 +88,7 @@ export function yearReviewOf(
     seconds,
     sets,
     volume,
-    streak: longestStreak(inYear),
+    streak: longestStreak(inYear, isSkipped),
     top: [...exercises]
       .map(([exerciseId, count]) => ({ exerciseId, workouts: count }))
       .sort((first, second) => second.workouts - first.workouts)

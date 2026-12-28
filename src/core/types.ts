@@ -96,6 +96,8 @@ export interface Workout {
   endedAt: number | null;
   /** Interruptions in order; the end is null while one lasts. */
   pauses?: { from: number; to: number | null }[];
+  /** Not to be used for suggestions, e.g. a bad day or a test. */
+  aside?: boolean;
   notes: string;
   /** How the session felt, if it was rated. */
   rating?: SessionRating;

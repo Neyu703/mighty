@@ -4,6 +4,7 @@ import type { Workout } from "../../core/types";
 import { toTemplate } from "../../core/workout";
 import { minutesOf, withTime } from "../../core/workoutTime";
 import { Rating } from "../../features/rating/Rating";
+import { AsideSwitch } from "../../features/suggest/AsideSwitch";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { useFormat, useMessages } from "../../i18n";
 import { Icon } from "../../shared/ui/Icon";
@@ -45,6 +46,10 @@ function WorkoutMenu({ workout, onClose }: { workout: Workout; onClose: () => vo
       {step === "menu" && (
         <Prompt anchor={anchor} title={workout.name} onClose={close}>
           <ShareImage workout={workout} />
+          <AsideSwitch
+            workout={workout}
+            onChange={(aside) => dispatch(historySlice.actions.saved([{ ...workout, aside }]))}
+          />
           <button
             type="button"
             className="button"

@@ -78,7 +78,10 @@ export const editorSlice = createSlice({
     templateClosed: (state) => {
       state.template = null;
     },
-    detailsChanged: (state, action: PayloadAction<{ target: Target; name?: string; notes?: string }>) => {
+    detailsChanged: (
+      state,
+      action: PayloadAction<{ target: Target; name?: string; notes?: string; aside?: boolean }>,
+    ) => {
       const { target, ...changes } = action.payload;
       const document = state[target];
       if (document) {

@@ -68,6 +68,18 @@
       background: var(--tint-wash);
     }
 
+    &--away {
+      background: var(--fill);
+
+      .icon {
+        color: var(--orange);
+      }
+    }
+
+    &--away#{&}--trained {
+      background: var(--tint-wash);
+    }
+
     &--open {
       font-weight: 700;
       transition:

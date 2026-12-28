@@ -4,6 +4,7 @@ import { changedFrom } from "../../core/templates";
 import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
 import { pausedSince, trainedMs } from "../../core/pauses";
+import { AsideSwitch } from "../../features/suggest/AsideSwitch";
 import { effortText } from "../../features/programmes/effortText";
 import { formatClock } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
@@ -227,6 +228,14 @@ export function Editor({ target }: { target: Target }) {
       >
         <Icon name="plus" /> {m.editor.addExercise}
       </button>
+      {running && workout && document.exercises.length > 0 && (
+        <div className="list">
+          <AsideSwitch
+            workout={workout}
+            onChange={(aside) => dispatch(editorSlice.actions.detailsChanged({ target, aside }))}
+          />
+        </div>
+      )}
       {running && (
         <button type="button" className="button button--danger" onClick={() => setAsk("discard")}>
           {m.editor.discard}

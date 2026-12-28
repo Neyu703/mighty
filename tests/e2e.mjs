@@ -540,6 +540,17 @@ if ((await movedDay.count()) === 0) await button("Next month").click();
 await movedDay.click();
 await button("Move").click();
 await button("Do today (as planned)").click();
+await step();
+await button("Sick, injured or travelling").click();
+await page.getByRole("radio", { name: "Injured" }).click();
+await button("Save").click();
+await step();
+await page.getByRole("button", { name: /, Injured$/ }).click();
+await shot("21-time-off");
+await page.getByRole("button", { name: /^Injured/ }).click();
+await button("Delete").click();
+await step();
+check((await page.getByRole("button", { name: /, Injured$/ }).count()) === 0, "time off is marked and can be deleted");
 await button("Workout").click();
 check((await due.count()) === 1, "back on its day it is due again");
 

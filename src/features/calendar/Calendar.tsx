@@ -1,3 +1,4 @@
+import { awayOn, type Away } from "../../core/away";
 import { dayStart, monthCells, monthStart } from "../../core/calendar";
 import { useFormat, useMessages } from "../../i18n";
 import { Icon } from "../../shared/ui/Icon";
@@ -13,6 +14,8 @@ interface CalendarProps {
   trained: ReadonlyMap<number, number>;
   /** What is still open per day; `moved` if a session came from another day. */
   planned: ReadonlyMap<number, { names: string[]; moved: boolean }>;
+  /** Time off, which is marked with its reason. */
+  away: readonly Away[];
   selected: number | null;
   /** Earliest month that can be browsed to. */
   first: number;
@@ -23,8 +26,19 @@ interface CalendarProps {
   onSelect: (day: number) => void;
 }
 
-/** One month with the training days filled in and the planned ones outlined; only those can be opened. */
-export function Calendar({ month, trained, planned, selected, first, last, now, onMonth, onSelect }: CalendarProps) {
+/** One month with the training days filled in, the planned ones outlined and time off marked; only those can be opened. */
+export function Calendar({
+  month,
+  trained,
+  planned,
+  away,
+  selected,
+  first,
+  last,
+  now,
+  onMonth,
+  onSelect,
+}: CalendarProps) {
   const m = useMessages();
   const format = useFormat();
   const today = dayStart(now);
@@ -65,16 +79,18 @@ export function Calendar({ month, trained, planned, selected, first, last, now, 
             return <span key={`blank${index}`} />;
           }
           const count = trained.get(day) ?? 0;
-          const plan = planned.get(day);
+          const off = awayOn(away, day);
+          const plan = off ? undefined : planned.get(day);
           const names = `calendar__day${day === today ? " calendar__day--today" : ""}`;
           const about = [
             format.day(day),
             count > 0 && m.calendar.workouts(count),
+            off && m.away.reasons[off.reason],
             plan && m.calendar.planned(plan.names.join(", ")),
             plan?.moved && m.calendar.moved,
           ];
           const number = new Date(day).getDate();
-          return count === 0 && !plan ? (
+          return count === 0 && !plan && !off ? (
             <span key={day} className={names}>
               <span>{number}</span>
             </span>
@@ -82,13 +98,14 @@ export function Calendar({ month, trained, planned, selected, first, last, now, 
             <button
               key={day}
               type="button"
-              className={`${names} calendar__day--open${count > 0 ? " calendar__day--trained" : ""}${plan ? " calendar__day--planned" : ""}`}
+              className={`${names} calendar__day--open${count > 0 ? " calendar__day--trained" : ""}${plan ? " calendar__day--planned" : ""}${off ? " calendar__day--away" : ""}`}
               aria-pressed={selected === day}
               aria-label={about.filter(Boolean).join(", ")}
               onClick={() => onSelect(day)}
             >
               <span>{number}</span>
-              {count > 1 && <small aria-hidden="true">{count}×</small>}
+              {off && <Icon name={off.reason} />}
+              {count > 1 && !off && <small aria-hidden="true">{count}×</small>}
               {plan?.moved && <Icon name="swap" />}
             </button>
           );

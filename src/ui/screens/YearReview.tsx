@@ -1,3 +1,4 @@
+import { isAwayWeek } from "../../core/away";
 import { fromKg } from "../../core/units";
 import type { Workout } from "../../core/types";
 import { yearReviewOf } from "../../core/yearReview";
@@ -19,7 +20,15 @@ export function YearReview({ year, workouts, onClose }: YearReviewProps) {
   const exercises = useAppSelector(selectExerciseMap);
   const bodyKgAt = useAppSelector(selectBodyKgAt);
   const factorOf = useAppSelector(selectVolumeFactor);
-  const review = yearReviewOf(workouts, (id) => exercises.get(id)?.measurement ?? "reps", year, bodyKgAt, factorOf);
+  const away = useAppSelector((state) => state.settings.away);
+  const review = yearReviewOf(
+    workouts,
+    (id) => exercises.get(id)?.measurement ?? "reps",
+    year,
+    bodyKgAt,
+    factorOf,
+    (monday) => isAwayWeek(away, monday),
+  );
   const tiles = [
     [m.insights.weekMetrics.workouts, format.number(review.workouts, 0)],
     [m.insights.weekMetrics.seconds, `${format.number(review.seconds / 3600, 1)} h`],

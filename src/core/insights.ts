@@ -192,8 +192,16 @@ export interface Streak {
   weeks: number;
 }
 
-/** Derived from the history alone, so a changed goal applies to past weeks too. */
-export function streakOf(workouts: Workout[], goal: number, now: number): Streak {
+/**
+ * Derived from the history alone, so a changed goal applies to past weeks too.
+ * @param isSkipped weeks by their Monday that may miss the goal: they do not count, but do not end the streak
+ */
+export function streakOf(
+  workouts: Workout[],
+  goal: number,
+  now: number,
+  isSkipped: (monday: number) => boolean = () => false,
+): Streak {
   const counts = new Map<number, number>();
   for (const workout of workouts) {
     const week = mondayOf(workout.startedAt, 0);
@@ -201,8 +209,8 @@ export function streakOf(workouts: Workout[], goal: number, now: number): Streak
   }
   const met = (weeksBack: number) => (counts.get(mondayOf(now, weeksBack)) ?? 0) >= goal;
   let past = 0;
-  while (goal > 0 && met(past + 1)) {
-    past++;
+  for (let back = 1; goal > 0 && (met(back) || isSkipped(mondayOf(now, back))); back++) {
+    past += met(back) ? 1 : 0;
   }
   return { done: counts.get(mondayOf(now, 0)) ?? 0, weeks: past + (goal > 0 && met(0) ? 1 : 0) };
 }

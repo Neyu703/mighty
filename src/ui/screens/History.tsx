@@ -1,14 +1,18 @@
 import { useState, Fragment } from "react";
+import { awayOn } from "../../core/away";
 import { monthStart, workoutsByDay } from "../../core/calendar";
-
 import { searchWorkouts } from "../../core/search";
 import type { Workout } from "../../core/types";
+import { timeOf } from "../../core/weekPlan";
+import { AwayDialog } from "../../features/away/AwayDialog";
+import { AwayRow } from "../../features/away/AwayRow";
 import { Calendar } from "../../features/calendar/Calendar";
 import { PlannedRow } from "../../features/weekPlan/PlannedRow";
 import { useWeekPlan } from "../../features/weekPlan/useWeekPlan";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppSelector } from "../../store";
 import { selectWorkouts } from "../../store/selectors";
+import { Icon } from "../components/Icon";
 import { Choice } from "../charts/Choice";
 import { BestLifts } from "./BestLifts";
 import { Body } from "./Body";
@@ -29,7 +33,11 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
   const trained = new Map([...days].map(([day, list]) => [day, list.length]));
   const picked = selected === null ? [] : (days.get(selected) ?? []);
   const { planned: isPlanned, sessionsOf } = useWeekPlan();
-  const open = sessionsOf(month).filter((session) => !session.done);
+  const away = useAppSelector((state) => state.settings.away);
+  const [adding, setAdding] = useState(false);
+  const open = sessionsOf(month).filter((session) => !session.done && !awayOn(away, session.day));
+  const off = selected === null ? undefined : awayOn(away, selected);
+  const ends = away.map(({ to }) => monthStart(timeOf(to)));
   const planned = new Map(
     open.map(({ day }) => {
       const onDay = open.filter((session) => session.day === day);
@@ -40,7 +48,10 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
     }),
   );
   const due = open.filter((session) => session.day === selected);
-  const empty = planned.size === 0 && ![...days.keys()].some((day) => monthStart(day) === month);
+  const empty =
+    planned.size === 0 &&
+    !away.some(({ from, to }) => monthStart(timeOf(from)) <= month && month <= monthStart(timeOf(to))) &&
+    ![...days.keys()].some((day) => monthStart(day) === month);
 
   return (
     <>
@@ -48,9 +59,10 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
         month={month}
         trained={trained}
         planned={planned}
+        away={away}
         selected={selected}
-        first={monthStart(workouts.at(-1)?.startedAt ?? now)}
-        last={monthStart(now, isPlanned ? MONTHS_AHEAD : 0)}
+        first={monthStart(Math.min(workouts.at(-1)?.startedAt ?? now, ...away.map(({ from }) => timeOf(from))))}
+        last={Math.max(monthStart(now, isPlanned ? MONTHS_AHEAD : 0), ...ends)}
         now={now}
         onMonth={(next) => {
           setMonth(next);
@@ -58,6 +70,11 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
         }}
         onSelect={setSelected}
       />
+      {off && (
+        <div className="list">
+          <AwayRow key={off.id} entry={off} />
+        </div>
+      )}
       {picked.map((workout) => (
         <WorkoutCard key={workout.id} workout={workout} />
       ))}
@@ -68,7 +85,11 @@ function CalendarView({ workouts }: { workouts: Workout[] }) {
           ))}
         </div>
       )}
-      {picked.length + due.length === 0 && <p className="empty">{empty ? m.calendar.none : m.calendar.pick}</p>}
+      {picked.length + due.length === 0 && !off && <p className="empty">{empty ? m.calendar.none : m.calendar.pick}</p>}
+      <button type="button" className="button button--quiet" onClick={() => setAdding(true)}>
+        <Icon name="plus" /> {m.away.add}
+      </button>
+      {adding && <AwayDialog onClose={() => setAdding(false)} />}
     </>
   );
 }

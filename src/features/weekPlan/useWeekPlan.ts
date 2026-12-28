@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { awayOn } from "../../core/away";
 import { monthStart } from "../../core/calendar";
 import { addDays, agendaOf, hasPlan, moveSession, weekSessions, type PlannedSession } from "../../core/weekPlan";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -11,6 +12,7 @@ export function useWeekPlan() {
   const plan = useAppSelector((state) => state.settings.weekPlan);
   const templates = useAppSelector(selectTemplates);
   const workouts = useAppSelector(selectWorkouts);
+  const away = useAppSelector((state) => state.settings.away);
   const [now, setNow] = useState(Date.now);
   // An installed app is often only put aside, and what it calls today is over by the next morning
   useEffect(() => {
@@ -23,7 +25,7 @@ export function useWeekPlan() {
     plan,
     now,
     planned: hasPlan(plan),
-    agenda: agendaOf(plan, templates, workouts, now),
+    agenda: agendaOf(plan, templates, workouts, now, (day) => awayOn(away, day) !== undefined),
     /** The sessions of a month, from the current week on: what was planned before is not kept. */
     sessionsOf: (month: number): PlannedSession[] => {
       const end = monthStart(month, 1);

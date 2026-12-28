@@ -25,6 +25,9 @@ const PATHS = {
   play: "M8 5l11 7-11 7z",
   swap: "M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.5 12.5L7 16l3.5 3.5",
   pause: "M9 5v14M15 5v14",
+  sick: "M14 14.5V6a2 2 0 0 0-4 0v8.5a4 4 0 1 0 4 0M12 10v7",
+  injured: "M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z",
+  travel: "M4 8.5h16V19H4zM9 8.5V5h6v3.5",
   timer: "M12 8v5l3 2M12 4a9 9 0 1 0 9 9M12 4V2",
 };
 
