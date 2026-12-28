@@ -84,9 +84,9 @@ export function History() {
   const [view, setView] = useState<"log" | "calendar" | "stats" | "records" | "body">("log");
   const needle = query.trim();
   const found = searchWorkouts(workouts, query, (id) => {
-    // Either language finds it
-    const exercise = exercises.get(id);
-    return `${exercise?.name ?? ""} ${exercise?.englishName ?? exercise?.germanName ?? ""}`;
+    // Either language finds it, and what else it is called
+    const { name, englishName, germanName, aliases = [] } = exercises.get(id) ?? {};
+    return [name, englishName ?? germanName, ...aliases].filter(Boolean).join(" ");
   });
   let month = "";
 

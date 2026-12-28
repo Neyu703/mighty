@@ -2,6 +2,7 @@
 import type { Field, Input, Label, Row } from "../settings/define";
 import { PAGES, type Page } from "../settings/pages";
 import { SETTING_SECTIONS } from "./settings";
+import { searchLenient, textMatcher } from "../shared/search";
 import type { Language } from "./types";
 
 export interface Entry {
@@ -31,13 +32,15 @@ export interface Found {
 
 /** A page is found by its own words with all its rows, otherwise by the rows and groups that match. */
 export function searchSettings(query: string, language: Language): Found[] {
-  const needle = query.trim().toLowerCase();
-  const matches = (label?: Label) => label !== undefined && label[language].toLowerCase().includes(needle);
-  return PAGES.flatMap((page) => {
-    const whole = matches(page.title) || matches(page.keywords);
-    const entries = page.groups.flatMap((group) =>
-      entriesOf(group.fields ?? []).filter(({ row }) => whole || matches(group.title) || matches(row.label)),
-    );
-    return whole || entries.length > 0 ? [{ page, entries }] : [];
+  return searchLenient((typos) => {
+    const contains = textMatcher(query, typos);
+    const matches = (label?: Label) => label !== undefined && contains(label[language]);
+    return PAGES.flatMap((page) => {
+      const whole = matches(page.title) || matches(page.keywords);
+      const entries = page.groups.flatMap((group) =>
+        entriesOf(group.fields ?? []).filter(({ row }) => whole || matches(group.title) || matches(row.label)),
+      );
+      return whole || entries.length > 0 ? [{ page, entries }] : [];
+    });
   });
 }

@@ -29,4 +29,19 @@ describe("workout search", () => {
     expect(find("slept")).toEqual([["push", ["slept badly"]]]);
     expect(find("nothing")).toEqual([]);
   });
+
+  it("forgives typos in names and notes when nothing fits as typed", () => {
+    expect(find("bnech")).toEqual([["push", []]]);
+    expect(find("shuolder hrut")).toEqual([["push", ["shoulder hurt"]]]);
+  });
+
+  it("puts words together that stand in different places of a workout", () => {
+    expect(find("bench slept")).toEqual([["push", ["slept badly"]]]);
+    expect(find("squat slept")).toEqual([]);
+  });
+
+  it("knows the short forms of the gym", () => {
+    const named = (query: string) => searchWorkouts(all, query, () => "Overhead Press (Barbell)").length;
+    expect([named("OHP"), named("RDL")]).toEqual([2, 0]);
+  });
 });

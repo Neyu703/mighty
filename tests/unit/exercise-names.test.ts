@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asStored, fileName, inGerman, matchesName } from "../../src/core/exerciseNames";
+import { asStored, fileName, inGerman } from "../../src/core/exerciseNames";
 import { CATALOGUE } from "../../src/data/catalogue";
 import { selectExercises } from "../../src/store/selectors";
 import type { RootState } from "../../src/store";
@@ -14,9 +14,6 @@ describe("German exercise names", () => {
   it("are shown in German while files keep the English name", () => {
     const shown = inGerman(bench, bench.name);
     expect([shown.name, fileName(shown)]).toEqual(["Bankdrücken (Langhantel)", "Bench Press (Barbell)"]);
-    expect(matchesName(shown, ["bench", "flach"])).toBe(true);
-    expect(matchesName(bench, ["bankdrücken"])).toBe(true);
-    expect(matchesName({ ...bench, aliases: undefined }, ["squat"])).toBe(false);
     expect(asStored(shown).name).toBe("Bench Press (Barbell)");
     expect(asStored({ ...shown, name: "Mine" }).name).toBe("Mine");
   });

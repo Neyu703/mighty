@@ -8,6 +8,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 - Unlimited templates, supersets, warm-up, drop and failure sets, RPE, notes
 - Gym profiles with their own bars, plates and weight steps; the plate calculator shows the loaded bar in 3D
 - Around 200 built-in exercises plus your own, tracked as weight, reps, body weight, time or distance
+- A search that knows short forms (`rdl`, `ohp`), muscles and equipment, ranks the best match first and forgives light typos, everywhere in the app
 - Strength level for squat, bench and deadlift against competition lifters ([OpenPowerlifting](https://www.openpowerlifting.org), public domain)
 - A training calendar; history and personal records per exercise; a 3D figure shows what an exercise trains and, as a heat map, what you have trained
 - Body weight, body fat and circumferences with history and charts; weight is counted into the volume of body-weight exercises if you like

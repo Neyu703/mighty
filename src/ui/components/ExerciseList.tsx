@@ -1,5 +1,5 @@
 import { ExerciseThumb } from "../../features/exercisePhoto/ExercisePhoto";
-import { matchesName } from "../../core/exerciseNames";
+import { findExercises } from "../../core/findExercises";
 import { useState } from "react";
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from "../../data/muscles";
 import { alternativesTo } from "../../core/alternatives";
@@ -27,7 +27,7 @@ interface ExerciseListProps {
   only?: (exercise: Exercise) => boolean;
 }
 
-/** Every exercise with search and filters; each word of the query has to appear in the name. */
+/** Every exercise with filters and a search, which lists the best match first. */
 export function ExerciseList({ selected, first, similarTo, onPick, only }: ExerciseListProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
@@ -44,17 +44,22 @@ export function ExerciseList({ selected, first, similarTo, onPick, only }: Exerc
   const excludedMuscles = useAppSelector((state) => state.settings.excludedMuscles);
   const limits = { excludedExercises, excludedMuscles };
 
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const searching = query.trim() !== "";
   const matching = exercises.filter(
     (exercise) =>
-      matchesName(exercise, words) &&
       (muscle === "" || exercise.primary.includes(muscle) || exercise.secondary.includes(muscle)) &&
       (equipment === "" || exercise.equipment === equipment),
   );
+  const listed = listedExercises(matching, favouriteIds, hiddenIds, withHidden);
   // Searching finds hidden ones too, so nothing is ever out of reach
-  const listed = listedExercises(matching, favouriteIds, hiddenIds, withHidden || words.length > 0);
-  const found = [...listed.favourites, ...listed.others];
-  const unfiltered = words.length === 0 && muscle === "" && equipment === "";
+  const search = (list: Exercise[]) => findExercises(list, query, favouriteIds, recent);
+  const { exercises: found, exact } = searching
+    ? search(matching)
+    : { exercises: [...listed.favourites, ...listed.others], exact: true };
+  // Filters are easily forgotten: if they are what hides the match, the way out is one tap
+  const missed = found.length === 0 || !exact ? search(exercises) : null;
+  const elsewhere = missed?.exact && (muscle !== "" || equipment !== "") ? missed.exercises.length : 0;
+  const unfiltered = !searching && muscle === "" && equipment === "";
   const similar = unfiltered && similarTo ? alternativesTo(similarTo, found, recent, limits) : [];
   const leading = unfiltered && first ? first.ids.flatMap((id) => exercises.find((item) => item.id === id) ?? []) : [];
   const starred = unfiltered && !similarTo ? listed.favourites : [];
@@ -151,8 +156,26 @@ export function ExerciseList({ selected, first, similarTo, onPick, only }: Exerc
         </>
       )}
       {(starred.length > 0 || similar.length + latest.length > 0) && <h3 className="listTitle">{m.exercises.all}</h3>}
-      {found.length > 0 ? rows(main) : <p className="empty">{m.exercises.noMatch}</p>}
-      {words.length === 0 && hiddenCount > 0 && (
+      {found.length === 0 && <p className="empty">{m.exercises.noMatch}</p>}
+      {elsewhere > 0 && (
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setMuscle("");
+            setEquipment("");
+          }}
+        >
+          {m.exercises.withoutFilters(elsewhere)}
+        </button>
+      )}
+      {!exact && (
+        <p className="hint" role="status">
+          {m.exercises.closest}
+        </p>
+      )}
+      {found.length > 0 && rows(main)}
+      {!searching && hiddenCount > 0 && (
         <button type="button" className="button button--quiet" onClick={() => setWithHidden(!withHidden)}>
           {withHidden ? m.exercises.leaveOutHidden : m.exercises.showHidden(hiddenCount)}
         </button>

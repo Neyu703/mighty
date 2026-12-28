@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { searchLenient, textMatcher } from "../search";
 import { Icon } from "./Icon";
 import { Prompt } from "./Prompt";
 import { slidingPill } from "./slidingPill";
@@ -24,7 +25,10 @@ export function ChoiceField<Value extends string | number>(props: ChoiceFieldPro
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const current = options.find((option) => option.value === value);
-  const needle = query.toLowerCase();
+  const found = searchLenient((typos) => {
+    const contains = textMatcher(query, typos);
+    return options.filter((option) => contains(option.label));
+  });
 
   const control =
     options.length <= 3 ? (
@@ -72,25 +76,23 @@ export function ChoiceField<Value extends string | number>(props: ChoiceFieldPro
             />
           )}
           <ul className="list list--scroll">
-            {options
-              .filter((option) => option.label.toLowerCase().includes(needle))
-              .map((option) => (
-                <li key={option.value}>
-                  <button
-                    type="button"
-                    className="row"
-                    aria-pressed={option.value === value}
-                    onClick={() => {
-                      onChange(option.value);
-                      setOpen(false);
-                      setQuery("");
-                    }}
-                  >
-                    <span className="row__text">{option.label}</span>
-                    {option.value === value && <Icon name="check" />}
-                  </button>
-                </li>
-              ))}
+            {found.map((option) => (
+              <li key={option.value}>
+                <button
+                  type="button"
+                  className="row"
+                  aria-pressed={option.value === value}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                >
+                  <span className="row__text">{option.label}</span>
+                  {option.value === value && <Icon name="check" />}
+                </button>
+              </li>
+            ))}
           </ul>
         </Prompt>
       )}

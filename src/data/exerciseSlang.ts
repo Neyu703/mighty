@@ -1,0 +1,92 @@
+import type { Equipment, Muscle } from "./muscles";
+
+/** What people type in the gym, in both languages, written out in the words of the English names. */
+export const SLANG: Readonly<Record<string, string>> = {
+  bb: "barbell",
+  bp: "bench press",
+  bss: "bulgarian split squat",
+  bw: "bodyweight",
+  cgbp: "close grip bench press",
+  db: "dumbbell",
+  dl: "deadlift",
+  kb: "kettlebell",
+  kh: "dumbbell",
+  lh: "barbell",
+  ohp: "overhead press",
+  rdl: "romanian deadlift",
+  sldl: "stiff leg deadlift",
+  sz: "ez bar",
+};
+
+/** The lifts most people mean when a name fits several, the most common first. */
+export const BASICS: readonly string[] = [
+  "bench-press-barbell",
+  "squat-barbell",
+  "deadlift-barbell",
+  "overhead-press-barbell",
+  "pull-up",
+  "lat-pulldown-cable",
+  "bent-over-row-barbell",
+  "seated-row-cable",
+  "leg-press",
+  "romanian-deadlift-barbell",
+  "hip-thrust-barbell",
+  "bench-press-dumbbell",
+  "incline-bench-press-barbell",
+  "incline-bench-press-dumbbell",
+  "overhead-press-dumbbell",
+  "bicep-curl-dumbbell",
+  "bicep-curl-barbell",
+  "hammer-curl-dumbbell",
+  "triceps-pushdown-cable-rope",
+  "skullcrusher-barbell",
+  "lateral-raise-dumbbell",
+  "face-pull-cable",
+  "chest-fly-machine",
+  "leg-extension-machine",
+  "lying-leg-curl-machine",
+  "standing-calf-raise-machine",
+  "lunge-dumbbell",
+  "bulgarian-split-squat-dumbbell",
+  "one-arm-row-dumbbell",
+  "push-up",
+  "chest-dip",
+  "triceps-dip",
+  "crunch",
+  "plank",
+];
+
+/** What a muscle is looked for by, in both languages; the short lists of the app know finer names. */
+export const MUSCLE_WORDS: Readonly<Record<Muscle, string>> = {
+  chest: "chest pecs Brust",
+  shoulders: "shoulders delts Schultern",
+  triceps: "triceps arms Trizeps Arme",
+  biceps: "biceps arms Bizeps Arme",
+  forearms: "forearms arms Unterarme Arme",
+  lats: "lats back Latissimus Rücken",
+  upperBack: "upper back oberer Rücken",
+  traps: "traps neck Trapez Nacken",
+  lowerBack: "lower back unterer Rücken",
+  abs: "abs core stomach Bauch Rumpf",
+  quads: "quads thighs legs Quadrizeps Oberschenkel Beine",
+  hamstrings: "hamstrings thighs legs Beinbeuger Oberschenkel Beine",
+  glutes: "glutes butt legs Gesäß Po Beine",
+  adductors: "adductors legs Adduktoren Beine",
+  abductors: "abductors legs Abduktoren Beine",
+  calves: "calves legs Waden Beine",
+};
+
+/** The same for what it is trained with. */
+export const EQUIPMENT_WORDS: Readonly<Record<Equipment, string>> = {
+  barbell: "barbell Langhantel",
+  dumbbell: "dumbbells Kurzhanteln",
+  machine: "machine Maschine Gerät",
+  cable: "cable Kabelzug",
+  smith: "smith machine Multipresse",
+  bodyweight: "bodyweight Körpergewicht Eigengewicht",
+  kettlebell: "kettlebell Kugelhantel",
+  ezBar: "ez bar SZ-Stange",
+  band: "band Widerstandsband",
+  plate: "plate Hantelscheiben",
+  other: "",
+};

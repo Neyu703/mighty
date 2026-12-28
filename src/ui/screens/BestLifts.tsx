@@ -1,9 +1,10 @@
 import { RECORD_UNITS } from "../../data/insights";
 import { useState } from "react";
+import { findExercises } from "../../core/findExercises";
 import { bestLiftsOf } from "../../core/insights";
 import { useFormat, useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
-import { selectExercises, selectWorkouts } from "../../store/selectors";
+import { selectExercises, selectRecent, selectWorkouts } from "../../store/selectors";
 import { uiSlice } from "../../store/slices";
 import { useValueText } from "../useValueText";
 
@@ -17,8 +18,12 @@ export function BestLifts() {
   const exercises = useAppSelector(selectExercises);
   const [query, setQuery] = useState("");
   const all = bestLiftsOf(workouts, exercises);
-  const needle = query.trim().toLowerCase();
-  const found = all.filter(({ exercise }) => exercise.name.toLowerCase().includes(needle));
+  const favourites = useAppSelector((state) => state.settings.favouriteExercises);
+  const recent = useAppSelector(selectRecent);
+  const lifts = all.map(({ exercise }) => exercise);
+  const found = query.trim()
+    ? findExercises(lifts, query, favourites, recent).exercises.map((exercise) => all[lifts.indexOf(exercise)]!)
+    : all;
 
   if (all.length === 0) {
     return <p className="empty">{m.insights.noRecords}</p>;

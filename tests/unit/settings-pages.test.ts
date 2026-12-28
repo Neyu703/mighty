@@ -31,5 +31,7 @@ describe("settings pages", () => {
     expect(searchSettings("fine tuning", "en")[0]!.entries).toHaveLength(3);
     expect(ids("hevy")).toEqual(["data"]);
     expect(ids("zzz")).toEqual([]);
+    expect(ids("aple")).toContain("health");
+    expect(ids("kurzbefhel", "de")).toEqual(["health"]);
   });
 });

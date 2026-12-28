@@ -200,7 +200,13 @@ await context.setOffline(false);
 
 const openGuide = async () => {
   await button("Exercises").click();
-  await page.locator("main input[type=search]").fill("Bench Press (Barbell)");
+  const search = page.locator("main input[type=search]");
+  const hits = page.locator("main ul.list button.row");
+  await search.fill("rdl");
+  check(/^Romanian Deadlift/.test(await hits.first().textContent()), "short forms are understood");
+  await search.fill("benhc pres");
+  check(/^Bench Press \(Barbell\)/.test(await hits.first().textContent()), "typos are forgiven");
+  await search.fill("Bench Press (Barbell)");
   await page
     .getByRole("button", { name: /^Bench Press \(Barbell\)/ })
     .first()

@@ -72,6 +72,7 @@ export default defineConfig({
       include: [
         "src/features/**/logic.ts",
         "src/shared/number.ts",
+        "src/shared/search.ts",
         "src/core/**",
         "src/db/**",
         "src/store/**",
