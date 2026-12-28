@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { restClock } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -20,7 +21,7 @@ export function ResumeBar() {
     return null;
   }
   const open = () => dispatch(uiSlice.actions.uiChanged({ editor: "workout" }));
-  const left = rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : 0;
+  const clock = rest && restClock(rest, now);
   return (
     <button
       type="button"
@@ -38,17 +39,17 @@ export function ResumeBar() {
       }}
     >
       <span className="resumeBar__name">{workout.name}</span>
-      {rest ? (
+      {clock ? (
         <span className="resumeBar__rest">
-          {m.rest.label} – {formatClock(left)}
+          {m.rest.label} – {clock.text}
         </span>
       ) : (
         <span className="resumeBar__time">{formatClock((now - workout.startedAt) / 1000)}</span>
       )}
-      {rest && (
+      {rest && clock && (
         <span
           className="resumeBar__progress"
-          style={{ transform: `scaleX(${Math.min(1, left / rest.totalSeconds)})` }}
+          style={{ transform: `scaleX(${Math.min(1, Math.ceil(clock.left) / rest.totalSeconds)})` }}
         />
       )}
     </button>

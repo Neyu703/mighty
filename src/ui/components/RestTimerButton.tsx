@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { restClock } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { unlockSound } from "../../platform/sound";
@@ -22,8 +23,7 @@ export function RestTimerButton() {
   const now = useNow(rest !== null);
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
-  const left = rest ? Math.max(0, (rest.endsAt - now) / 1000) : 0;
-  const time = formatClock(Math.ceil(left));
+  const { left, over, text: time } = rest ? restClock(rest, now) : { left: 0, over: false, text: "" };
   const start = (seconds: number) => {
     unlockSound();
     dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now() }));
@@ -59,26 +59,28 @@ export function RestTimerButton() {
                 <span className="restRing__time">{time}</span>
                 <span className="restRing__total">{formatClock(rest.totalSeconds)}</span>
               </div>
-              <div className="prompt__pair">
-                <button
-                  type="button"
-                  className="button"
-                  aria-label={m.rest.less}
-                  onClick={() => dispatch(editorSlice.actions.restAdjusted(-STEP))}
-                >
-                  −{STEP}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  aria-label={m.rest.more}
-                  onClick={() => dispatch(editorSlice.actions.restAdjusted(STEP))}
-                >
-                  +{STEP}
-                </button>
-              </div>
+              {!over && (
+                <div className="prompt__pair">
+                  <button
+                    type="button"
+                    className="button"
+                    aria-label={m.rest.less}
+                    onClick={() => dispatch(editorSlice.actions.restAdjusted(-STEP))}
+                  >
+                    −{STEP}
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    aria-label={m.rest.more}
+                    onClick={() => dispatch(editorSlice.actions.restAdjusted(STEP))}
+                  >
+                    +{STEP}
+                  </button>
+                </div>
+              )}
               <button type="button" className="button" onClick={() => dispatch(editorSlice.actions.restStopped())}>
-                {m.rest.skip}
+                {over ? m.rest.end : m.rest.skip}
               </button>
             </>
           ) : (

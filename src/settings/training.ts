@@ -19,6 +19,7 @@ export const training = defineSection(
     trainingMaxes: hidden<TrainingMaxes>({}, parseMaxes),
     restSeconds: duration({ en: "Default rest", de: "Standardpause" }, 120),
     autoRest: toggle({ en: "Start rest timer on tick", de: "Pausentimer beim Abhaken" }, true),
+    restOvertime: toggle({ en: "Count on after the rest", de: "Nach der Pause weiterzählen" }, true),
     sound: toggle({ en: "Sound when rest is over", de: "Ton nach der Pause" }, true),
     soundKind: choice({ en: "Sound", de: "Ton" }, "beep", {
       beep: { en: "Beeps", de: "Piepen" },

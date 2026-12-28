@@ -61,6 +61,8 @@ const en = {
   sideMarks: { left: "L", right: "R" },
   removeSet: "Delete set",
   newRecord: (names: string) => `New record: ${names}`,
+  recordReach: (reps: number) =>
+    reps === 0 ? "This set would be a record" : `${reps} more ${reps === 1 ? "rep" : "reps"} for a record`,
   recordMark: "PR",
   setRemoved: "Set deleted",
   removed: "Exercise removed",
@@ -162,6 +164,7 @@ const de: typeof en = {
   sides: { left: "Links", right: "Rechts", none: "Beide" },
   sideMarks: { left: "L", right: "R" },
   newRecord: (names) => `Neuer Rekord: ${names}`,
+  recordReach: (reps) => (reps === 0 ? "Mit diesem Satz schaffst du einen Rekord" : `Noch ${reps} Wdh bis zum Rekord`),
   recordMark: "PR",
   removeSet: "Satz löschen",
   setRemoved: "Satz gelöscht",

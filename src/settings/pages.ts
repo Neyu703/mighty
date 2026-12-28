@@ -54,7 +54,7 @@ export const PAGE_GROUPS: readonly (readonly Page[])[] = [
       keywords: { en: "sound alarm", de: "Ton Signal" },
       value: "restSeconds",
       groups: [
-        { title: { en: "Timer", de: "Timer" }, fields: ["restSeconds", "autoRest", "restEachSide"] },
+        { title: { en: "Timer", de: "Timer" }, fields: ["restSeconds", "autoRest", "restOvertime", "restEachSide"] },
         {
           title: { en: "When the rest is over", de: "Wenn die Pause um ist" },
           hint: {

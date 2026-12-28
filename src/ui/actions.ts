@@ -1,6 +1,7 @@
 import { restsAfterSide } from "../core/sides";
 import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
+import { restClock } from "../core/rest";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
 import { type SetField } from "../data/measurements";
@@ -97,6 +98,9 @@ export const toggleSet =
     ) {
       const seconds = restOf(state.settings, entry.restSeconds, set);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
+    } else if (target === "workout" && state.editor.rest && restClock(state.editor.rest, Date.now()).over) {
+      // Without a pause of its own, the set still ends the one that counts on
+      dispatch(editorSlice.actions.restStopped());
     }
     return true;
   };

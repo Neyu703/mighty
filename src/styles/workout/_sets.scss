@@ -172,6 +172,13 @@
 }
 
 // Machine readings of a cardio set, on their own line so the columns keep their width
+.sets__reach {
+  padding-block: 2px 6px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--label-secondary);
+}
+
 .sets__extras {
   display: grid;
   grid-auto-flow: column;

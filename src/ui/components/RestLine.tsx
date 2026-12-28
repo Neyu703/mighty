@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { restClock } from "../../core/rest";
 import type { SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
@@ -35,9 +36,9 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   const running = rest !== null;
   const now = useNow(running);
   const ref = useRef<HTMLButtonElement>(null);
-  const left = rest ? Math.max(0, (rest.endsAt - now) / 1000) : 0;
-  const shown = formatClock(rest ? Math.ceil(left) : seconds);
-  const gone = rest ? 1 - Math.min(1, left / rest.totalSeconds) : 0;
+  const clock = rest && restClock(rest, now);
+  const shown = clock ? clock.text : formatClock(seconds);
+  const gone = rest && clock ? 1 - Math.min(1, clock.left / rest.totalSeconds) : 0;
 
   // Set before the first paint, so the bar at the bottom does not flash up next to this line
   useLayoutEffect(() => {
@@ -137,7 +138,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
                       onToggle();
                     }}
                   >
-                    {m.rest.skip}
+                    {clock?.over ? m.rest.end : m.rest.skip}
                   </button>
                 ) : (
                   <button type="button" className="button button--quiet" onClick={onToggle}>

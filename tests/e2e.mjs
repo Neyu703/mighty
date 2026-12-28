@@ -74,6 +74,15 @@ await step();
 const weight = page.getByLabel("kg, Set 2").first();
 check((await weight.textContent()) === "70", "previous weight filled with one tap");
 check(await page.getByRole("timer").first().isVisible(), "rest timer runs");
+// The same page a moment after the pause: only the clock is moved, the end itself is not awaited
+await page.evaluate(() => {
+  const now = Date.now;
+  Date.now = () => now() + 150_000;
+  globalThis.realNow = now;
+});
+await page.waitForTimeout(400);
+check(/^\+0:[23]\d$/.test(await page.getByRole("timer").first().textContent()), "the rest counts on after its end");
+await page.evaluate(() => (Date.now = globalThis.realNow));
 check(/^1 set\b/.test(await page.locator(".sheet__title small").last().textContent()), "running totals");
 await weight.click();
 check((await button("decimal point").textContent()) === ".", "the English pad shows a point");

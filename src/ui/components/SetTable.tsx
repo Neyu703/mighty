@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MEASUREMENTS, type SetField } from "../../data/measurements";
-import { runningRecords } from "../../core/runningRecords";
+import { repsToRecord, runningRecords } from "../../core/runningRecords";
 import { setNumbers } from "../../core/sides";
 import { previousSets, sessionsOf } from "../../core/stats";
 import { repTarget } from "../../core/targets";
@@ -9,6 +9,7 @@ import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { selectFieldsOf, selectUnitOf, selectWorkouts, selectWorkoutsFor } from "../../store/selectors";
 import { uiSlice, type Target } from "../../store/slices";
+import { filled } from "../actions";
 import { fieldLabel } from "../setValues";
 import { Icon } from "./Icon";
 import { SetRow, type SetColumns } from "./SetRow";
@@ -49,6 +50,19 @@ export function SetTable({ target, entry, exercise, leaving, onOpenMenu, onRemov
     target === "workout" && running && settings.showRecords
       ? runningRecords(running, workouts, exercise.id, exercise.measurement)
       : undefined;
+  const nextAt = entry.sets.findIndex((set) => !set.done);
+  const next = entry.sets[nextAt];
+  // Counted with what a tick would log: values not typed yet are the ones of last time
+  const reach =
+    records && running && next
+      ? repsToRecord(
+          { ...next, ...filled(fields, next, previous[nextAt]) },
+          running,
+          workouts,
+          exercise.id,
+          exercise.measurement,
+        )
+      : null;
   const numbers = setNumbers(entry.sets);
   // Only the set that is up next offers the stopwatch, plus the one it is running on
   const timed =
@@ -89,6 +103,7 @@ export function SetTable({ target, entry, exercise, leaving, onOpenMenu, onRemov
             mark={set.type === "normal" ? String(numbers[position]) : m.editor.typeMarks[set.type]}
             last={previous[position]}
             record={records?.has(set.id) ?? false}
+            reach={position === nextAt ? reach : null}
             columns={columns}
             appear={settled.current}
             leaving={leaving.includes(set.id)}

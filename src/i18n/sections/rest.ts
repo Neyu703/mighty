@@ -1,6 +1,7 @@
 const en = {
   label: "Rest",
   skip: "Skip",
+  end: "Stop rest",
   less: "15 seconds less",
   more: "15 seconds more",
   over: "Rest over",
@@ -14,6 +15,7 @@ const en = {
 const de: typeof en = {
   label: "Pause",
   skip: "Überspringen",
+  end: "Pause stoppen",
   less: "15 Sekunden weniger",
   more: "15 Sekunden mehr",
   over: "Pause vorbei",

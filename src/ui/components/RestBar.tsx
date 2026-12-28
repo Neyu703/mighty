@@ -1,6 +1,6 @@
 import { useInterval } from "@neyu703/react-lib";
 import { useEffect, useRef, useState } from "react";
-import { startsRest } from "../../core/rest";
+import { OVERTIME_MS, restClock, startsRest } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
 import { useMessages } from "../../i18n";
@@ -38,18 +38,25 @@ export function RestWatcher() {
     }
     seen.current = rest;
   }, [rest, started, dispatch]);
-  useEffect(
-    () =>
-      rest
-        ? scheduleAlarm(settings, rest.endsAt, () => {
-            if (Date.now() - rest.endsAt < LATE_MS) {
-              dispatch(uiSlice.actions.uiChanged({ announcement: over }));
-            }
-            dispatch(editorSlice.actions.restStopped());
-          })
-        : undefined,
-    [rest, settings, over, dispatch],
-  );
+  useEffect(() => {
+    if (!rest) {
+      return undefined;
+    }
+    const stop = () => dispatch(editorSlice.actions.restStopped());
+    const cancel = scheduleAlarm(settings, rest.endsAt, () => {
+      if (Date.now() - rest.endsAt < LATE_MS) {
+        dispatch(uiSlice.actions.uiChanged({ announcement: over }));
+      }
+      if (!settings.restOvertime) {
+        stop();
+      }
+    });
+    const last = setTimeout(stop, Math.max(0, rest.endsAt + OVERTIME_MS - Date.now()));
+    return () => {
+      cancel();
+      clearTimeout(last);
+    };
+  }, [rest, settings, over, dispatch]);
   return null;
 }
 
@@ -70,7 +77,7 @@ export function RestBar() {
   if (!shown) {
     return null;
   }
-  const left = Math.max(0, Math.ceil((shown.endsAt - now) / 1000));
+  const { left, over, text } = restClock(shown, now);
   return (
     <div
       className={`restBar${wanted ? "" : " restBar--leaving"}`}
@@ -78,30 +85,37 @@ export function RestBar() {
       aria-label={m.rest.label}
       onAnimationEnd={() => !wanted && setLast(null)}
     >
-      <div className="restBar__progress" style={{ transform: `scaleX(${Math.min(1, left / shown.totalSeconds)})` }} />
-      <button
-        type="button"
-        className="restBar__button"
-        aria-label={m.rest.less}
-        onClick={() => dispatch(editorSlice.actions.restAdjusted(-15))}
-      >
-        −15
-      </button>
-      <span className="restBar__time">{formatClock(left)}</span>
-      <button
-        type="button"
-        className="restBar__button"
-        aria-label={m.rest.more}
-        onClick={() => dispatch(editorSlice.actions.restAdjusted(15))}
-      >
-        +15
-      </button>
+      <div
+        className="restBar__progress"
+        style={{ transform: `scaleX(${Math.min(1, Math.ceil(left) / shown.totalSeconds)})` }}
+      />
+      {!over && (
+        <button
+          type="button"
+          className="restBar__button"
+          aria-label={m.rest.less}
+          onClick={() => dispatch(editorSlice.actions.restAdjusted(-15))}
+        >
+          −15
+        </button>
+      )}
+      <span className="restBar__time">{text}</span>
+      {!over && (
+        <button
+          type="button"
+          className="restBar__button"
+          aria-label={m.rest.more}
+          onClick={() => dispatch(editorSlice.actions.restAdjusted(15))}
+        >
+          +15
+        </button>
+      )}
       <button
         type="button"
         className="restBar__button restBar__button--skip"
         onClick={() => dispatch(editorSlice.actions.restStopped())}
       >
-        {m.rest.skip}
+        {over ? m.rest.end : m.rest.skip}
       </button>
     </div>
   );

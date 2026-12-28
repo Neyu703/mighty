@@ -36,6 +36,8 @@ interface SetRowProps {
   /** The same set last time. */
   last: SetEntry | null | undefined;
   record: boolean;
+  /** Reps missing for a record with this set, 0 for one as planned; null says nothing. */
+  reach: number | null;
   columns: SetColumns;
   /** Added while the screen was already open, so it grows in. */
   appear: boolean;
@@ -62,6 +64,7 @@ export function SetRow({
   mark,
   last,
   record,
+  reach,
   columns,
   appear,
   leaving,
@@ -160,6 +163,7 @@ export function SetRow({
           )}
         </div>
       </SwipeRow>
+      {reach !== null && <p className="sets__reach">{m.editor.recordReach(reach)}</p>}
       {extras.length > 0 && <div className="sets__extras">{extras.map(cell)}</div>}
       {timed && <SetTimer entryId={entry.id} set={set} />}
       {(restOf(settings, entry.restSeconds, set) > 0 || (set.restSeconds ?? null) !== null) && (
