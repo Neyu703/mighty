@@ -549,6 +549,11 @@ async function walk(browser, url, { name, locale, data }, section, report) {
         await textSize(16);
       }
       await open("workout", workout, "dialog[open]");
+      await step("paused workout", async () => {
+        await workout();
+        if ((await top().locator(".restBar--paused").count()) === 0) await top().locator(".workoutClock").click();
+      });
+      await step("start with a paused workout", () => home(0));
     },
 
     async history() {

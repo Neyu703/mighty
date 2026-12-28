@@ -1,3 +1,4 @@
+import { secondsOf } from "../insights";
 import { CARDIO_FIELDS } from "../../data/measurements";
 import type { WeightUnit, Workout } from "../types";
 import { fromKg } from "../units";
@@ -77,7 +78,7 @@ export function exchangeOf(workouts: Workout[], nameOf: (exerciseId: string) => 
       .map((workout) => ({
         name: workout.name,
         startedAt: workout.startedAt,
-        duration: Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000),
+        duration: Math.round(secondsOf(workout)),
         notes: workout.notes,
         exercises: workout.exercises.map((entry) => ({
           name: nameOf(entry.exerciseId),

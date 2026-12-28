@@ -100,6 +100,29 @@ await step();
 check((await page.getByLabel("kg, Set 2").first().textContent()) === "72.5", "running workout survives a restart");
 check((await page.getByRole("button", { name: "Untick set" }).count()) === 2, "ticks survive a restart");
 
+const clocks = async () => [
+  await page.locator(".workoutClock").textContent(),
+  await page.getByRole("timer").first().textContent(),
+];
+await page.getByRole("button", { name: /, Pause workout$/ }).click();
+check(await page.getByText("Paused", { exact: true }).isVisible(), "a paused workout says so");
+const stood = await clocks();
+await page.waitForTimeout(1500);
+check(String(await clocks()) === String(stood), "workout clock and rest stand still");
+await shot("03-paused");
+await page.reload();
+await step();
+check(String(await clocks()) === String(stood), "a pause survives a restart");
+await button("Resume").click();
+await page.waitForTimeout(300);
+const seconds = (clock) => clock.split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
+const [clock, left] = (await clocks()).map(seconds);
+check(clock - seconds(stood[0]) <= 1 && seconds(stood[1]) - left <= 1, "both go on where they stood");
+await page.getByRole("button", { name: /, Pause workout$/ }).click();
+await page.getByRole("button", { name: "Tick off set" }).first().click();
+check(!(await page.getByText("Paused", { exact: true }).isVisible()), "ticking off a set resumes the workout");
+await page.getByRole("button", { name: "Untick set" }).last().click();
+
 offline = true;
 await context.setOffline(true);
 await page.reload();

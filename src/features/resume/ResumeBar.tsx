@@ -1,10 +1,11 @@
 import { useRef } from "react";
+import { pausedSince, trainedMs } from "../../core/pauses";
 import { restClock } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import { useMessages } from "../../i18n";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { uiSlice } from "../../store/slices";
-import { useNow } from "../../ui/components/RestBar";
+import { useWorkoutNow } from "../../ui/components/RestBar";
 
 /** Upward travel that counts as a swipe. */
 const SWIPE_PX = 24;
@@ -15,13 +16,15 @@ export function ResumeBar() {
   const dispatch = useAppDispatch();
   const workout = useAppSelector((state) => state.editor.workout);
   const rest = useAppSelector((state) => state.editor.rest);
-  const now = useNow(workout !== null);
+  const now = useWorkoutNow(workout !== null);
   const touched = useRef<number | null>(null);
   if (!workout) {
     return null;
   }
   const open = () => dispatch(uiSlice.actions.uiChanged({ editor: "workout" }));
-  const clock = rest && restClock(rest, now);
+  const paused = pausedSince(workout) !== null;
+  const time = formatClock(trainedMs(workout, now) / 1000);
+  const clock = !paused && rest && restClock(rest, now);
   return (
     <button
       type="button"
@@ -44,7 +47,7 @@ export function ResumeBar() {
           {m.rest.label} – {clock.text}
         </span>
       ) : (
-        <span className="resumeBar__time">{formatClock((now - workout.startedAt) / 1000)}</span>
+        <span className="resumeBar__time">{paused ? `${m.pause.paused} – ${time}` : time}</span>
       )}
       {rest && clock && (
         <span

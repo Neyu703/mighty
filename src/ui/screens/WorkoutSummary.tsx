@@ -1,3 +1,4 @@
+import { secondsOf } from "../../core/insights";
 import { Rating } from "../../features/rating/Rating";
 import { ShareImage } from "../../features/shareImage/ShareImage";
 import { HEALTH_SHORTCUT, healthLink } from "../../core/appleHealth";
@@ -46,7 +47,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
       <dl className="tiles">
         <div>
           <dt>{m.history.duration}</dt>
-          <dd>{formatClock(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000)}</dd>
+          <dd>{formatClock(secondsOf(workout))}</dd>
         </div>
         <div>
           <dt>{m.insights.weekMetrics.sets}</dt>
@@ -102,7 +103,7 @@ export function WorkoutSummary({ workoutId }: { workoutId: string }) {
       <ShareImage workout={workout} />
       {appleHealth && workout.endedAt !== null && (
         <>
-          <a className="button" href={healthLink(workout.startedAt, workout.endedAt)}>
+          <a className="button" href={healthLink(workout.startedAt, secondsOf(workout))}>
             {m.summary.toHealth}
           </a>
           <p className="hint">{m.summary.toHealthHint(HEALTH_SHORTCUT)}</p>

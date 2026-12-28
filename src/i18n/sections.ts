@@ -37,6 +37,7 @@ import { racks } from "./sections/racks";
 import { rating } from "./sections/rating";
 import { records } from "./sections/records";
 import { recovery } from "./sections/recovery";
+import { pause } from "./sections/pause";
 import { rest } from "./sections/rest";
 import { restorePoints } from "./sections/restorePoints";
 import { settings } from "./sections/settings";
@@ -96,6 +97,7 @@ export const SECTIONS = {
   rating,
   records,
   recovery,
+  pause,
   rest,
   restorePoints,
   settings,

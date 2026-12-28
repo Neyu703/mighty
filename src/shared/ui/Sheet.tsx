@@ -16,6 +16,8 @@ interface SheetProps {
   title: string;
   /** Name of the dialog for screen readers, where the title changes all the time. */
   label?: string | undefined;
+  /** Shown in place of the title, e.g. one that can be tapped. */
+  heading?: ReactNode;
   /** A second, small line under the title. */
   subtitle?: string;
   onClose: () => void;
@@ -37,6 +39,7 @@ interface SheetProps {
 export function Sheet({
   title,
   label,
+  heading,
   subtitle,
   onClose,
   closeIcon = "back",
@@ -231,7 +234,7 @@ export function Sheet({
           <Icon name={closeIcon} />
         </button>
         <h2 className="sheet__title">
-          {title}
+          {heading ?? title}
           {subtitle && <small>{subtitle}</small>}
         </h2>
         <div className="sheet__action">{action}</div>

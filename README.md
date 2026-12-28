@@ -4,7 +4,7 @@ A workout tracker that runs in the browser, installs to the iPhone home screen a
 
 ## What it does
 
-- Log sets with one tap, previous values prefilled, rest timer, screen stays on
+- Log sets with one tap, previous values prefilled, rest timer, screen stays on; an interrupted workout can be paused
 - Unlimited templates, supersets, warm-up, drop and failure sets, RPE, notes
 - Gym profiles with their own bars, plates and weight steps; the plate calculator shows the loaded bar in 3D
 - Around 200 built-in exercises plus your own, tracked as weight, reps, body weight, time or distance

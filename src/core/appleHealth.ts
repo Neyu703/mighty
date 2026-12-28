@@ -5,10 +5,10 @@
 export const HEALTH_SHORTCUT = "Mighty to Health";
 
 /** Times are epoch milliseconds. */
-export function healthLink(startedAt: number, endedAt: number): string {
+export function healthLink(startedAt: number, seconds: number): string {
   const text = JSON.stringify({
     start: new Date(startedAt).toISOString(),
-    minutes: Math.max(1, Math.round((endedAt - startedAt) / 60_000)),
+    minutes: Math.max(1, Math.round(seconds / 60)),
   });
   return `shortcuts://run-shortcut?name=${encodeURIComponent(HEALTH_SHORTCUT)}&input=text&text=${encodeURIComponent(text)}`;
 }

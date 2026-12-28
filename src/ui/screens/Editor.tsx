@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { changedFrom } from "../../core/templates";
 import { finishEdited, finishWorkout, forgottenEnd } from "../../core/workout";
 import { GymPrompt } from "../../features/gyms/GymPrompt";
+import { pausedSince, trainedMs } from "../../core/pauses";
 import { effortText } from "../../features/programmes/effortText";
 import { formatClock } from "../../core/units";
 import { useFormat, useMessages } from "../../i18n";
@@ -13,10 +14,11 @@ import { Keypad } from "../components/Keypad";
 import { Icon } from "../components/Icon";
 import { MuscleCoverage } from "../components/MuscleCoverage";
 import { Prompt } from "../components/Prompt";
-import { RestBar, useNow } from "../components/RestBar";
+import { RestBar, useWorkoutNow } from "../components/RestBar";
 import { RestTimerButton } from "../components/RestTimerButton";
 import { Sheet } from "../components/Sheet";
 import { Toast } from "../components/Toast";
+import { PauseBar, WorkoutClock } from "../components/WorkoutPause";
 import { useRunningTotals } from "../useRunningTotals";
 
 type Ask = "finish" | "discard" | "nothing" | "save" | "emptied" | "abandon" | "forgotten" | null;
@@ -44,7 +46,7 @@ export function Editor({ target }: { target: Target }) {
   const running = target === "workout";
   const past = target === "past";
   const keypad = useAppSelector((state) => state.ui.field !== null);
-  const now = useNow(running);
+  const now = useWorkoutNow(running);
   const settled = useRef(false);
   const totals = useRunningTotals(running ? workout : null);
   useEffect(() => {
@@ -56,6 +58,9 @@ export function Editor({ target }: { target: Target }) {
   const close = () => dispatch(uiSlice.actions.uiChanged({ editor: null, field: null }));
   const open = document.exercises.flatMap((entry) => entry.sets).filter((set) => !set.done).length;
 
+  const paused = running && pausedSince(workout) !== null;
+  const time = running && workout ? formatClock(trainedMs(workout, now) / 1000) : "";
+
   const finish = (end?: number) => {
     const forgotten = workout && end === undefined ? forgottenEnd(workout, Date.now(), idleMinutes) : null;
     if (forgotten !== null) {
@@ -63,7 +68,7 @@ export function Editor({ target }: { target: Target }) {
       setAsk("forgotten");
       return;
     }
-    const finished = workout && finishWorkout(workout, end ?? Date.now());
+    const finished = workout && finishWorkout(workout, end ?? pausedSince(workout) ?? Date.now());
     if (!finished) {
       setAsk("nothing");
       return;
@@ -124,15 +129,10 @@ export function Editor({ target }: { target: Target }) {
 
   return (
     <Sheet
-      title={
-        running
-          ? formatClock((now - (workout?.startedAt ?? now)) / 1000)
-          : past
-            ? m.history.editTitle
-            : m.editor.templateTitle
-      }
+      title={running ? time : past ? m.history.editTitle : m.editor.templateTitle}
       // The title of a running workout is its clock
       label={running ? m.tabs.workout : undefined}
+      heading={running ? <WorkoutClock time={time} /> : undefined}
       subtitle={totals}
       onClose={running ? close : past ? closePast : closeTemplate}
       canClose={() => {
@@ -166,7 +166,7 @@ export function Editor({ target }: { target: Target }) {
       footer={
         <>
           <Toast closable={Boolean(keypad)} />
-          {keypad ? <Keypad /> : running && <RestBar />}
+          {keypad ? <Keypad /> : paused ? <PauseBar /> : running && <RestBar />}
         </>
       }
     >

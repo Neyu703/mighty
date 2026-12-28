@@ -1,6 +1,7 @@
 import { restsAfterSide } from "../core/sides";
 import { takeRestorePoint } from "./restorePoints";
 import { mergeExercises, type MergeData } from "../core/mergeExercises";
+import { pausedSince } from "../core/pauses";
 import { restClock } from "../core/rest";
 import { runningRecords } from "../core/runningRecords";
 import { measured } from "../core/stopwatch";
@@ -29,13 +30,18 @@ export const filled = (fields: SetField[], set: Partial<SetEntry>, from: SetEntr
  * Ticks a set off (or back on) and starts the rest; empty fields are taken from last time.
  * @returns false when values are still missing
  */
+/** Lets a paused workout go on; whatever is started or ticked off does that too. */
+export const resumeWorkout = () => (dispatch: AppDispatch) => {
+  dispatch(editorSlice.actions.workoutResumed(Date.now()));
+};
+
 /** Ends the running stopwatch and writes what it measured into its set. */
 export const stopStopwatch = () => (dispatch: AppDispatch, getState: () => RootState) => {
   const watch = getState().editor.stopwatch;
   if (!watch) {
     return;
   }
-  const seconds = measured(watch, Date.now());
+  const seconds = measured(watch, pausedSince(getState().editor.workout) ?? Date.now());
   if (seconds > 0) {
     const { entryId, setId } = watch;
     dispatch(editorSlice.actions.setChanged({ target: "workout", entryId, setId, changes: { seconds } }));
@@ -47,6 +53,7 @@ export const stopStopwatch = () => (dispatch: AppDispatch, getState: () => RootS
 export const startStopwatch = (entryId: string, setId: string, goal: number | null) => (dispatch: AppDispatch) => {
   unlockSound();
   dispatch(stopStopwatch());
+  dispatch(resumeWorkout());
   dispatch(editorSlice.actions.stopwatchChanged({ entryId, setId, goal, startedAt: Date.now() }));
 };
 
@@ -77,6 +84,9 @@ export const toggleSet =
     if (!isLoggable({ ...set, ...values }, exercise.measurement)) {
       return false;
     }
+    if (target === "workout") {
+      dispatch(resumeWorkout());
+    }
     change({ ...values, done: true, doneAt: Date.now() });
     unlockSound();
     const running = getState().editor.workout;
@@ -86,6 +96,7 @@ export const toggleSet =
         dispatch(uiSlice.actions.uiChanged({ toast: { kind: "record", records } }));
       }
     }
+    const { rest } = getState().editor;
     const next = nextInSuperset(entries, index);
     if (target === "workout" && state.settings.supersetJump && next) {
       dispatch(uiSlice.actions.uiChanged({ jump: { entryId: next.id, at: Date.now() } }));
@@ -98,7 +109,7 @@ export const toggleSet =
     ) {
       const seconds = restOf(state.settings, entry.restSeconds, set);
       dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now(), setId }));
-    } else if (target === "workout" && state.editor.rest && restClock(state.editor.rest, Date.now()).over) {
+    } else if (target === "workout" && rest && restClock(rest, Date.now()).over) {
       // Without a pause of its own, the set still ends the one that counts on
       dispatch(editorSlice.actions.restStopped());
     }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { pausedSince } from "../../core/pauses";
 import { msUntilEnd, shownSeconds } from "../../core/stopwatch";
 import type { SetEntry } from "../../core/types";
 import { formatClock } from "../../core/units";
@@ -8,23 +9,24 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, uiSlice } from "../../store/slices";
 import { startStopwatch, stopStopwatch } from "../actions";
 import { Icon } from "./Icon";
-import { useNow } from "./RestBar";
+import { useWorkoutNow } from "./RestBar";
 
 /** Ends a countdown when its time is up; mounted once, so it also works while the workout is minimised. */
 export function StopwatchWatcher() {
   const dispatch = useAppDispatch();
   const watch = useAppSelector((state) => state.editor.stopwatch);
+  const paused = useAppSelector((state) => pausedSince(state.editor.workout) !== null);
   const settings = useAppSelector((state) => state.settings);
   const over = useMessages().timer.over;
   useEffect(() => {
-    const wait = watch ? msUntilEnd(watch, Date.now()) : null;
+    const wait = watch && !paused ? msUntilEnd(watch, Date.now()) : null;
     return wait === null
       ? undefined
       : scheduleAlarm(settings, Date.now() + wait, () => {
           dispatch(uiSlice.actions.uiChanged({ announcement: over }));
           dispatch(stopStopwatch());
         });
-  }, [watch, settings, over, dispatch]);
+  }, [watch, paused, settings, over, dispatch]);
   return null;
 }
 
@@ -38,7 +40,7 @@ export function SetTimer({ entryId, set }: SetTimerProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const watch = useAppSelector((state) => (state.editor.stopwatch?.setId === set.id ? state.editor.stopwatch : null));
-  const now = useNow(watch !== null);
+  const now = useWorkoutNow(watch !== null);
   // Start and stop replace each other, which would drop the focus
   const pressed = useRef(false);
   const takeFocus = (button: HTMLButtonElement | null) => {

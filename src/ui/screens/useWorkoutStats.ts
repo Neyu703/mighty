@@ -1,3 +1,4 @@
+import { secondsOf } from "../../core/insights";
 import { workoutVolume } from "../../core/stats";
 import type { Workout } from "../../core/types";
 import { formatClock, fromKg } from "../../core/units";
@@ -21,7 +22,7 @@ export function useWorkoutStats() {
         bodyKgAt(workout.startedAt),
         factorOf,
       );
-      const seconds = ((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000;
+      const seconds = secondsOf(workout);
       return [
         format.day(workout.startedAt),
         seconds > 0 ? formatClock(seconds) : "",

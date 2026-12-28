@@ -1,3 +1,4 @@
+import { secondsOf } from "../../core/insights";
 import { useState } from "react";
 import { exercisesWithRecords, summaryOf } from "../../core/records";
 import { estimate1RM, workoutVolume } from "../../core/stats";
@@ -60,7 +61,7 @@ export function ShareImage({ workout }: { workout: Workout }) {
         stats: [
           {
             label: m.history.duration,
-            value: formatClock(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 1000),
+            value: formatClock(secondsOf(workout)),
           },
           { label: m.insights.weekMetrics.sets, value: String(working.length) },
           ...(volume > 0

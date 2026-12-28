@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice, uiSlice, type Target } from "../../store/slices";
 import { changeRest } from "../actions";
 import { DurationDialog } from "./NumberField";
-import { useNow } from "./RestBar";
+import { useWorkoutNow } from "./RestBar";
 
 const STEP = 15;
 const PRESETS = [60, 90, 120, 180, 300];
@@ -34,7 +34,7 @@ export function RestLine({ target, entryId, set, number, seconds, open, onToggle
   const [typing, setTyping] = useState(false);
   const change = (value: number | null, all = false) => dispatch(changeRest(target, entryId, set.id, value, all));
   const running = rest !== null;
-  const now = useNow(running);
+  const now = useWorkoutNow(running);
   const ref = useRef<HTMLButtonElement>(null);
   const clock = rest && restClock(rest, now);
   const shown = clock ? clock.text : formatClock(seconds);

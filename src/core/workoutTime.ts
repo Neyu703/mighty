@@ -1,4 +1,5 @@
 /** When a workout that is entered or corrected afterwards took place. */
+import { secondsOf } from "./insights";
 import type { Workout } from "./types";
 
 export const MAX_MINUTES = 24 * 60;
@@ -12,14 +13,14 @@ export const isPastTime = (startedAt: number, minutes: number, now: number): boo
   startedAt > 0 &&
   startedAt + minutes * MINUTE_MS <= now;
 
-export const withTime = (workout: Workout, startedAt: number, minutes: number): Workout => ({
+/** The minutes are those of training, so pauses are gone afterwards. */
+export const withTime = ({ pauses: _over, ...workout }: Workout, startedAt: number, minutes: number): Workout => ({
   ...workout,
   startedAt,
   endedAt: startedAt + minutes * MINUTE_MS,
 });
 
-export const minutesOf = (workout: Workout): number =>
-  Math.max(1, Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / MINUTE_MS));
+export const minutesOf = (workout: Workout): number => Math.max(1, Math.round(secondsOf(workout) / 60));
 
 /** The local time as a date and time field writes it, "2026-03-09T18:30". */
 export function toDateTimeInput(time: number): string {

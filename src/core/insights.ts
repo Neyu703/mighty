@@ -1,3 +1,4 @@
+import { trainedMs } from "./pauses";
 import { MUSCLES } from "../data/muscles";
 import {
   RECOVERY,
@@ -144,8 +145,9 @@ export function mondayOf(time: number, weeksBack: number): number {
   return day.getTime();
 }
 
+/** How long a finished workout took, without its pauses. */
 export const secondsOf = (workout: Workout): number =>
-  workout.endedAt === null ? 0 : Math.max(0, (workout.endedAt - workout.startedAt) / 1000);
+  workout.endedAt === null ? 0 : trainedMs(workout, workout.endedAt) / 1000;
 
 /** Number of calendar weeks from the first workout up to now, at least the current one. */
 export function weeksSpanned(workouts: Workout[], now: number): number {

@@ -1,5 +1,6 @@
 import { useInterval } from "@neyu703/react-lib";
 import { useEffect, useRef, useState } from "react";
+import { pausedSince } from "../../core/pauses";
 import { OVERTIME_MS, restClock, startsRest } from "../../core/rest";
 import { formatClock } from "../../core/units";
 import type { RestTimer } from "../../core/types";
@@ -24,22 +25,34 @@ export function useNow(active: boolean): number {
   return now;
 }
 
+/** Like `useNow`, for the clocks of the running workout: they stand still while it is paused. */
+export function useWorkoutNow(active: boolean): number {
+  const since = useAppSelector((state) => pausedSince(state.editor.workout));
+  const now = useNow(active && since === null);
+  return since ?? now;
+}
+
 /** Speaks the start and end of a pause and ends it with the alarm; mounted once, so it also works while the workout is minimised. */
 export function RestWatcher() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
+  const paused = useAppSelector((state) => pausedSince(state.editor.workout) !== null);
   const settings = useAppSelector((state) => state.settings);
   const { over, started } = useMessages().rest;
   // A pause that was already running when the app started is not news
   const seen = useRef(rest);
+  const wasPaused = useRef(paused);
   useEffect(() => {
-    if (startsRest(seen.current, rest)) {
+    // The same one going on after a pause of the workout is not a new one
+    const goesOn = wasPaused.current && seen.current?.setId === rest?.setId;
+    if (!goesOn && startsRest(seen.current, rest)) {
       dispatch(uiSlice.actions.uiChanged({ announcement: started(formatClock(rest!.totalSeconds)) }));
     }
     seen.current = rest;
-  }, [rest, started, dispatch]);
+    wasPaused.current = paused;
+  }, [rest, paused, started, dispatch]);
   useEffect(() => {
-    if (!rest) {
+    if (!rest || paused) {
       return undefined;
     }
     const stop = () => dispatch(editorSlice.actions.restStopped());
@@ -56,7 +69,7 @@ export function RestWatcher() {
       cancel();
       clearTimeout(last);
     };
-  }, [rest, settings, over, dispatch]);
+  }, [rest, paused, settings, over, dispatch]);
   return null;
 }
 
@@ -66,7 +79,7 @@ export function RestBar() {
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
   const covered = useAppSelector((state) => state.ui.restInView);
-  const now = useNow(rest !== null);
+  const now = useWorkoutNow(rest !== null);
   const wanted = rest !== null && !covered;
   const [last, setLast] = useState<RestTimer | null>(null);
   // Kept while it slides away

@@ -1,5 +1,6 @@
 import { MEASUREMENTS, type Measurement } from "../data/measurements";
 import { newId } from "./ids";
+import { pausedMs, pausedSince } from "./pauses";
 import type { Settings } from "./settings";
 import type { SetEntry, Template, Workout, WorkoutExercise } from "./types";
 
@@ -75,14 +76,17 @@ export function finishWorkout(workout: Workout, now: number): Workout | null {
 
 /**
  * Where a workout that was left running really ended: the last ticked set, if that was longer ago
- * than the idle time. No offer without timestamps.
+ * than the idle time. Pauses are no idling. No offer without timestamps.
  */
 export function forgottenEnd(workout: Workout, now: number, idleMinutes: number): number | null {
   const times = workout.exercises
     .flatMap((entry) => entry.sets)
     .flatMap((set) => (set.done && set.doneAt !== undefined ? [set.doneAt] : []));
   const last = Math.max(...times);
-  return idleMinutes > 0 && times.length > 0 && now - last >= idleMinutes * 60_000 ? last : null;
+  if (idleMinutes === 0 || times.length === 0 || pausedSince(workout) !== null) {
+    return null;
+  }
+  return now - last - pausedMs(workout, last, now) >= idleMinutes * 60_000 ? last : null;
 }
 
 /**

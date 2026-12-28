@@ -94,6 +94,8 @@ export interface Workout {
   /** Epoch milliseconds. */
   startedAt: number;
   endedAt: number | null;
+  /** Interruptions in order; the end is null while one lasts. */
+  pauses?: { from: number; to: number | null }[];
   notes: string;
   /** How the session felt, if it was rated. */
   rating?: SessionRating;

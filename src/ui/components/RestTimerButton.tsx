@@ -5,10 +5,11 @@ import { useMessages } from "../../i18n";
 import { unlockSound } from "../../platform/sound";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { editorSlice } from "../../store/slices";
+import { resumeWorkout } from "../actions";
 import { Icon } from "./Icon";
 import { DurationDialog } from "./NumberField";
 import { Prompt } from "./Prompt";
-import { useNow } from "./RestBar";
+import { useWorkoutNow } from "./RestBar";
 
 const STEP = 15;
 const PRESETS = [60, 90, 120, 180, 300];
@@ -20,12 +21,13 @@ export function RestTimerButton() {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const rest = useAppSelector((state) => state.editor.rest);
-  const now = useNow(rest !== null);
+  const now = useWorkoutNow(rest !== null);
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const { left, over, text: time } = rest ? restClock(rest, now) : { left: 0, over: false, text: "" };
   const start = (seconds: number) => {
     unlockSound();
+    dispatch(resumeWorkout());
     dispatch(editorSlice.actions.restStarted({ seconds, now: Date.now() }));
   };
 

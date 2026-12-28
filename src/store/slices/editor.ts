@@ -3,6 +3,7 @@ import type { EntryTargets, Exercise, RestTimer, SetEntry, Template, Workout, Wo
 import type { Stopwatch } from "../../core/stopwatch";
 import { createSet, movedBlock, toggleSuperset } from "../../core/workout";
 import { newId } from "../../core/ids";
+import { pausedSince } from "../../core/pauses";
 import { nextPair } from "../../core/sides";
 import { substituted } from "../../core/substitutes";
 
@@ -44,6 +45,26 @@ export const editorSlice = createSlice({
       state.workout = null;
       state.rest = null;
       state.stopwatch = null;
+    },
+    workoutPaused: (state, action: PayloadAction<number>) => {
+      if (state.workout && pausedSince(state.workout) === null) {
+        state.workout.pauses = [...(state.workout.pauses ?? []), { from: action.payload, to: null }];
+      }
+    },
+    /** Rest and stopwatch go on where they stood. */
+    workoutResumed: (state, action: PayloadAction<number>) => {
+      const from = pausedSince(state.workout);
+      if (from === null) {
+        return;
+      }
+      const away = Math.max(0, action.payload - from);
+      state.workout!.pauses!.at(-1)!.to = from + away;
+      if (state.rest) {
+        state.rest.endsAt += away;
+      }
+      if (state.stopwatch) {
+        state.stopwatch.startedAt += away;
+      }
     },
     pastOpened: (state, action: PayloadAction<Workout>) => {
       state.past = action.payload;

@@ -18,6 +18,15 @@
     pointer-events: none;
   }
 
+  &--paused {
+    padding: 6px 6px 6px 16px;
+
+    .restBar__time {
+      text-align: left;
+      font-size: 1.125rem;
+    }
+  }
+
   &--leaving {
     animation: sink-out var(--dur) var(--ease) forwards;
   }
@@ -48,5 +57,39 @@
       padding: 0 12px;
       color: var(--label);
     }
+  }
+}
+
+.workoutClock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  z-index: 1;
+
+  // The finger gets 44 px without the bar growing, over the totals below
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--tint);
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &--paused .icon {
+    color: var(--orange);
   }
 }
