@@ -24,6 +24,10 @@ const VARIANTS = [
   { name: "de empty", locale: "de-DE" },
 ];
 
+/** Far above what either takes, so that a page that hangs is a finding and not a job that never ends. */
+const SETTLE_LIMIT = 10_000;
+const WALK_LIMIT = 240_000;
+
 const DAY = 864e5;
 const LIFTS = [
   ["bench-press-barbell", 60, 8],
@@ -111,26 +115,48 @@ function madeUp(settings) {
   });
 }
 
-/** Waits until nothing on the page is still moving. */
-const settled = (page) =>
-  page.evaluate(async () => {
-    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
-    // With reduced motion every change is still a transition of 0.01 ms, inherited colours and sizes too: each
-    // level of the page starts its own a frame after the one above. So two frames in a row have to be still, which
-    // also lets a change of the colour scheme reach the app
-    // Bounded, so that something that never comes to rest cannot hold the walk up for ever
-    for (let still = 0, frames = 0; still < 2 && frames < 100; still += 1, frames += 1) {
-      await frame();
-      const moving = document
+/** Waits until nothing on the page is still moving, and says what still is when that takes too long. */
+const unrest = (page) =>
+  page.evaluate(async (limit) => {
+    const moving = () =>
+      document
         .getAnimations()
         .filter(
           (animation) =>
             animation.effect?.getComputedTiming().endTime !== Infinity && animation.playState !== "finished",
         );
-      if (moving.length > 0) still = -1;
-      await Promise.all(moving.map((animation) => animation.finished.catch(() => undefined)));
-    }
-  });
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    let frames = 0;
+    // With reduced motion every change is still a transition of 0.01 ms, inherited colours and sizes too: each
+    // level of the page starts its own a frame after the one above. So two frames in a row have to be still, which
+    // also lets a change of the colour scheme reach the app
+    const rest = async () => {
+      for (let still = 0; still < 2 && frames < 100; still += 1, frames += 1) {
+        await frame();
+        const now = moving();
+        if (now.length > 0) still = -1;
+        await Promise.all(now.map((animation) => animation.finished.catch(() => undefined)));
+      }
+    };
+    const late = new Promise((resolve) => setTimeout(() => resolve(true), limit));
+    if (!(await Promise.race([rest(), late]))) return null;
+    const names = moving().map((animation) => {
+      const { target, pseudoElement } = animation.effect ?? {};
+      const what = animation.transitionProperty ?? animation.animationName ?? "animation";
+      const node = `${target?.tagName.toLowerCase()}.${target?.getAttribute("class")}${pseudoElement ?? ""}`;
+      return `${what} of ${node} ${animation.playState}${animation.pending ? " pending" : ""}`;
+    });
+    return `${document.visibilityState}, ${frames} frames, ${names.slice(0, 5).join("; ") || "no animation"}`;
+  }, SETTLE_LIMIT);
+
+/** Waits until nothing on the page is still moving; what never comes to rest is a finding. */
+async function settled(page) {
+  if (!(await unrest(page))) return;
+  // Now and then Chromium stops giving a page frames, with nothing on it moving. A picture makes it draw again
+  await page.screenshot();
+  const stuck = await unrest(page);
+  if (stuck) throw new Error(`does not come to rest: ${stuck}`);
+}
 
 /** Runs in the page: the faults of the open dialog, or of the page without one. */
 function measure() {
@@ -269,6 +295,8 @@ async function walk(browser, url, { name, locale, data }, section, report) {
   const textSize = (standard) => session.send("Page.setFontSizes", { fontSizes: { standard, fixed: 13 } });
 
   let count = 0;
+  /** Where the walk is, for one that hangs. */
+  let place = section;
   const dialogs = () => page.locator("dialog[open]");
   const top = () => dialogs().last();
   const nav = () => page.locator(".tabBar button");
@@ -350,6 +378,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
 
   /** One place of the walk; a place that cannot be reached is a finding too. */
   async function step(where, action) {
+    place = where;
     try {
       await action();
       await look(where);
@@ -363,6 +392,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
    * of a long list, are tried `alike` times.
    */
   async function open(where, prepare, root, alike = 1) {
+    place = where;
     try {
       await prepare();
       const buttons = () =>
@@ -391,6 +421,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
             () => false,
           ));
         if (pressed) {
+          place = `${where} › ${text}`;
           await settled(page);
           if ((await dialogs().count()) > depth) {
             await look(`${where} › ${text}`);
@@ -608,7 +639,7 @@ async function walk(browser, url, { name, locale, data }, section, report) {
     },
   };
 
-  try {
+  const all = async () => {
     if (data) {
       await home(3);
       await page.locator(".settings__menu button.row").last().click();
@@ -621,9 +652,18 @@ async function walk(browser, url, { name, locale, data }, section, report) {
     }
     await followPhone();
     await sections[section]();
+  };
+  let timer;
+  // Playwright gives what runs in the page no time limit of its own
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`hangs at "${place}"`)), WALK_LIMIT);
+  });
+  try {
+    await Promise.race([all(), late]);
   } catch (error) {
     failed(section, error);
   } finally {
+    clearTimeout(timer);
     await context.close();
   }
 }
