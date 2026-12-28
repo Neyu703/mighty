@@ -263,6 +263,18 @@ await page
   .first()
   .click();
 await button("Add 2").click();
+await page.getByRole("button", { name: "Exercise options", exact: true }).first().click();
+await button("Substitutes if it is taken").click();
+const pick = (name) => page.getByRole("dialog").last().getByRole("button", { name }).first();
+await pick(/^Overhead Press \(Dumbbell\)/).click();
+await pick(/^Shoulder Press \(Machine\)/).click();
+await shot("10-substitutes");
+await button("Save").click();
+await step();
+check(
+  await page.getByText("If taken: Overhead Press (Dumbbell), Shoulder Press (Machine)").isVisible(),
+  "a template names substitutes in the order they were picked",
+);
 await shot("10-template");
 await button("Save").click();
 await step();
@@ -287,6 +299,19 @@ await page.getByRole("button", { name: /^Push/ }).first().click();
 await button("Start").click();
 await step();
 await shot("12-workout-dark");
+await button("Taken? Do Overhead Press (Dumbbell)").click();
+await step();
+check(await button("Overhead Press (Dumbbell)").isVisible(), "one tap swaps the first substitute in");
+await shot("12-substitute");
+await button("Taken? Do Shoulder Press (Machine)").click();
+await step();
+await button("Back to Overhead Press (Barbell)").click();
+await step();
+check(
+  (await button("Taken? Do Overhead Press (Dumbbell)").isVisible()) &&
+    (await button("Overhead Press (Barbell)").isVisible()),
+  "further taps come back to the planned exercise",
+);
 await page.setViewportSize({ width: 320, height: 640 });
 await step();
 const overflow = await page.evaluate(

@@ -20,6 +20,7 @@ import { SetTable } from "./SetTable";
 import { IntervalTimer } from "../../features/interval/IntervalTimer";
 import { PinnedNote, PinnedNoteDialog } from "../../features/pinnedNote/PinnedNote";
 import { InstructionsButton } from "../../features/instructions/InstructionsButton";
+import { Substitutes } from "../../features/substitutes/Substitutes";
 import { SuggestionBox } from "../../features/suggest/SuggestionBox";
 import { VolumeHint } from "../../features/volume/VolumeHint";
 
@@ -127,6 +128,7 @@ export function ExerciseCard({ target, entry, index, appear }: ExerciseCardProps
           {targetText && <span className="exercise__target">{m.editor.target(targetText)}</span>}
         </p>
       )}
+      <Substitutes target={target} entry={entry} index={index} />
       {limit && (
         <p className="exercise__warning">
           {limit === "exercise" ? m.editor.offLimits : m.editor.muscleOffLimits(m.muscles[limit])}

@@ -21,9 +21,9 @@ export function createSet(from?: Partial<SetEntry>): SetEntry {
   };
 }
 
-/** Copies exercises with fresh ids, unticked sets and no RPE, keeping superset grouping. */
+/** Copies exercises with fresh ids, unticked sets and no RPE, keeping superset grouping. A stand-in becomes the plan. */
 export function copyExercises(exercises: WorkoutExercise[]): WorkoutExercise[] {
-  return exercises.map((entry) => ({
+  return exercises.map(({ standsInFor: _planned, ...entry }) => ({
     ...entry,
     id: newId(),
     sets: entry.sets.map((set) => createSet({ ...set, rpe: null })),

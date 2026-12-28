@@ -73,6 +73,10 @@ export interface WorkoutExercise extends EntryTargets {
   supersetId: string | null;
   /** Rest after each set in seconds; null uses the default. */
   restSeconds: number | null;
+  /** Exercises to train instead when the machine is taken, first choice first. */
+  substitutes?: string[];
+  /** The planned exercise while a substitute is trained in its place. */
+  standsInFor?: string;
   sets: SetEntry[];
 }
 

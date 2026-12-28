@@ -1,9 +1,10 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { EntryTargets, RestTimer, SetEntry, Template, Workout, WorkoutExercise } from "../../core/types";
+import type { EntryTargets, Exercise, RestTimer, SetEntry, Template, Workout, WorkoutExercise } from "../../core/types";
 import type { Stopwatch } from "../../core/stopwatch";
 import { createSet, movedBlock, toggleSuperset } from "../../core/workout";
 import { newId } from "../../core/ids";
 import { nextPair } from "../../core/sides";
+import { substituted } from "../../core/substitutes";
 
 /** The workout (or template) being edited, and the rest timer that goes with a running workout. */
 export interface EditorState {
@@ -101,7 +102,17 @@ export const editorSlice = createSlice({
       const entry = entryOf(state, action.payload);
       if (entry) {
         entry.exerciseId = action.payload.exerciseId;
+        entry.substitutes = entry.substitutes?.filter((id) => id !== entry.exerciseId);
+        delete entry.standsInFor;
         entry.sets = entry.sets.map((set) => createSet({ type: set.type, restSeconds: set.restSeconds }));
+      }
+    },
+    entrySubstituted: (state, action: PayloadAction<EntryRef & { exercise: Exercise }>) => {
+      const document = state[action.payload.target];
+      if (document) {
+        document.exercises = document.exercises.map((entry) =>
+          entry.id === action.payload.entryId ? substituted(entry, action.payload.exercise) : entry,
+        );
       }
     },
     entryMoved: (state, action: PayloadAction<EntryRef & { by: -1 | 1 }>) => {
@@ -122,7 +133,7 @@ export const editorSlice = createSlice({
     entryChanged: (
       state,
       action: PayloadAction<
-        EntryRef & { changes: Partial<Pick<WorkoutExercise, "notes" | "restSeconds">> & EntryTargets }
+        EntryRef & { changes: Partial<Pick<WorkoutExercise, "notes" | "restSeconds" | "substitutes">> & EntryTargets }
       >,
     ) => {
       const entry = entryOf(state, action.payload);

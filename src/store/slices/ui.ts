@@ -13,6 +13,8 @@ export interface UiState {
   picker: Target | null;
   /** Entry whose exercise the picker replaces; null adds new ones. */
   replacing: string | null;
+  /** Entry of a template the picker chooses substitutes for. */
+  substitutesFor: string | null;
   exerciseId: string | null;
   /** Tab the exercise screen opens on; null picks one. */
   exerciseTab: "records" | null;
@@ -57,6 +59,7 @@ const INITIAL_UI: UiState = {
   editor: null,
   picker: null,
   replacing: null,
+  substitutesFor: null,
   exerciseId: null,
   exerciseTab: null,
   historyId: null,

@@ -42,6 +42,7 @@ import { settings } from "./sections/settings";
 import { shareImage } from "./sections/shareImage";
 import { start } from "./sections/start";
 import { strength } from "./sections/strength";
+import { substitutes } from "./sections/substitutes";
 import { summary } from "./sections/summary";
 import { tabs } from "./sections/tabs";
 import { templateOffer } from "./sections/templateOffer";
@@ -98,6 +99,7 @@ export const SECTIONS = {
   shareImage,
   start,
   strength,
+  substitutes,
   summary,
   tabs,
   templateOffer,

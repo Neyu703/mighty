@@ -1,3 +1,4 @@
+import { asPlanned } from "./substitutes";
 import type { Template, Workout, WorkoutExercise } from "./types";
 import { toTemplate } from "./workout";
 
@@ -15,10 +16,10 @@ function shapeOf(exercises: WorkoutExercise[]): string {
 
 /** Whether a finished workout was done differently than its template says. Values do not count. */
 export const changedFrom = (template: Template, workout: Workout): boolean =>
-  shapeOf(template.exercises) !== shapeOf(workout.exercises);
+  shapeOf(template.exercises) !== shapeOf(asPlanned(template, workout));
 
 /** The template with the exercises as they were done; everything else about it stays. */
 export const updatedFrom = (template: Template, workout: Workout): Template => ({
   ...template,
-  exercises: toTemplate(workout).exercises,
+  exercises: toTemplate({ ...workout, exercises: asPlanned(template, workout) }).exercises,
 });

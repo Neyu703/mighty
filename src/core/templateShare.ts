@@ -11,7 +11,7 @@ import { createSet } from "./workout";
 const APP = "mighty-template";
 export const LINK_KEY = "template";
 /** Far more than any real routine; keeps a hostile input from freezing the page. */
-const LIMITS = { text: 200_000, name: 80, notes: 500, entries: 60, sets: 60 };
+const LIMITS = { text: 200_000, name: 80, notes: 500, entries: 60, sets: 60, substitutes: 20, exercises: 200 };
 
 export interface SharedTemplate {
   template: Template;
@@ -20,7 +20,7 @@ export interface SharedTemplate {
 }
 
 export function writeTemplate(template: Template, own: Exercise[]): string {
-  const used = new Set(template.exercises.map((entry) => entry.exerciseId));
+  const used = new Set(template.exercises.flatMap((entry) => [entry.exerciseId, ...(entry.substitutes ?? [])]));
   const exercises = own.filter((exercise) => used.has(exercise.id)).map(({ image: _image, ...rest }) => rest);
   return JSON.stringify({ app: APP, version: 1, template, exercises });
 }
@@ -98,6 +98,12 @@ function readTargets(entry: Loose): EntryTargets {
   return { ...(minReps && { minReps }), ...(maxReps && { maxReps }), ...(targetRpe && { targetRpe }) };
 }
 
+/** Unlike the exercise itself, a substitute nobody knows is no reason to refuse the template. */
+function readSubstitutes(value: unknown, ids: Map<string, string>): Pick<WorkoutExercise, "substitutes"> {
+  const known = Array.isArray(value) ? value.slice(0, LIMITS.substitutes).flatMap((id) => ids.get(id) ?? []) : [];
+  return known.length > 0 ? { substitutes: [...new Set(known)] } : {};
+}
+
 const readExercise = (exercise: Loose): Exercise => ({
   id: required(exercise.id, LIMITS.name),
   name: required(exercise.name, LIMITS.name),
@@ -126,7 +132,7 @@ export function readTemplate(input: string, known: Exercise[]): SharedTemplate |
     const template = record(file.template);
     const added: Exercise[] = [];
     const ids = new Map(known.map((exercise) => [exercise.id, exercise.id]));
-    for (const exercise of list(file.exercises, LIMITS.entries).map(readExercise)) {
+    for (const exercise of list(file.exercises, LIMITS.exercises).map(readExercise)) {
       const same = known.find(
         (item) =>
           item.id === exercise.id ||
@@ -153,6 +159,7 @@ export function readTemplate(input: string, known: Exercise[]): SharedTemplate |
         supersetId: supersets.get(entry.supersetId) ?? null,
         restSeconds: amount(entry.restSeconds),
         ...readTargets(entry),
+        ...readSubstitutes(entry.substitutes, ids),
         sets: list(entry.sets, LIMITS.sets).map(readSet),
       };
     });

@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { MEASUREMENTS, type SetField } from "../../data/measurements";
 import type { Exercise, WorkoutExercise } from "../../core/types";
 import { formatClock } from "../../core/units";
+import { SubstitutesButton } from "../../features/substitutes/Substitutes";
 import { SchemeField } from "../../features/suggest/SchemeField";
 import { TargetFields } from "../../features/targets/TargetFields";
 import { TrainingMaxField } from "../../features/trainingMax/TrainingMaxField";
@@ -74,6 +75,7 @@ export function ExerciseMenu({
       >
         {m.editor.replace}
       </button>
+      {target === "template" && <SubstitutesButton entry={entry} onOpened={onClose} />}
       <WarmupButton target={target} entryId={entry.id} exercise={exercise} sets={entry.sets} onAdded={onClose} />
       {!entry.notes && (
         <button

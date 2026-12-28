@@ -18,6 +18,8 @@ const FREQUENT = 8;
 interface ExerciseListProps {
   /** Selected ids when picking; absent when browsing. */
   selected?: string[];
+  /** Listed first of all, e.g. what was chosen before. */
+  first?: { title: string; ids: string[] };
   /** Exercise being replaced; its closest alternatives are listed first. */
   similarTo?: Exercise;
   onPick: (exercise: Exercise) => void;
@@ -26,7 +28,7 @@ interface ExerciseListProps {
 }
 
 /** Every exercise with search and filters; each word of the query has to appear in the name. */
-export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseListProps) {
+export function ExerciseList({ selected, first, similarTo, onPick, only }: ExerciseListProps) {
   const m = useMessages();
   const dispatch = useAppDispatch();
   const all = useAppSelector(selectExercises);
@@ -54,6 +56,7 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
   const found = [...listed.favourites, ...listed.others];
   const unfiltered = words.length === 0 && muscle === "" && equipment === "";
   const similar = unfiltered && similarTo ? alternativesTo(similarTo, found, recent, limits) : [];
+  const leading = unfiltered && first ? first.ids.flatMap((id) => exercises.find((item) => item.id === id) ?? []) : [];
   const starred = unfiltered && !similarTo ? listed.favourites : [];
   const latest =
     unfiltered && !similarTo
@@ -129,6 +132,12 @@ export function ExerciseList({ selected, similarTo, onPick, only }: ExerciseList
           />
         </div>
       </div>
+      {first && leading.length > 0 && (
+        <>
+          <h3 className="listTitle">{first.title}</h3>
+          {rows(leading)}
+        </>
+      )}
       {starred.length > 0 && (
         <>
           <h3 className="listTitle">{m.exercises.favourites}</h3>

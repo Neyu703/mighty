@@ -1,7 +1,7 @@
 /** Moves everything that hangs on one exercise over to another one, keeping what is needed to undo it. */
 import type { CardioField } from "../data/measurements";
 import type { Goals } from "../settings/insights";
-import type { Exercise, Template, Workout } from "./types";
+import type { Exercise, Template, Workout, WorkoutExercise } from "./types";
 import type { UnitOverrides } from "./units";
 
 export interface MergeData {
@@ -26,17 +26,28 @@ export interface Merge {
 export const canMerge = (from: Exercise, into: Exercise): boolean =>
   from.id !== into.id && from.measurement === into.measurement;
 
-export const usesExercise = (document: { exercises: { exerciseId: string }[] }, exerciseId: string): boolean =>
-  document.exercises.some((entry) => entry.exerciseId === exerciseId);
+type Slot = Pick<WorkoutExercise, "exerciseId" | "substitutes" | "standsInFor">;
 
-function moved<Document extends { exercises: { exerciseId: string }[] }>(
-  document: Document,
-  from: string,
-  into: string,
-): Document {
+export const usesExercise = (document: { exercises: Slot[] }, exerciseId: string): boolean =>
+  document.exercises.some(
+    (entry) =>
+      entry.exerciseId === exerciseId || entry.standsInFor === exerciseId || entry.substitutes?.includes(exerciseId),
+  );
+
+function moved<Document extends { exercises: Slot[] }>(document: Document, from: string, into: string): Document {
   return {
     ...document,
-    exercises: document.exercises.map((entry) => (entry.exerciseId === from ? { ...entry, exerciseId: into } : entry)),
+    exercises: document.exercises.map((entry) => {
+      const exerciseId = entry.exerciseId === from ? into : entry.exerciseId;
+      return {
+        ...entry,
+        exerciseId,
+        ...(entry.standsInFor === from && { standsInFor: into }),
+        ...(entry.substitutes && {
+          substitutes: renamed(entry.substitutes, from, into).filter((id) => id !== exerciseId),
+        }),
+      };
+    }),
   };
 }
 
