@@ -124,6 +124,7 @@ export function SuggestionBox({ exercise, sets, targets, onApply }: SuggestionBo
       <button
         type="button"
         className="chip"
+        aria-label={m.editor.use}
         aria-pressed={applied}
         onClick={() => wanted.forEach(([set, values]) => onApply(set, values))}
       >
